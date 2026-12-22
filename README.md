@@ -1,0 +1,9 @@
+# Planos para iPad
+
+Editor de planos DWG y DXF para iPad, con puntos topográficos, curvas de nivel, perfiles y secciones. Los planos se quedan en el iPad: no se suben a ningún sitio.
+
+Para instalarla: abre la página en Safari, toca Compartir y luego Añadir a pantalla de inicio.
+
+El código legible está en `fuente/`. Los archivos `.js` de la raíz son los que usa la página.
+
+Licencia GPL-3. Lee los DWG con [LibreDWG](https://github.com/LibreDWG/libredwg), a través de [@mlightcad/libredwg-web](https://www.npmjs.com/package/@mlightcad/libredwg-web), y triangula con [Delaunator](https://github.com/mapbox/delaunator) (ISC).

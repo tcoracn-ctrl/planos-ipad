@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Visor de planos topográficos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planos">
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="theme-color" content="#262a28">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#262a28;--ink:#f1f3f0;--sua:#a9b1ac;--lin:#3a403d;--cam:#323735;--ac:#ff5cab;--acf:#2a0016;--som:0 4px 20px rgba(0,0,0,.42)}
+:root.claro{color-scheme:light;--bg:#fff;--ink:#171a18;--sua:#5b625e;--lin:#dfe3e0;--cam:#f1f3f1;--ac:#d1006c;--acf:#fff;--som:0 3px 16px rgba(0,0,0,.2)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:#171a19;color:var(--ink);font:500 16px/1.4 Barlow,Arial,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:none;min-height:44px;border-radius:8px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+button:disabled{opacity:.35}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+.pri{background:var(--ac);color:var(--acf);font-weight:600}
+.sec{background:var(--cam)}
+.ic{flex-direction:column;gap:0;font-size:13px;line-height:1.15;padding:4px 3px;min-width:58px;min-height:48px;flex:none}
+main{position:absolute;top:0;left:0;right:0;bottom:0}
+#lienzo{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;background:#171a19}
+#lienzo canvas{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none}
+#lupa{position:absolute;width:140px;height:140px;border-radius:50%;border:3px solid var(--ac);overflow:hidden;pointer-events:none;z-index:3}
+header{position:absolute;z-index:5;top:0;left:0;right:0;height:54px;display:flex;align-items:center;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--lin)}
+header h1{font-size:16px;font-weight:600;margin:0 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header claude-header{display:flex;align-items:center}
+header button[aria-pressed=true]{color:var(--ac)}
+#rail{position:absolute;z-index:4;left:8px;top:62px;width:66px;max-height:calc(100% - 128px);overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:4px;display:flex;flex-direction:column;gap:1px}
+#rail::-webkit-scrollbar,#barra::-webkit-scrollbar,#hojas::-webkit-scrollbar{display:none}
+#rail button{position:relative;width:58px;border-radius:10px}
+#rail button[aria-pressed=true],#vuelo button[aria-pressed=true],#barra button[aria-pressed=true]{background:var(--ac);color:var(--acf)}
+#rail .mas::after{content:"";position:absolute;right:4px;top:5px;border:4px solid transparent;border-top-color:currentColor;border-right-color:currentColor}
+#vuelo{position:absolute;z-index:6;left:80px;background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:4px;display:flex;gap:2px}
+#vuelo button{min-width:70px;border-radius:10px}
+#dato{position:absolute;z-index:3;top:62px;left:50%;transform:translateX(-50%);background:var(--bg);border-radius:12px;padding:8px 10px;box-shadow:var(--som);max-width:calc(100% - 180px);width:max-content;display:flex;gap:12px;align-items:center}
+#dato b{font-size:23px;font-weight:700;line-height:1.1;display:block;white-space:nowrap}
+#dato span{color:var(--sua);font-size:15px;display:block;white-space:pre-line}
+#dato>div:last-child{display:flex;gap:6px;flex:none}
+#barra{position:absolute;z-index:3;bottom:64px;left:50%;transform:translateX(-50%);background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:4px;display:flex;align-items:center;gap:1px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+#barra>span{padding:0 10px;font-weight:700;white-space:nowrap}
+#barra .col{width:40px;min-width:40px;padding:0}#barra .col i{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg)}#barra .col[aria-pressed=true]{background:none}#barra .col[aria-pressed=true] i{box-shadow:0 0 0 3px var(--ac)}
+#barra input[type=range]{width:130px;accent-color:var(--ac);margin:0 8px;height:44px;flex:none}
+#barra output{width:44px;flex:none;color:var(--sua);font-size:14px}
+.pie{position:absolute;z-index:3;bottom:8px;display:flex;align-items:center;background:var(--bg);border-radius:12px;box-shadow:var(--som);padding:2px;font-size:15px}
+#pieI{left:8px;max-width:calc(50% - 12px)}#pieD{right:8px}
+.pie button{flex:none}.pie button[aria-pressed=true]{color:var(--ac);font-weight:600}
+#hojas{display:flex;overflow-x:auto;scrollbar-width:none}
+#hojas button{white-space:nowrap}
+#coord{white-space:nowrap;color:var(--sua);padding:0 10px;font-size:14px}#coord:empty{display:none}
+#capaAct{gap:8px;max-width:150px}#capaAct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#capaAct i{width:14px;height:14px;border-radius:4px;border:1px solid var(--lin);flex:none}
+#fOrden{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:64px;width:min(560px,calc(100% - 24px));background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:6px;display:flex;gap:6px}
+#salir{position:absolute;z-index:6;top:10px;right:10px;background:var(--bg);box-shadow:var(--som);width:48px;height:48px;border-radius:50%;padding:0}
+body.limpio header,body.limpio #rail,body.limpio .pie,body.limpio #vuelo,body.limpio #panel{display:none}
+body.limpio #barra{bottom:12px}body.limpio #dato{top:10px}
+#panel{position:absolute;z-index:4;right:8px;top:62px;bottom:8px;width:348px;background:var(--bg);display:flex;flex-direction:column;border-radius:14px;box-shadow:var(--som);overflow:hidden}
+#panel>div:first-child{display:flex;align-items:center;padding:2px 4px 2px 16px;border-bottom:1px solid var(--lin);flex:none}
+#panel h2{font-size:18px;margin:0;flex:1;font-weight:700}
+#panel.ancho{left:82px;width:auto;top:auto;height:min(400px,56%)}
+#cuerpo{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 16px 24px;flex:1;overscroll-behavior:contain}
+#panel.ancho #cuerpo{padding:0;overflow:hidden;display:flex}
+#gra{flex:1;position:relative;overflow:hidden;touch-action:none}#gra svg{position:absolute;top:0;left:0;width:100%;height:100%;stroke-width:1}
+#lado{width:300px;flex:none;overflow-y:auto;padding:6px 14px 18px;border-left:1px solid var(--lin)}
+#cuerpo h3{font-size:16px;margin:18px 0 6px;font-weight:700}
+#cuerpo p{margin:8px 0;color:var(--sua);font-size:15px}
+#cuerpo label,dialog label{display:block;font-size:15px;margin:10px 0 4px}
+input:not([type=checkbox]):not([type=file]):not([type=color]):not([type=range]),select,textarea{width:100%;min-height:44px;border:1px solid var(--lin);background:var(--cam);border-radius:8px;padding:8px 11px;font-size:16px;-webkit-user-select:text;user-select:text}
+.fil{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.fil>button{flex:1 1 auto}.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.it{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--lin);min-height:48px;width:100%;border-radius:0;padding:5px 0;justify-content:flex-start;text-align:start}
+.it>div{flex:1;overflow-wrap:anywhere;line-height:1.25}.it small{display:block;color:var(--sua);font-size:14px;font-weight:400}
+.it i{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid var(--lin)}
+.it.off>div{opacity:.45}
+label.sw{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:0!important}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--ac);flex:none;margin:0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;font-size:14px;width:100%;margin:8px 0}td,th{padding:7px 8px 7px 0;border-bottom:1px solid var(--lin);text-align:end;white-space:nowrap}td:first-child,th:first-child{text-align:start}th{font-weight:600;color:var(--sua)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 14px;margin:8px 0;font-size:15px}dt{color:var(--sua)}dd{margin:0;text-align:end;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#cuerpo .gran{font-size:30px;font-weight:700;line-height:1.1;margin:6px 0;color:var(--ink)}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:20px;width:min(520px,calc(100vw - 32px));max-height:calc(100% - 40px);box-shadow:0 10px 50px rgba(0,0,0,.5)}
+@media(min-width:700px){.par{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:center}dialog:has(.par){width:min(740px,calc(100vw - 32px))}}
+.teclas{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 10px}.teclas button{min-height:48px;font-size:19px;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{margin:0 0 8px;font-size:21px}dialog p{margin:8px 0;-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
+#carga{position:absolute;z-index:8;top:0;left:0;right:0;bottom:0;background:rgba(23,26,25,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:18px;text-align:center;padding:20px}
+#carga div{width:min(300px,70%);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}#carga i{display:block;height:100%;width:0;background:#ff5cab}
+#aviso{position:absolute;bottom:130px;z-index:7;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);box-shadow:var(--som);padding:10px 16px;border-radius:10px;max-width:calc(100% - 32px);width:max-content;pointer-events:none}
+#fallo{position:absolute;z-index:99;top:0;left:0;right:0;padding:16px 20px;background:#7a1020;color:#fff;font:16px/1.4 Arial,sans-serif;-webkit-user-select:text;user-select:text}
+@media(max-width:900px){#coord{display:none}header .ic{min-width:52px;font-size:13px}header h1{margin:0 6px}#panel.ancho{left:8px;height:56%}#lado{width:264px}}
+@media(max-width:600px){
+ header{overflow-x:auto;scrollbar-width:none}header h1{display:none}.pie .tx{display:none}#dato{left:80px;right:8px;transform:none;max-width:none;width:auto;flex-wrap:wrap}
+ #panel{left:8px;width:auto;top:auto;height:58%}#panel.ancho{height:74%}#panel.ancho #cuerpo{flex-direction:column}#gra{flex:0 0 46%}#lado{width:auto;flex:1;border-left:0;border-top:1px solid var(--lin)}
+}
+</style>
+<script>
+// Si algo impide arrancar, lo dice en pantalla con el detalle
+window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElementById('fallo');if(!d){d=document.createElement('div');d.id='fallo';(document.body||document.documentElement).appendChild(d)}var v=/Version\/([\d.]+)/.exec(navigator.userAgent);d.textContent='La app no pudo arrancar. Haz una captura de este aviso y envíamela: '+m+' ('+String(f).split('/').pop()+':'+l+', Safari '+(v?v[1]:'?')+')'};
+</script></head><body>
+<main>
+ <section id="lienzo" aria-label="Plano">
+  <canvas id="base"></canvas><canvas id="capa"></canvas>
+  <div id="lupa" hidden><canvas width="280" height="280"></canvas></div>
+ </section>
+ <header>
+  <button id="abrir" class="ic" data-i="abrir">Abrir</button><button id="bArchivos" class="ic" data-i="reloj">Planos</button>
+  <button id="deshacer" class="ic" data-i="atras">Atrás</button><button id="rehacer" class="ic" data-i="alante">Rehacer</button>
+  <h1 id="titulo">Visor de planos</h1>
+  <button class="ic" data-panel="puntos" data-i="punto">Puntos</button><button class="ic" data-panel="superficie" data-i="curvas">Terreno</button><button class="ic" data-panel="perfil" data-i="perfil">Perfiles</button><button class="ic" data-panel="cotejar" data-i="cotejar">Cotejar</button><button class="ic" data-panel="capas" data-i="capas">Capas</button><button class="ic" data-panel="buscar" data-i="buscar">Buscar</button><button class="ic" data-panel="exportar" data-i="salir">Exportar</button><button class="ic" data-panel="ajustes" data-i="ajustes">Ajustes</button><button class="ic" id="limpia" data-i="todo">Pantalla</button>
+  
+  <input type="file" id="archivo" hidden>
+ </header>
+ <nav id="rail" aria-label="Herramientas"></nav><div id="vuelo" hidden></div>
+ <div id="dato" hidden><div><b></b><span></span></div><div></div></div>
+ <div id="barra" hidden></div>
+ <div class="pie" id="pieI"><div id="hojas"></div><span id="coord"></span></div>
+ <div class="pie" id="pieD"><button id="bOrden" data-i="orden" aria-pressed="false"><span class="tx">Orden</span></button><button id="capaAct" aria-label="Capa actual"></button><button id="dedo" data-i="dedo" aria-pressed="true"><span class="tx">Dedo</span></button><button id="orto" data-i="orto" aria-pressed="false"><span class="tx">Orto</span></button><button id="iman" data-i="iman" aria-pressed="true"><span class="tx">Imán</span></button><button id="todo" data-i="centrar" aria-label="Ver todo"></button></div>
+ <form id="fOrden" hidden><input id="orden" placeholder="Escribe una orden: linea 0,0 @20&lt;90" aria-label="Orden" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="pri">Hacer</button></form>
+ <aside id="panel" hidden><div><h2></h2><button id="cerrar" data-i="x" aria-label="Cerrar panel"></button></div><div id="cuerpo"></div></aside>
+ <button id="salir" data-i="todo" aria-label="Mostrar las herramientas" hidden></button>
+ <div id="aviso" role="status" hidden></div>
+ <div id="carga" hidden><span></span><div><i></i></div></div>
+</main>
+<dialog id="dlg"></dialog>
+<script src="delaunator.min.js"></script><script src="motor.js"></script><script src="topo.js"></script><script src="dxf.js"></script><script src="plantilla.js"></script><script src="ejemplo.js"></script><script src="app.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</body></html>
