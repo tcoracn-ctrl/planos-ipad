@@ -49,9 +49,14 @@ header button[aria-pressed=true]{color:var(--ac)}
 .pie button{flex:none}.pie button[aria-pressed=true]{color:var(--ac);font-weight:600}
 #hojas{display:flex;overflow-x:auto;scrollbar-width:none}
 #hojas button{white-space:nowrap}
-#coord{white-space:nowrap;color:var(--sua);padding:0 10px;font-size:14px}#coord:empty{display:none}
+#coord{white-space:pre;line-height:1.25;color:var(--sua);padding:0 10px;font-size:14px}#coord:empty{display:none}
 #capaAct{gap:8px;max-width:150px}#capaAct span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#capaAct i{width:14px;height:14px;border-radius:4px;border:1px solid var(--lin);flex:none}
-#fOrden{position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:64px;width:min(560px,calc(100% - 24px));background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:6px;display:flex;gap:6px}
+#cmd{position:absolute;z-index:3;left:82px;bottom:calc(62px + var(--tec,0px));width:min(630px,calc(100% - 90px));background:var(--bg);border-radius:12px;box-shadow:var(--som);padding:5px 6px 6px}
+#cmdH{max-height:40px;overflow:hidden;color:var(--sua);font-size:13px;line-height:1.45;padding:0 6px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}#cmdH.todo{max-height:220px;overflow-y:auto}
+#cmdO{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:4px 0}#cmdO[hidden]{display:none}#cmdO::-webkit-scrollbar{display:none}#cmdO button{flex:none;min-width:46px;min-height:40px;padding:0 11px;font-weight:600}
+#fOrden{display:flex;gap:6px;align-items:center}#cmdP{flex:0 1 auto;max-width:56%;font-size:15px;line-height:1.2;font-weight:600;padding-left:6px}#fOrden #orden{flex:1;width:auto;min-width:90px}#fOrden button{min-width:52px;font-size:17px}
+body.concmd #barra{bottom:212px}body.concmd #aviso{bottom:215px}body.limpio #cmd{bottom:calc(10px + var(--tec,0px))}
+@media(max-width:900px){body.concmd #panel:not(.ancho){bottom:210px}}
 #salir{position:absolute;z-index:6;top:10px;right:10px;background:var(--bg);box-shadow:var(--som);width:48px;height:48px;border-radius:50%;padding:0}
 body.limpio header,body.limpio #rail,body.limpio .pie,body.limpio #vuelo,body.limpio #panel{display:none}
 body.limpio #barra{bottom:12px}body.limpio #dato{top:10px}
@@ -86,7 +91,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{margin:0 0 8px;font-size:21
 #carga div{width:min(300px,70%);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}#carga i{display:block;height:100%;width:0;background:#ff5cab}
 #aviso{position:absolute;bottom:130px;z-index:7;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);box-shadow:var(--som);padding:10px 16px;border-radius:10px;max-width:calc(100% - 32px);width:max-content;pointer-events:none}
 #fallo{position:absolute;z-index:99;top:0;left:0;right:0;padding:16px 20px;background:#7a1020;color:#fff;font:16px/1.4 Arial,sans-serif;-webkit-user-select:text;user-select:text}
-@media(max-width:900px){#coord{display:none}header .ic{min-width:52px;font-size:13px}header h1{margin:0 6px}#panel.ancho{left:8px;height:56%}#lado{width:264px}}
+@media(max-width:900px){#pieI{bottom:auto;top:62px;left:82px;max-width:calc(100% - 90px)}#pieI #coord{font-size:13px}body:has(#dato:not([hidden])) #pieI,body:has(#panel:not([hidden])) #pieI{display:none}header .ic{min-width:52px;font-size:13px}header h1{margin:0 6px}#panel.ancho{left:8px;height:56%}#lado{width:264px}}
 @media(max-width:600px){
  header{overflow-x:auto;scrollbar-width:none}header h1{display:none}.pie .tx{display:none}#dato{left:80px;right:8px;transform:none;max-width:none;width:auto;flex-wrap:wrap}
  #panel{left:8px;width:auto;top:auto;height:58%}#panel.ancho{height:74%}#panel.ancho #cuerpo{flex-direction:column}#gra{flex:0 0 46%}#lado{width:auto;flex:1;border-left:0;border-top:1px solid var(--lin)}
@@ -114,13 +119,14 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
  <div id="barra" hidden></div>
  <div class="pie" id="pieI"><div id="hojas"></div><span id="coord"></span></div>
  <div class="pie" id="pieD"><button id="bOrden" data-i="orden" aria-pressed="false"><span class="tx">Orden</span></button><button id="capaAct" aria-label="Capa actual"></button><button id="dedo" data-i="dedo" aria-pressed="true"><span class="tx">Dedo</span></button><button id="orto" data-i="orto" aria-pressed="false"><span class="tx">Orto</span></button><button id="iman" data-i="iman" aria-pressed="true"><span class="tx">Imán</span></button><button id="todo" data-i="centrar" aria-label="Ver todo"></button></div>
- <form id="fOrden" hidden><input id="orden" placeholder="Escribe una orden: linea 0,0 @20&lt;90" aria-label="Orden" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="pri">Hacer</button></form>
+ <section id="cmd" aria-label="Línea de comandos" hidden><div id="cmdH" title="Toca para ver el historial"></div><div id="cmdO"></div>
+  <form id="fOrden"><label id="cmdP" for="orden">Command:</label><input id="orden" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="sec" id="cmdX" hidden>Esc</button><button class="pri" aria-label="Enter">⏎</button></form></section>
  <aside id="panel" hidden><div><h2></h2><button id="cerrar" data-i="x" aria-label="Cerrar panel"></button></div><div id="cuerpo"></div></aside>
  <button id="salir" data-i="todo" aria-label="Mostrar las herramientas" hidden></button>
  <div id="aviso" role="status" hidden></div>
  <div id="carga" hidden><span></span><div><i></i></div></div>
 </main>
 <dialog id="dlg"></dialog>
-<script src="delaunator.min.js"></script><script src="motor.js"></script><script src="topo.js"></script><script src="dxf.js"></script><script src="plantilla.js"></script><script src="ejemplo.js"></script><script src="app.js"></script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+<script src="delaunator.min.js"></script><script src="motor.js"></script><script src="topo.js"></script><script src="geo.js"></script><script src="dxf.js"></script><script src="plantilla.js"></script><script src="ejemplo.js"></script><script src="app.js"></script>
+<script>if("serviceWorker" in navigator){var antes=navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js").catch(function(){});navigator.serviceWorker.addEventListener("controllerchange",function(){if(antes&&window.aviso)aviso("Hay una versión nueva. Cierra la app y vuelve a abrirla.")})}</script>
 </body></html>

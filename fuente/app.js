@@ -7,7 +7,7 @@ const IC = {
   buscar: 'M10.500 4a6.500 6.500 0 1 0 .01 0M15.500 15.500 21 21', salir: 'M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5', x: 'M6 6l12 12M18 6 6 18',
   iman: 'M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3zM6 7h4M14 7h4', todo: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', mano: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
   medir: 'M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l2.500 2.500M13 6l2 2', area: 'M5 8 14 4l6 8-5 8-10-3zM9 14l6-6', perfil: 'M3 4v16h18M5 16l4-6 4 3 4-7 3 4', lapiz: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', linea: 'M5 19 19 5M3.500 19a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M17.500 5a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0',
-  rect: 'M4 6h16v12H4z', circulo: 'M12 4a8 8 0 1 0 .01 0', texto: 'M5 6V4h14v2M12 4v16M9 20h6', borrar: 'M8 20h12M5 14 14 5l6 6-8 9H9l-4-4z', copiar: 'M9 9h11v11H9zM5 15H4V4h11v1', girar: 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4', escalar: 'M4 14v6h6M4 20 20 4M14 4h6v6', paralela: 'M4 17 14 4M10 20 20 7', papelera: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', arco: 'M4 18C4 10 10 5 20 6', cota: 'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3', recortar: 'M4 20 20 4M4 4l5 5M15 15l5 5M7 17a2.500 2.500 0 1 0 .01 0', extender: 'M20 4v16M4 12h12M12 8l4 4-4 4', orto: 'M5 4v15h15M5 14h5v5', cotejar: 'M4 4h10v10H4zM10 10h10v10H10z', orden: 'M4 5h16v14H4zM7 9l3 3-3 3M12 15h4', dedo: 'M9 12V5a1.500 1.500 0 0 1 3 0v6l5 1.200a2 2 0 0 1 1.500 2.300L17.500 20H10l-4.500-6a1.500 1.500 0 0 1 2.300-1.900z', centrar: 'M12 8a4 4 0 1 0 .01 0M12 2v4M12 18v4M2 12h4M18 12h4', formas: 'M4 4h9v9H4zM15 10a5 5 0 1 1-5 5', rotulador: 'M5 19l2-6 8-9 5 5-9 8zM7 13l4 4', resaltador: 'M9 4h6v7l2 3v6H7v-6l2-3zM7 15h10', elegir: 'M6 3l13 8-6 1.500L10 19z', ojo: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 .01 0'
+  mira: 'M12 2v7M12 15v7M2 12h7M15 12h7M12 6a6 6 0 1 0 .01 0', rect: 'M4 6h16v12H4z', circulo: 'M12 4a8 8 0 1 0 .01 0', texto: 'M5 6V4h14v2M12 4v16M9 20h6', borrar: 'M8 20h12M5 14 14 5l6 6-8 9H9l-4-4z', copiar: 'M9 9h11v11H9zM5 15H4V4h11v1', girar: 'M20 12a8 8 0 1 1-2.500-5.800M20 3v4h-4', escalar: 'M4 14v6h6M4 20 20 4M14 4h6v6', paralela: 'M4 17 14 4M10 20 20 7', papelera: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13', arco: 'M4 18C4 10 10 5 20 6', cota: 'M4 5v14M20 5v14M4 12h16M7 9l-3 3 3 3M17 9l3 3-3 3', recortar: 'M4 20 20 4M4 4l5 5M15 15l5 5M7 17a2.500 2.500 0 1 0 .01 0', extender: 'M20 4v16M4 12h12M12 8l4 4-4 4', orto: 'M5 4v15h15M5 14h5v5', cotejar: 'M4 4h10v10H4zM10 10h10v10H10z', orden: 'M4 5h16v14H4zM7 9l3 3-3 3M12 15h4', dedo: 'M9 12V5a1.500 1.500 0 0 1 3 0v6l5 1.200a2 2 0 0 1 1.500 2.300L17.500 20H10l-4.500-6a1.500 1.500 0 0 1 2.300-1.900z', centrar: 'M12 8a4 4 0 1 0 .01 0M12 2v4M12 18v4M2 12h4M18 12h4', formas: 'M4 4h9v9H4zM15 10a5 5 0 1 1-5 5', rotulador: 'M5 19l2-6 8-9 5 5-9 8zM7 13l4 4', resaltador: 'M9 4h6v7l2 3v6H7v-6l2-3zM7 15h10', elegir: 'M6 3l13 8-6 1.500L10 19z', ojo: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 .01 0'
 };
 const icono = n => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', IC[n]); s.append(p); return s; };
 document.querySelectorAll('[data-i]').forEach(b => b.prepend(icono(b.dataset.i)));
@@ -15,10 +15,13 @@ document.querySelectorAll('[data-i]').forEach(b => b.prepend(icono(b.dataset.i))
 // ---------- Estado
 const UND = { 1: ['Pulgadas', .0254], 2: ['Pies', .3048], 4: ['Milímetros', .001], 5: ['Centímetros', .01], 6: ['Metros', 1] };
 const guard = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem('visor.' + k)); localStorage.setItem('visor.' + k, JSON.stringify(v)); } catch { return null; } };
-const conf = { fondo: 'oscuro', pesos: false, color: '#ff3b30', num: true, cota: true, cod: true, letra: 13, pincel: 'lapiz', grosor: 3, dedo: true, xTopo: true, xMarcas: true, ...guard('conf') };
+const conf = { fondo: 'oscuro', pesos: false, color: '#ff3b30', num: true, cota: true, cod: true, letra: 13, pincel: 'lapiz', grosor: 3, dedo: true, xTopo: true, xMarcas: true, cmd: true, ang: 'acad', ...guard('conf') };
+//@comandos.js (compila.sh lo pega aquí)
+const Cmd = hazCmd();
 const guardaConf = () => guard('conf', conf), tema = () => document.documentElement.classList.toggle('claro', conf.fondo === 'claro');
 let dib = null, hoja = 0, vistas = [], arch = null, puntos = [], marcas = [], sup = { on: false, paso: 1, lado: 0 }, und = 6, malla = null, cur = [];
 let op = null, util = 'mano', iman = true, sel = null, pila = [], rehace = [], panelAct = null, eje = null, resalta = null, grupo = [], capaAct = '0', orto = false, cot = null, asaG = null, ejeS = null;
+let geoZ = conf.geo || { h: 19, s: true }; const huso = () => geoZ.h + (geoZ.s ? 'S' : 'N'), geoDe = (E, N) => Geo.aGeo(m(E), m(N), geoZ.h, geoZ.s), deGeo = (la, lo) => { const q = Geo.aUtm(la, lo, geoZ.h, geoZ.s), k = UND[und]?.[1] || 1; return { E: q.E / k, N: q.N / k }; }, ponHuso = (h, s) => { geoZ = { h, s }; conf.geo = geoZ; guardaConf(); guardaLuego(); };
 const v = () => vistas[hoja], H = () => dib.hojas[hoja], enModelo = () => hoja === 0;
 const claro = () => conf.fondo === 'claro', f3 = (x, n = 3) => x == null ? '' : x.toFixed(n), m = x => x * (UND[und]?.[1] || 1);
 const miles = (q, n) => q.toFixed(n).replace(/^-?\d+/, x => x.replace(/\B(?=(\d{3})+$)/g, ' '));
@@ -88,11 +91,13 @@ function encima(c, W, HH, P, d, cl, vivo) {
   if (vivo && prop) Motor.dibuja(c, propPrims(), matriz(), { W, H: HH, claro: cl, dpr: d * 2, tinte: () => ac }); if (vivo && prop) for (const p of prop.pts) { const [x, y] = P(p.E, p.N); c.fillStyle = ac; c.beginPath(); c.arc(x, y, 5 * d, 0, 7); c.fill(); }
   if (vivo && grupo.length && enModelo()) {
     const s = new Set(grupo), pr = grupo.pr ||= dib.hojas[0].prims.filter(q => s.has(q.e)), T = Mop(); Motor.dibuja(c, pr, T ? Motor.mul(matriz(), T) : matriz(), { W, H: HH, claro: cl, dpr: d * 1.7, tinte: () => ac });
-    if (grupo.length === 1 && util === 'mano') for (const q of asas(grupo[0])) { const [x, y] = P(...q); c.fillStyle = fon; c.strokeStyle = ac; c.lineWidth = 2 * d; c.setLineDash([]); c.beginPath(); c.arc(x, y, 6 * d, 0, 7); c.fill(); c.stroke(); }
+    if (grupo.length === 1 && util === 'mano' && !Cmd.activo) for (const q of asas(grupo[0])) { const [x, y] = P(...q); c.fillStyle = fon; c.strokeStyle = ac; c.lineWidth = 2 * d; c.setLineDash([]); c.beginPath(); c.arc(x, y, 6 * d, 0, 7); c.fill(); c.stroke(); }
   }
   if (vivo && asaG?.e2) Motor.dibuja(c, dib.haz([asaG.e2]), matriz(), { W, H: HH, claro: cl, dpr: d * 2, tinte: () => ac });
   if (vivo && gesto?.t === 'ventana') { const { a, b } = gesto; c.setLineDash(b[0] >= a[0] ? [] : [7 * d, 5 * d]); c.strokeStyle = c.fillStyle = ac; c.lineWidth = 1.6 * d; const R = [a[0] * DPR, a[1] * DPR, (b[0] - a[0]) * DPR, (b[1] - a[1]) * DPR]; c.strokeRect(...R); c.globalAlpha = .12; c.fillRect(...R); c.globalAlpha = 1; c.setLineDash([]); }
   if (vivo && op && (op.t === 'arco' || op.t === 'cota') && op.vivo && op.p.length === 2) { const q = op.t === 'arco' ? [arco3(...op.p, op.vivo)] : cotaEnts(...op.p, op.vivo); Motor.dibuja(c, dib.haz(q.filter(Boolean).map(nueva)), matriz(), { W, H: HH, claro: cl, dpr: d * 1.6, tinte: () => ac }); }
+  if (vivo && op?.prev) { let q = []; try { q = op.prev(op.vivo).filter(Boolean); } catch {} if (q.length) Motor.dibuja(c, dib.haz(q.map(e => ({ layer: capaAct, colorIndex: 256, handle: 'prev', ...e }))), matriz(), { W, H: HH, claro: cl, dpr: d * 1.6, tinte: () => ac }); }
+  if (vivo && sel?.id) { const [x, y] = P(sel.x, sel.y), r = 13 * d; c.strokeStyle = ac; c.lineWidth = 2.5 * d; c.beginPath(); c.arc(x, y, r * .6, 0, 7); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); }
   if (vivo && op) {
     const p = op.vivo && op.t !== 'pluma' ? [...op.p, op.vivo] : op.p;
     if (p.length) marca({ t: ['medir', 'perfil', 'linea', 'cota', 'xmover', 'xcopiar'].includes(op.t) ? 'dist' : op.t[0] === 'x' ? 'traza' : op.t, p: op.t === 'arco' && p.length === 3 ? p.slice(0, 1) : p, c: op.t === 'pluma' ? conf.color : ac, s: '', ...(op.t === 'pluma' ? { g: op.g, w: op.w, b: op.b } : {}) });
@@ -126,8 +131,8 @@ function lupa() {
   const an = W / DPR; L.style.left = Math.max(4, Math.min(an - 144, x - 70)) + 'px'; L.style.top = (y > 190 ? y - 190 : y + 60) + 'px';
 }
 const oro = new ResizeObserver(() => { const r = $('#lienzo').getBoundingClientRect(); W = Math.max(1, RM(r.width * DPR)); HH = Math.max(1, RM(r.height * DPR)); [base, capa, copia].forEach(c => { c.width = W; c.height = HH; }); vb = null; pinta(); });
-const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => 54 * DPR;
-function encaja(b, mar = .08) { if (!b) return; const w = Math.max(b[2] - b[0], 1e-6), a = Math.max(b[3] - b[1], 1e-6); Object.assign(v(), { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, k: Math.min((W - IZQ()) / w, (HH - ARR() * 2) / a) * (1 - 2 * mar) }); v().x -= IZQ() / 2 / v().k; if (panelAct === 'perfil') { const f = (HH * .44 - ARR()) / (HH - ARR() * 2); v().k *= f; v().y -= (HH * .25) / v().k; } red(); }
+const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => 54 * DPR, ABA = () => $('#cmd').hidden || panelAct === 'perfil' ? ARR() : (62 + $('#cmd').offsetHeight + 6) * DPR;
+function encaja(b, mar = .08) { if (!b) return; const w = Math.max(b[2] - b[0], 1e-6), a = Math.max(b[3] - b[1], 1e-6); Object.assign(v(), { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, k: Math.min((W - IZQ()) / w, (HH - ARR() - ABA()) / a) * (1 - 2 * mar) }); v().x -= IZQ() / 2 / v().k; v().y -= (ABA() - ARR()) / 2 / v().k; if (panelAct === 'perfil') { const f = (HH * .44 - ARR()) / (HH - ARR() * 2); v().k *= f; v().y -= (HH * .25) / v().k; } red(); }
 function verTodo() {
   let b = Motor.limites(H()); if (enModelo() && puntos.length) for (const p of puntos) b = b ? [Math.min(b[0], p.E), Math.min(b[1], p.N), Math.max(b[2], p.E), Math.max(b[3], p.N)] : [p.E, p.N, p.E, p.N];
   encaja(b && b[2] - b[0] + b[3] - b[1] > 0 ? b : [(b?.[0] || 0) - 10, (b?.[1] || 0) - 10, (b?.[0] || 0) + 10, (b?.[1] || 0) + 10]);
@@ -137,24 +142,26 @@ const irA = (x, y, an) => { v().y = y; if (an) v().k = Math.min(W, HH) / an; v()
 // ---------- Dedos, lápiz y ratón
 const ptr = new Map(); let gesto = null, lapizEn = null, tq = null; const ponDedo = x => { conf.dedo = x; guardaConf(); $('#dedo').setAttribute('aria-pressed', x); };
 const pos = e => { const r = capa.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-const HERR = [['mano', 'Elegir', 'elegir'], ['linea', 'Línea', 'linea', 'Dibujar'], ['rect', 'Cuadro', 'rect'], ['circulo', 'Círculo', 'circulo'], ['arco', 'Arco', 'arco'], ['texto', 'Texto', 'texto'], ['cota', 'Cota', 'cota'], ['recortar', 'Recortar', 'recortar', 'Corregir'], ['extender', 'Extender', 'extender'], ['pluma', 'Lápiz', 'lapiz'], ['borrar', 'Borrar', 'borrar'], ['medir', 'Medir', 'medir', 'Topografía'], ['area', 'Área', 'area'], ['punto', 'Punto', 'punto'], ['perfil', 'Perfil', 'perfil']], SOLOM = new Set(['punto', 'perfil', 'linea', 'rect', 'circulo', 'arco', 'texto', 'cota', 'recortar', 'extender']);
-const GRUPOS = [['mano'], ['pluma'], ['linea'], ['rect', 'circulo', 'arco'], ['texto', 'cota'], ['recortar', 'extender'], ['borrar'], ['medir', 'area'], ['punto'], ['perfil']], ult = GRUPOS.map(g => g[0]), TEC = { v: 'mano', b: 'pluma', l: 'linea', r: 'rect', c: 'circulo', a: 'arco', t: 'texto', d: 'cota', x: 'recortar', e: 'extender', g: 'borrar', m: 'medir', s: 'area', p: 'punto', f: 'perfil' };
+const HERR = [['mano', 'Elegir', 'elegir'], ['linea', 'Línea', 'linea', 'Dibujar'], ['rect', 'Cuadro', 'rect'], ['circulo', 'Círculo', 'circulo'], ['arco', 'Arco', 'arco'], ['texto', 'Texto', 'texto'], ['cota', 'Cota', 'cota'], ['recortar', 'Recortar', 'recortar', 'Corregir'], ['extender', 'Extender', 'extender'], ['pluma', 'Lápiz', 'lapiz'], ['borrar', 'Borrar', 'borrar'], ['medir', 'Medir', 'medir', 'Topografía'], ['area', 'Área', 'area'], ['id', 'Coord. ID', 'mira'], ['punto', 'Punto', 'punto'], ['perfil', 'Perfil', 'perfil']], SOLOM = new Set(['punto', 'perfil', 'linea', 'rect', 'circulo', 'arco', 'texto', 'cota', 'recortar', 'extender']);
+const GRUPOS = [['mano'], ['pluma'], ['linea'], ['rect', 'circulo', 'arco'], ['texto', 'cota'], ['recortar', 'extender'], ['borrar'], ['medir', 'area', 'id'], ['punto'], ['perfil']], ult = GRUPOS.map(g => g[0]);
 const infoH = id => HERR.find(q => q[0] === id), botH = (id, fn, mas) => { const [, t, ic] = infoH(id), b = h('button', { className: 'ic' + (mas ? ' mas' : ''), id: (mas === undefined ? 'v-' : 'h-') + id, on: fn }, t); b.prepend(icono(ic)); b.setAttribute('aria-pressed', util === id); return b; };
 function marcaH() { GRUPOS.forEach((g, i) => { if (g.includes(util)) ult[i] = util; }); $('#rail').replaceChildren(...GRUPOS.map((g, i) => { const b = botH(ult[i], () => { const ab = !$('#vuelo').hidden && $('#vuelo').dataset.g === String(i); elige(ult[i]); if (g.length > 1 && !ab) vuelo(i); }, g.length > 1); return b; })); }
 function vuelo(i) { const z = $('#vuelo'), r = $('#rail').children[i].getBoundingClientRect(); z.dataset.g = i; z.replaceChildren(...GRUPOS[i].map(id => botH(id, () => { elige(id); z.hidden = true; }))); z.style.top = r.top - 4 + 'px'; z.hidden = false; }
 const AYUDA = { medir: 'Toca los puntos a medir', area: 'Toca los vértices del área', punto: 'Toca dónde va el punto', perfil: 'Traza el eje del perfil sobre el terreno', linea: 'Toca el inicio y los vértices, o escribe una orden', arco: 'Toca inicio, un punto intermedio y el final', cota: 'Toca los dos extremos y dónde va la cota', recortar: 'Toca el tramo que sobra', extender: 'Toca cerca del extremo que quieres alargar', rect: 'Toca dos esquinas', circulo: 'Toca el centro y luego el borde', texto: 'Toca dónde va el texto', borrar: 'Toca un objeto, una marca o un punto para borrarlo', pluma: '' };
 function elige(id) {
+  if (Cmd.activo) Cmd.cancela(); if (id === 'id') { $('#vuelo').hidden = true; return Cmd.run('ID'); }
   if (id === 'perfil' && !terreno().t.length) { abre('perfil'); return; }
   if (SOLOM.has(id) && !enModelo()) { ponHoja(0); aviso('Se dibuja en el Modelo'); } if (prop) prop = null; if (id !== 'mano') grupo = [];
   util = id; op = null; $('#vuelo').hidden = true; marcaH(); capa.style.cursor = id === 'mano' ? 'grab' : 'crosshair'; ayuda(); barra(); red();
 }
-const ayuda = () => { if (util === 'mano' || util === 'accion' || util === 'pluma') $('#dato').hidden = true; else dato('', AYUDA[util], [['Salir', () => elige('mano')]]); };
+const ayuda = () => { if (util === 'mano' || util === 'accion' || util === 'pluma' || util === 'cmd') $('#dato').hidden = true; else dato('', AYUDA[util], [['Salir', () => elige('mano')]]); };
 function dato(a, b, bs = []) { const d = $('#dato'); d.hidden = false; const x = d.querySelector('b'); x.textContent = a; x.hidden = !a; const s = d.querySelector('span'); s.textContent = b; s.hidden = !b; d.lastElementChild.replaceChildren(...bs.map(([t, f, p]) => h('button', { className: p ? 'pri' : 'sec', on: f }, t))); }
 
-function busca(p, tipo) { // convierte el dedo en coordenada, con imán
+function busca(p, tipo) { buscaIman(p, tipo); if (op.t === 'cmd') Cmd.ajusta(); }
+function buscaIman(p, tipo) { // convierte el dedo en coordenada, con imán
   const [x, y] = aMundo(p[0] * DPR, p[1] * DPR), r = (tipo === 'mouse' ? 13 : tipo === 'pen' ? 16 : 24) * DPR / v().k; op.ref = null; op.pt = null; op.vivo = [x, y];
-  if (orto && op.p.length && ['linea', 'medir', 'xmover', 'xcopiar', 'arco'].includes(op.t)) { const u = op.p[op.p.length - 1]; op.vivo = Math.abs(x - u[0]) > Math.abs(y - u[1]) ? [x, u[1]] : [u[0], y]; }
-  if (!iman || op.t === 'recortar' || op.t === 'extender' || op.t === 'xparalela') return;
+  if (orto && op.p.length && (op.t !== 'cmd' || op.recta) && ['cmd', 'linea', 'medir', 'xmover', 'xcopiar', 'arco'].includes(op.t)) { const u = op.p[op.p.length - 1]; op.vivo = Math.abs(x - u[0]) > Math.abs(y - u[1]) ? [x, u[1]] : [u[0], y]; }
+  if (!iman || op.t === 'recortar' || op.t === 'extender' || op.t === 'xparalela' || op.suelto) return;
   let mejor = null, md = r; if (enModelo()) for (const q of puntos) { const d = Math.hypot(q.E - x, q.N - y); if (d < md) { md = d; mejor = q; } }
   if (mejor) { op.vivo = [mejor.E, mejor.N]; op.ref = 'Punto ' + mejor.n; op.pt = mejor; return; }
   for (const q of op.p) { const d = Math.hypot(q[0] - x, q[1] - y); if (d < md) { md = d; op.vivo = [...q]; op.ref = 'Vértice'; } }
@@ -170,11 +177,11 @@ capa.addEventListener('pointerdown', e => {
   ptr.set(e.pointerId, p);
   if (ptr.size === 2) { if (gesto?.t === 'asa') { op = asaG = null; } if (gesto?.t === 'traza' || gesto?.t === 'pone') { op = gesto.t === 'traza' ? null : op; if (op) { op.vivo = null; op.dedo = null; } $('#lupa').hidden = true; } inicioPinza(); red(); return; }
   if (ptr.size > 2) { gesto = { t: 'nada' }; return; }
-  if (util === 'mano' && grupo.length === 1 && enModelo()) { const A = asas(grupo[0]), i = A.findIndex(q => { const [x, y] = aPant(...q); return Math.hypot(x / DPR - p[0], y / DPR - p[1]) < (e.pointerType === 'mouse' ? 9 : pen ? 14 : 20); }); if (i >= 0) { asaG = { e: grupo[0], i }; op = { t: 'asa', x: 1, p: [], pts: [] }; gesto = { t: 'asa', tipo: e.pointerType, ini: p }; return; } }
+  if (util === 'mano' && !Cmd.selec && grupo.length === 1 && enModelo()) { const A = asas(grupo[0]), i = A.findIndex(q => { const [x, y] = aPant(...q); return Math.hypot(x / DPR - p[0], y / DPR - p[1]) < (e.pointerType === 'mouse' ? 9 : pen ? 14 : 20); }); if (i >= 0) { asaG = { e: grupo[0], i }; op = { t: 'asa', x: 1, p: [], pts: [] }; gesto = { t: 'asa', tipo: e.pointerType, ini: p }; return; } }
   const mueve = util === 'mano' || util === 'borrar' || e.button === 1 || (!conf.dedo && e.pointerType === 'touch');
   if (mueve) { gesto = { t: 'mueve', p, ini: p, tipo: e.pointerType, seco: e.button === 1 || (util !== 'mano' && util !== 'borrar') }; if (util === 'mano' && enModelo() && !gesto.seco) { const g = gesto; if (e.shiftKey) gesto = { t: 'ventana', a: p, b: p }; else if (pen) g.pen = true; else setTimeout(() => { if (gesto === g && !g.va && ptr.size === 1) { gesto = { t: 'ventana', a: g.ini, b: g.ini }; aviso('Arrastra para elegir por ventana'); red(); } }, 420); } return; }
   if (util === 'pluma') { op = { t: 'pluma', p: [aMundo(p[0] * DPR, p[1] * DPR)], g: conf.grosor * DPR * (conf.pincel === 'resaltador' ? 4 : 1) / v().k, b: conf.pincel, w: conf.pincel === 'lapiz' ? [presion(e)] : null }; gesto = { t: 'traza' }; return; }
-  if (!op) op = { t: util, p: [], pts: [] };
+  if (!op) op = { t: util, p: [], pts: [] }; coord(p);
   gesto = { t: 'pone', tipo: e.pointerType }; busca(p, e.pointerType); op.dedo = e.pointerType === 'touch' ? p : null; if (pen && !op.p.length && ARRASTRA.has(op.t)) gesto.p0 = { v: op.vivo, pt: op.pt, p }; vivo(); red();
 });
 const ARRASTRA = new Set(['linea', 'rect', 'circulo', 'medir', 'cota', 'perfil', 'area', 'xmover', 'xcopiar']), presion = e => e.pointerType === 'pen' && e.pressure ? Math.round((.35 + Math.min(1, e.pressure * 1.5) * .95) * 100) / 100 : 1;
@@ -209,11 +216,12 @@ capa.addEventListener('pointerup', suelta); capa.addEventListener('pointercancel
 capa.addEventListener('wheel', e => { e.preventDefault(); if (dib) { zoom(...pos(e), Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0015))); red(); } }, { passive: false });
 for (const t of ['touchstart', 'touchmove', 'touchend']) capa.addEventListener(t, e => e.preventDefault(), { passive: false });
 for (const t of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
-const coord = p => { const [x, y] = op?.vivo || aMundo(p[0] * DPR, p[1] * DPR); $('#coord').textContent = `N ${y.toFixed(3)}   E ${x.toFixed(3)}`; };
+const coord = p => { const [x, y] = op?.vivo || aMundo(p[0] * DPR, p[1] * DPR), g = enModelo() && geoDe(x, y); $('#coord').textContent = `E ${x.toFixed(3)}   N ${y.toFixed(3)}` + (g ? `\n${huso()}   ${Geo.texto(g)}` : ''); };
 
 const P3 = (p, pt) => ({ E: p[0], N: p[1], Z: pt ? pt.Z : null });
 function textoTramo(a, b) { const r = Topo.inverso(a, b); let s = `Azimut ${Topo.gms(r.z)}   Rumbo ${Topo.rumbo(r.z)}`; if (r.dz != null) s += `\nDesnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? '–' : r.pend.toFixed(2) + ' %'}`; return s; }
 function vivo() { // lectura en directo
+  if (op?.t === 'cmd') return Cmd.lectura();
   if (!op) return; const t = op.t, p = op.vivo ? [...op.p, op.vivo] : op.p, pts = op.vivo ? [...op.pts, op.pt] : op.pts, n = p.length;
   const sal = ['Cancelar', () => { op = null; ayuda(); red(); }], atr = ['Atrás', () => { op.p.pop(); op.pts.pop(); if (!op.p.length) { op = null; ayuda(); } else vivo(); red(); }], ref = op.vivo && op.ref ? op.ref + '\n' : '', ex = ['Exacto', exacto];
   if (op.x) sal[1] = () => elige('mano');
@@ -232,6 +240,7 @@ function vivo() { // lectura en directo
   dato(largo(tot), ref + (n > 2 ? 'Último tramo ' + largo(Math.hypot(p[n-1][0]-p[n-2][0], p[n-1][1]-p[n-2][1])) + '\n' : '') + textoTramo(P3(p[n-2], pts[n-2]), P3(p[n-1], pts[n-1])), op.x ? [sal, ex] : [atr, ...(t === 'cota' ? [] : [ex]), ...(t === 'linea' && op.p.length > 2 ? [['Cerrar', () => { op.cer = true; termina(); }]] : []), ...(op.p.length > 1 && t !== 'cota' ? [['Terminar', termina, 1]] : [sal])]);
 }
 function anade(p, pt) {
+  if (op.t === 'cmd') return Cmd.punto(p, pt);
   const t = op.t; if (t === 'xpone') { const f = op.hace; elige('mano'); return f(p); }
   if (t === 'punto') { op = null; ayuda(); red(); return editaPunto(null, p, pt); }
   if (t === 'texto') { op = null; ayuda(); red(); return dialogo('Texto', [['s', 'Texto', ''], ['a', 'Altura (unidades del dibujo)', guard('alto:' + und) || altoTexto(), 'decimal'], ['g', 'Giro en grados', '0', 'decimal']], 'Dibujar', d => { const a = numero(d.a); if (!d.s.trim() || !(a > 0)) { aviso('Escribe el texto y una altura mayor que cero'); return false; } guard('alto:' + und, a); agrega([nueva(textoEnt(p, d.s.trim(), a, (numero(d.g) || 0) * Math.PI / 180))]); }); }
@@ -254,11 +263,12 @@ function termina() {
 }
 const cercaMarca = (x, y, r) => { for (let i = marcas.length - 1; i >= 0; i--) { const q = marcas[i]; if (q.h !== hoja) continue; let p = q.p; if (q.t === 'texto') { const w = (q.h2 || 0) * .6 * Math.max(...q.s.split('\n').map(s => s.length)); if (x > p[0][0] - r && x < p[0][0] + w + r && y > p[0][1] - r - q.h2 * 1.2 * (q.s.split('\n').length - 1) && y < p[0][1] + (q.h2 || 0) + r) return q; continue; } if (q.t === 'circulo') { if (Math.abs(Math.hypot(x - p[0][0], y - p[0][1]) - Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1])) < r) return q; continue; } if (q.t === 'rect') p = [p[0], [p[1][0], p[0][1]], p[1], [p[0][0], p[1][1]], p[0]]; if (q.t === 'area' || p.length === 1) p = [...p, p[0]]; for (let j = 1; j < p.length; j++) { const [a, b] = p[j-1], u = p[j][0] - a, w = p[j][1] - b, L = u*u + w*w, s = L ? Math.max(0, Math.min(1, ((x-a)*u + (y-b)*w) / L)) : 0; if (Math.hypot(a + s*u - x, b + s*w - y) < r) return q; } } return null; };
 function toque(p, tipo) {
+  coord(p);
   const [x, y] = aMundo(p[0] * DPR, p[1] * DPR), r = (tipo === 'mouse' ? 7 : 17) * DPR / v().k; let q = null, md = r;
   if (enModelo()) for (const k of puntos) { const d = Math.hypot(k.E - x, k.N - y); if (d < md) { md = d; q = k; } }
   const mk = cercaMarca(x, y, r);
   if (util === 'borrar') { if (mk && !(q && md < r / 2)) { cambia(); marcas = marcas.filter(k => k !== mk); } else if (q) { cambia(); puntos = puntos.filter(k => k !== q); nuevosPuntos(); aviso(`Punto ${q.n} borrado`); } else if (enModelo()) { const e = Motor.toca(H().prims, x, y, r)?.e; if (e) { grupo = [e]; borraGrupo(); } } red(); return; }
-  if (!enModelo() || ((q || mk) && !grupo.length)) { grupo = []; barra(); sel = q || mk || Motor.toca(H().prims, x, y, r); if (sel) abre('info'); else if (panelAct === 'info') cierra(); return red(); }
+  if (!enModelo() || ((q || mk) && !grupo.length && !Cmd.selec)) { grupo = []; barra(); sel = q || mk || Motor.toca(H().prims, x, y, r); if (sel) abre('info'); else if (panelAct === 'info') cierra(); return red(); }
   const pr = Motor.toca(H().prims, x, y, r); sel = null; if (!pr) { grupo = []; if (panelAct === 'info') cierra(); } else { grupo = grupo.includes(pr.e) ? grupo.filter(e => e !== pr.e) : [...grupo, pr.e]; if (panelAct === 'info') { if (grupo.length) { sel = H().prims.find(p => p.e === grupo[0]); abre('info'); } else cierra(); } }
   barra(); red();
 }
@@ -268,15 +278,15 @@ const foto = () => ({ puntos, marcas, ents: dib.hojas[0].ents });
 function cambia() { pila.push(foto()); if (pila.length > 80) pila.shift(); rehace = []; botones(); guardaLuego(); }
 const vuelve = (a, b) => { if (!a.length) return; b.push(foto()); const f = a.pop(); ({ puntos, marcas } = f); sel = null; if (f.ents !== ents()) ponEnts(f.ents); nuevosPuntos(); botones(); guardaLuego(); red(); };
 const botones = () => { $('#deshacer').disabled = !pila.length; $('#rehacer').disabled = !rehace.length; };
-$('#deshacer').onclick = () => op?.p.length ? (op.p.pop(), op.pts?.pop(), op.p.length ? vivo() : (op = null, ayuda()), red()) : vuelve(pila, rehace); $('#rehacer').onclick = () => vuelve(rehace, pila);
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vuelve(rehace, pila) : vuelve(pila, rehace); } if ((e.key === 'Delete' || e.key === 'Backspace') && grupo.length) borraGrupo(); if (!e.metaKey && !e.ctrlKey && !e.altKey && !$('#dlg').open) { const k = e.key.toLowerCase(); if (TEC[k]) { e.preventDefault(); return elige(TEC[k]); } if (k === ' ') { e.preventDefault(); return verTodo(); } if (k === 'o') return $('#orto').onclick(); if (k === '/' || /^[\d@#-]$/.test(k)) { e.preventDefault(); return muestraOrden(true, k === '/' ? '' : e.key); } if (k === 'h') return limpio(); }
-  if (e.key === 'Escape') op && !op.x ? (op = null, ayuda(), red()) : elige('mano'); if (e.key === 'Enter' && op && !op.x && op.t !== 'cota' && op.t !== 'arco' && op.p.length > (op.t === 'area' ? 2 : 1)) termina(); });
+$('#deshacer').onclick = () => Cmd.deshace ? Cmd.mete('U') : Cmd.activo ? Cmd.cancela() : op?.p.length ? (op.p.pop(), op.pts?.pop(), op.p.length ? vivo() : (op = null, ayuda()), red()) : vuelve(pila, rehace); $('#rehacer').onclick = () => vuelve(rehace, pila);
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vuelve(rehace, pila) : vuelve(pila, rehace); } if ((e.key === 'Delete' || e.key === 'Backspace') && grupo.length) borraGrupo(); if (!e.metaKey && !e.ctrlKey && !e.altKey && !$('#dlg').open) { if ((e.key === 'Enter' || e.key === ' ') && !(op && !op.x && e.key === 'Enter')) { e.preventDefault(); return Cmd.enter(); } if (e.key === 'F8') return $('#orto').onclick(); if (e.key.length === 1 && e.key !== ' ') { e.preventDefault(); return Cmd.muestra(true, e.key); } }
+  if (e.key === 'Escape') Cmd.activo ? Cmd.cancela() : op && !op.x ? (op = null, ayuda(), red()) : elige('mano'); if (e.key === 'Enter' && op && !op.x && op.t !== 'cota' && op.t !== 'arco' && op.p.length > (op.t === 'area' ? 2 : 1)) termina(); });
 
 let bdp; const bd = () => bdp ||= new Promise((ok, no) => { const r = indexedDB.open('visor-planos', 1); r.onupgradeneeded = () => ['lista', 'bytes', 'trabajo'].forEach(s => r.result.createObjectStore(s)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = async (s, modo, f) => { const b = await bd(); return new Promise((ok, no) => { const t = b.transaction(s, modo), r = f(t.objectStore(s)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
 const edsG = () => { const l = ents(), S = new Set(l.map(e => e.handle)); return { bor: dib.orig.filter(e => !S.has(e.handle)).map(e => e.handle), cam: l.filter(e => e.ed && !e.ed.nueva), nue: l.filter(e => e.ed?.nueva), capas: dib.capas.filter(c => c.nueva).map(c => [c.nombre, c.aci]), capaAct }; };
 let tGu; const guardaLuego = () => { clearTimeout(tGu); tGu = setTimeout(guardaYa, 500); };
-async function guardaYa() { clearTimeout(tGu); if (!arch) return; try { await tx('trabajo', 'readwrite', s => s.put({ puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter(c => !c.ve).map(c => c.nombre), eds: edsG() }, arch.id)); } catch { if (!guardaYa.av) aviso('Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.'); guardaYa.av = 1; } }
+async function guardaYa() { clearTimeout(tGu); if (!arch) return; try { await tx('trabajo', 'readwrite', s => s.put({ geo: geoZ, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter(c => !c.ve).map(c => c.nombre), eds: edsG() }, arch.id)); } catch { if (!guardaYa.av) aviso('Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.'); guardaYa.av = 1; } }
 addEventListener('visibilitychange', () => { if (document.hidden) guardaYa(); });
 
 // ---------- Abrir
@@ -310,7 +320,7 @@ async function lee(datos, dxf, aDxf) {
 }
 const VACIO = { capas: [], bloques: [], tipos: [], hojas: [], entidades: [], cab: { INSUNITS: 6, LTSCALE: 1 } };
 function pon(db, a, t) {
-  cierra(); cot = prop = null; grupo = []; dib = Motor.construye(db); dib.orig = dib.hojas[0].ents; arch = a; hoja = 0; vb = null; pila = []; rehace = []; sel = eje = op = null; vistas = dib.hojas.map(() => ({ x: 0, y: 0, k: 1 }));
+  Cmd.cancela(true); geoZ = t?.geo || conf.geo || { h: 19, s: true }; cierra(); cot = prop = null; grupo = []; dib = Motor.construye(db); dib.orig = dib.hojas[0].ents; arch = a; hoja = 0; vb = null; pila = []; rehace = []; sel = eje = op = null; vistas = dib.hojas.map(() => ({ x: 0, y: 0, k: 1 }));
   puntos = t?.puntos || []; marcas = t?.marcas || []; sup = { on: false, paso: 1, lado: 0, ...t?.sup }; eje = t?.eje || null; pf = { ...PF, ...t?.pf }; ejeS = null; cotasD = null; und = t?.und || (UND[db.cab.INSUNITS] ? db.cab.INSUNITS : 6);
   const ed = t?.eds; if (ed) { ed.capas.forEach(c => dib.nuevaCapa(...c)); const B = new Set(ed.bor), C = new Map(ed.cam.map(e => [e.handle, e])); ponEnts([...dib.orig.filter(e => !B.has(e.handle)).map(e => C.get(e.handle) || e), ...ed.nue]); }
   if (t?.ocultas) dib.capas.forEach(c => c.ve = !t.ocultas.includes(c.nombre));
@@ -372,13 +382,14 @@ function editaPunto(p, xy, ref) {
 function importa(txt, nombre) {
   let f = Topo.separa(txt); if (!f.length) return aviso('El archivo está vacío');
   const prev = h('div', { className: 'scroll' }), ops = [['PNEZD', 'Punto, Norte, Este, Cota, Código'], ['PENZD', 'Punto, Este, Norte, Cota, Código'], ['NEZD', 'Norte, Este, Cota, Código'], ['ENZD', 'Este, Norte, Cota, Código']];
-  dialogo('Importar puntos', [['o', 'Orden de las columnas', Topo.adivina(f), 'select', ops]], 'Importar', r => {
-    const { puntos: q, mal } = Topo.puntos(f, r.o, +sigue()); if (!q.length) { aviso('No encontré coordenadas con ese orden'); return false; }
+  const pr = Topo.puntos(f, Topo.adivina(f)).puntos, gg = pr.length && pr.every(p => p.N < -10 && p.N > -84 && p.E < -30 && p.E > -180);
+  dialogo('Importar puntos', [['o', 'Orden de las columnas', Topo.adivina(f), 'select', ops], ['g', 'Coordenadas', gg ? 'G' : 'U', 'select', [['U', 'UTM o locales, como vienen'], ['G', `Latitud y longitud: pasar a UTM ${huso()}`]]]], 'Importar', r => {
+    const { puntos: q, mal } = Topo.puntos(f, r.o, +sigue()); if (r.g === 'G') { if (q.some(p => Math.abs(p.N) > 84 || Math.abs(p.E) > 180)) { aviso('Hay valores que no son latitud y longitud. Revisa el orden.'); return false; } q.forEach(p => Object.assign(p, deGeo(p.N, p.E))); } if (!q.length) { aviso('No encontré coordenadas con ese orden'); return false; }
     const nuevo = !arch; if (nuevo) { const id = 'puntos|' + nombre + '|' + Date.now(); pon(VACIO, { id, nombre, solo: 1 }, { puntos: q }); tx('lista', 'readwrite', s => s.put({ id, nombre, solo: 1, fecha: Date.now() }, id)).catch(() => {}); guardaLuego(); }
     else { cambia(); puntos = [...puntos, ...q]; nuevosPuntos(); }
     ponHoja(0); verTodo(); abre('puntos'); aviso(`${q.length} puntos importados` + (mal ? `, ${mal} líneas sin coordenadas` : ''));
   }, prev);
-  const mira = () => { const q = Topo.puntos(f, $('#d-o').value).puntos; prev.replaceChildren(tabla(['Punto', 'Norte', 'Este', 'Cota', 'Código'], q.slice(0, 5).map(p => [p.n, f3(p.N), f3(p.E), f3(p.Z), p.c]))); }; $('#d-o').onchange = mira; mira();
+  const mira = () => { const q = Topo.puntos(f, $('#d-o').value).puntos; prev.replaceChildren(tabla(['Punto', 'Norte', 'Este', 'Cota', 'Código'], q.slice(0, 5).map(p => { const n = Math.abs(p.N) < 90 && Math.abs(p.E) < 180 ? 6 : 3; return [p.n, f3(p.N, n), f3(p.E, n), f3(p.Z), p.c]; }))); }; $('#d-o').onchange = mira; mira();
 }
 const tabla = (c, fs) => h('table', {}, h('thead', {}, h('tr', {}, c.map(x => h('th', {}, x)))), h('tbody', {}, fs.map(f => h('tr', {}, f.map(x => h('td', {}, x))))));
 const lista = o => h('dl', {}, Object.entries(o).filter(([, x]) => x != null && x !== '').map(([a, b]) => [h('dt', {}, a), h('dd', {}, String(b))]));
@@ -398,7 +409,7 @@ const terreno = () => { if (!malla || malla.de !== (sup.dib ? ents() : null)) { 
 function nuevosPuntos() { malla = null; cur = []; if (sup.on) { const c = Topo.curvas(terreno(), sup.paso); if (!c) { sup.on = false; aviso('Demasiadas curvas: usa un intervalo mayor'); } else cur = c; } if (['puntos', 'superficie', 'perfil'].includes(panelAct)) abre(panelAct); red(); }
 
 // ---------- Paneles
-const TIT = { cotejar: 'Cotejar', puntos: 'Puntos', superficie: 'Terreno', capas: 'Capas', buscar: 'Buscar texto', exportar: 'Exportar', ajustes: 'Ajustes', info: 'Detalle', archivos: 'Recientes', perfil: 'Perfiles y secciones', replanteo: 'Replanteo' };
+const TIT = { comandos: 'Comandos', cotejar: 'Cotejar', puntos: 'Puntos', superficie: 'Terreno', capas: 'Capas', buscar: 'Buscar texto', exportar: 'Exportar', ajustes: 'Ajustes', info: 'Detalle', archivos: 'Recientes', perfil: 'Perfiles y secciones', replanteo: 'Replanteo' };
 function abre(id) { const mismo = panelAct === id, y = $('#cuerpo').scrollTop; panelAct = id; $('#panel').hidden = false; $('#panel').classList.toggle('ancho', id === 'perfil' && !!eje); $('#panel h2').textContent = TIT[id]; $('#cuerpo').replaceChildren(...[PAN[id]()].flat(3).filter(Boolean)); $('#cuerpo').scrollTop = mismo ? y : 0; }
 function cierra() { panelAct = null; ejeS = null; red(); $('#panel').hidden = true; if (sel) { sel = null; red(); } }
 $('#cerrar').onclick = cierra; document.querySelectorAll('[data-panel]').forEach(b => b.onclick = () => panelAct === b.dataset.panel ? cierra() : abre(b.dataset.panel)); $('#bArchivos').onclick = () => panelAct === 'archivos' ? cierra() : abre('archivos');
@@ -406,6 +417,7 @@ const bot = (t, on, c = 'sec') => h('button', { className: c, on }, t), sw = (id
 const campo = (id, t, val, fn) => h('div', {}, h('label', { htmlFor: id }, t), h('input', { id, value: val, inputMode: 'decimal', onchange: e => fn(e.target.value) }));
 let filtroP = '', filtroC = '', filtroB = '', est = '', atr = '', rasante = null;
 const PAN = {
+  comandos: () => [h('p', {}, 'Sirven en inglés y en español. El espacio y ⏎ valen como Enter; sin escribir nada, repiten el último comando.'), h('div', { className: 'scroll' }, Cmd.LISTA.map(([n, a, b, q]) => h('div', { className: 'it' }, h('div', {}, n + (b ? ' · ' + b.split(' ')[0] : ''), h('small', {}, q)), h('b', {}, a.split(' ')[0])))), h('h3', {}, 'Coordenadas'), tabla(['Escribe', 'Es'], [['346000,6300000', 'Este,Norte'], ['@20,10', 'Desde el último punto'], ['@20<45', 'Distancia y ángulo'], ['@20<N45d30E', 'Distancia y rumbo'], ['20', 'Distancia: toca la dirección'], ['<45', 'Fija el ángulo'], ['#5', 'Punto topográfico 5']])],
   puntos() {
     const L = h('div', { id: 'listaP' }), ll = () => { const q = filtroP.toLowerCase(), r = puntos.filter(p => !q || p.n.toLowerCase() === q || p.c.toLowerCase().includes(q) || p.n.toLowerCase().startsWith(q)); L.replaceChildren(...r.slice(0, 250).map(p => h('button', { className: 'it', on: () => { if (!enModelo()) ponHoja(0); sel = p; irA(p.E, p.N); abre('info'); } }, h('div', {}, `${p.n}  ${p.c}`, h('small', {}, `N ${f3(p.N)}  E ${f3(p.E)}`)), h('span', {}, p.Z == null ? '' : f3(p.Z, 2)))), r.length > 250 ? h('p', {}, `Hay ${r.length - 250} más. Busca por número o código.`) : ''); };
     ll();
@@ -454,19 +466,25 @@ const PAN = {
   },
   exportar: () => [h('h3', {}, 'Plano'), h('div', { className: 'fil' }, bot('PDF de la vista', () => imagen('pdf')), bot('Imagen PNG', () => imagen('png'))), h('p', {}, 'Sale lo que ves en pantalla, con fondo blanco, puntos, curvas y marcas.'),
     h('h3', {}, 'Plano editado en DXF'), sw('xT', 'Con puntos y curvas de nivel', conf.xTopo, x => { conf.xTopo = x; guardaConf(); }), sw('xM', 'Con marcas y medidas', conf.xMarcas, x => { conf.xMarcas = x; guardaConf(); }), h('div', { className: 'fil' }, bot('Guardar DXF', guardaDxf, 'pri')), h('p', {}, 'Sale el plano completo con tus cambios, sus capas, bloques y presentaciones. ' + (window.claude ? 'Baja dentro de un ZIP: tócalo en Archivos y aparece el DXF. ' : '') + 'Tu archivo original no se toca.'),
-    h('h3', {}, 'Puntos'), h('div', { className: 'fil' }, bot('Puntos en CSV', () => puntos.length ? baja(nom() + '-puntos.csv', Topo.csv(puntos)) : aviso('No hay puntos todavía')))],
+    h('h3', {}, 'Puntos'), h('div', { className: 'fil' }, bot('Puntos en CSV', () => puntos.length ? baja(nom() + '-puntos.csv', Topo.csv(puntos)) : aviso('No hay puntos todavía')), bot('CSV con latitud y longitud', () => { if (!puntos.length) return aviso('No hay puntos todavía'); const l = puntos.map(p => [p, geoDe(p.E, p.N)]); if (l.some(x => !x[1])) return aviso('Hay puntos que no están en UTM'); baja(nom() + '-latlon.csv', 'Punto,Latitud,Longitud,Norte,Este,Cota,Codigo\n' + l.map(([p, g]) => [p.n, g.lat.toFixed(8), g.lon.toFixed(8), f3(p.N), f3(p.E), f3(p.Z), /[",]/.test(p.c) ? `"${p.c.replace(/"/g, '""')}"` : p.c].join(',')).join('\n') + '\n'); }))],
   ajustes: () => [h('label', { htmlFor: 'aU' }, 'Unidad del dibujo'), h('select', { id: 'aU', onchange: e => { und = +e.target.value; guardaLuego(); red(); } }, Object.entries(UND).map(([k, x]) => h('option', { value: k, selected: +k === und }, x[0]))), h('p', {}, 'Las medidas salen siempre en metros. Si no cuadran, cambia la unidad.'),
+    h('h3', {}, 'Coordenadas y ángulos'), h('div', { className: 'dos' }, h('div', {}, h('label', { htmlFor: 'aH' }, 'Huso UTM'), h('select', { id: 'aH', onchange: e => ponHuso(+e.target.value, geoZ.s) }, Array.from({ length: 60 }, (_, i) => h('option', { value: i + 1, selected: i + 1 === geoZ.h }, String(i + 1))))), h('div', {}, h('label', { htmlFor: 'aS' }, 'Hemisferio'), h('select', { id: 'aS', onchange: e => ponHuso(geoZ.h, e.target.value === 'S') }, [['S', 'Sur'], ['N', 'Norte']].map(([k, t]) => h('option', { value: k, selected: (k === 'S') === geoZ.s }, t))))), h('p', {}, 'Datum WGS84, que coincide con SIRGAS para este uso. Los planos en PSAD56 o SAD69 darán latitud y longitud corridas.'),
+    h('label', { htmlFor: 'aA' }, 'Ángulos en la línea de comandos'), h('select', { id: 'aA', onchange: e => { conf.ang = e.target.value; guardaConf(); } }, [['acad', 'AutoCAD: 0° al este, antihorario'], ['azimut', 'Azimut: 0° al norte, horario']].map(([k, t]) => h('option', { value: k, selected: k === conf.ang }, t))), h('div', { className: 'fil' }, bot('Lista de comandos', () => abre('comandos'))),
     sw('aF', 'Fondo blanco', claro(), x => { conf.fondo = x ? 'claro' : 'oscuro'; guardaConf(); tema(); redTodo(); }), sw('aP', 'Grosores de línea', conf.pesos, x => { conf.pesos = x; guardaConf(); redTodo(); }),
     h('h3', {}, 'Etiquetas de los puntos'), [['num', 'Número'], ['cota', 'Cota'], ['cod', 'Código']].map(([k, t]) => sw('a-' + k, t, conf[k], x => { conf[k] = x; guardaConf(); red(); })), h('label', { htmlFor: 'aL' }, 'Tamaño de letra'), h('select', { id: 'aL', onchange: e => { conf.letra = +e.target.value; guardaConf(); red(); } }, [[11, 'Pequeña'], [13, 'Normal'], [17, 'Grande'], [22, 'Muy grande']].map(([k, t]) => h('option', { value: k, selected: k === conf.letra }, t))),
     h('h3', {}, 'Lápiz y dedos'), h('p', {}, 'El lápiz dibuja, elige y arrastra. Con «Dedo» apagado, el dedo solo mueve el plano y la palma no molesta.'), lista({ 'Dos dedos, un toque': 'Deshacer', 'Tres dedos, un toque': 'Rehacer', 'Cuatro dedos, un toque': 'Pantalla limpia' }),
-    h('h3', {}, 'Ponerlo en la pantalla de inicio'), h('p', {}, 'En Safari, toca Compartir y después «Añadir a pantalla de inicio».'), h('p', {}, 'Tus planos se quedan en este iPad. ' + (window.claude ? 'Solo si le pides algo a Claude en la barra de órdenes se le envían la petición, las capas, los objetos elegidos y los puntos.' : '')), h('h3', {}, 'Órdenes'), h('div', { className: 'scroll' }, tabla(['Escribe', 'Hace'], [['linea 0,0 @20<90 @10<0 c', 'Línea, cerrada con c'], ['circulo #5 3', 'Círculo en el punto 5'], ['rect 0,0 @20,10', 'Rectángulo'], ['texto 5,5 1 Lote', 'Texto de altura 1'], ['mover 5,0', 'Mueve lo elegido'], ['copiar 10<45', 'Copia lo elegido'], ['girar 30', 'Gira lo elegido'], ['capa Muros', 'Cambia de capa']])), h('p', {}, 'Las coordenadas son este,norte. Con @ parten del punto anterior y con < llevan distancia y azimut.'), h('p', {}, 'Lectura de DWG con LibreDWG (licencia GPL v3): ', h('a', { href: 'https://github.com/mlightcad/libredwg-web' }, 'código fuente'))],
+    h('h3', {}, 'Ponerlo en la pantalla de inicio'), h('p', {}, 'En Safari, toca Compartir y después «Añadir a pantalla de inicio».'), h('p', {}, 'Tus planos se quedan en este iPad. ' + (window.claude ? 'Solo si le pides algo a Claude en la barra de órdenes se le envían la petición, las capas, los objetos elegidos y los puntos.' : '')), h('p', {}, 'Lectura de DWG con LibreDWG (licencia GPL v3): ', h('a', { href: 'https://github.com/mlightcad/libredwg-web' }, 'código fuente'))],
   archivos() {
     const L = h('div', {}, h('p', {}, 'Buscando…')); recientes().then(r => L.replaceChildren(...r.map(a => h('div', { className: 'it' }, h('button', { className: 'it', style: 'border:0;flex:1', on: () => { cierra(); reabre(a); } }, h('div', {}, a.nombre, h('small', {}, new Date(a.fecha).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) + (a.tam ? ', ' + (a.tam / 1048576).toFixed(1) + ' MB' : '')))), h('button', { 'aria-label': 'Quitar ' + a.nombre, on: () => dialogo('¿Quitar ' + a.nombre + '?', [], 'Quitar', () => { if (arch?.id === a.id) { clearTimeout(tGu); arch = null; } Promise.all(['lista', 'bytes', 'trabajo'].map(s => tx(s, 'readwrite', k => k.delete(a.id)))).then(() => abre('archivos')); }, h('p', {}, 'También se borran sus puntos y marcas guardados en este iPad.')) }, icono('x')))), r.length ? '' : h('p', {}, 'Aquí aparecerán los planos que abras.')));
     return [h('div', { className: 'fil' }, bot('Plano nuevo', planoNuevo, 'pri')), L, bot('Ver el lote de ejemplo', async () => { await guardaYa(); ejemplo(); })];
   },
   info() {
     const s = sel; if (!s) return h('p', {}, 'Toca un objeto del plano.');
-    if (s.N != null && s.n != null) return [h('p', { className: 'gran' }, 'Punto ' + s.n), lista({ Norte: f3(s.N), Este: f3(s.E), Cota: f3(s.Z), Código: s.c }), h('div', { className: 'fil' }, bot('Editar', () => editaPunto(s)), bot('Estacionar aquí', () => { est = s.n; abre('replanteo'); }), bot('Borrar', () => { cambia(); puntos = puntos.filter(p => p !== s); cierra(); nuevosPuntos(); }))];
+    const geoL = (x, y) => { const g = geoDe(x, y); return g ? { Latitud: Geo.gms(g.lat, 'N', 'S'), Longitud: Geo.gms(g.lon, 'E', 'W'), 'Decimal': `${g.lat.toFixed(7)}, ${g.lon.toFixed(7)}`, Huso: 'UTM ' + huso() } : {}; };
+    if (s.id) { const g = geoDe(s.x, s.y), txt = `E ${f3(s.x)}  N ${f3(s.y)}` + (s.z == null ? '' : `  Z ${f3(s.z)}`) + (g ? `  (UTM ${huso()})  ${g.lat.toFixed(7)}, ${g.lon.toFixed(7)}` : '');
+      return [h('p', { className: 'gran' }, 'Coordenadas'), lista({ 'Este (X)': f3(s.x), 'Norte (Y)': f3(s.y), 'Cota (Z)': f3(s.z), ...geoL(s.x, s.y) }), !g && h('p', {}, 'Estas coordenadas no parecen UTM, por eso no hay latitud y longitud.'),
+        h('div', { className: 'fil' }, bot('Otro punto', () => Cmd.run('ID'), 'pri'), bot('Copiar', () => { const ok = () => aviso('Coordenadas copiadas'), no = () => aviso('No se pudo copiar'); try { navigator.clipboard.writeText(txt).then(ok, no); } catch { no(); } }), bot('Crear punto', () => editaPunto(null, [s.x, s.y], s.z == null ? null : { Z: s.z })), bot('Anotar en el plano', () => { const a = altoTexto(), x = s.x + a, y = s.y + a * .6; agrega([nueva(textoEnt([x, y + a * 1.5], 'E ' + f3(s.x), a)), nueva(textoEnt([x, y], 'N ' + f3(s.y), a)), nueva(poli([[s.x - a / 2, s.y], [s.x + a / 2, s.y]])), nueva(poli([[s.x, s.y - a / 2], [s.x, s.y + a / 2]]))]); cierra(); }))]; }
+    if (s.N != null && s.n != null) return [h('p', { className: 'gran' }, 'Punto ' + s.n), lista({ Norte: f3(s.N), Este: f3(s.E), Cota: f3(s.Z), Código: s.c, ...geoL(s.E, s.N) }), h('div', { className: 'fil' }, bot('Editar', () => editaPunto(s)), bot('Estacionar aquí', () => { est = s.n; abre('replanteo'); }), bot('Borrar', () => { cambia(); puntos = puntos.filter(p => p !== s); cierra(); nuevosPuntos(); }))];
     if (s.t && s.p) {
       const bor = bot('Borrar', () => { cambia(); marcas = marcas.filter(q => q !== s); cierra(); red(); });
       if (s.t !== 'area') { let t = 0; for (let i = 1; i < s.p.length; i++) t += Math.hypot(s.p[i][0] - s.p[i-1][0], s.p[i][1] - s.p[i-1][1]); return [lista(s.t === 'texto' ? { Texto: s.s } : s.t === 'circulo' ? { Radio: largo(t), Área: sup2(Math.PI * t * t) } : s.t === 'rect' ? { Área: sup2(Math.abs((s.p[1][0]-s.p[0][0]) * (s.p[1][1]-s.p[0][1]))) } : { Longitud: largo(t) }), bor]; }
@@ -565,6 +583,7 @@ function asas(e) { if (!e || e.M) return []; if (e.type === 'LINE') return [[e.s
 function conAsa(e, i, q) { if (e.type === 'CIRCLE') return { ...e, ...(i ? { radius: Math.hypot(q[0]-e.center.x, q[1]-e.center.y) || e.radius } : { center: { ...e.center, x: q[0], y: q[1] } }), ed: { ...e.ed, geo: true } }; if (e.type === 'TEXT') return Dxf.mueve(e, mueveM(asas(e)[0], q)); const p = asas(e); p[i] = q; return conGeo(e, p); }
 
 function Mop() { // transformación en curso
+  if (op?.t === 'cmd') return op.M && op.vivo ? op.M(op.vivo) : null;
   if (!op?.x || !op.vivo) return null; const p = [...op.p, op.vivo]; if (op.t === 'xmover' || op.t === 'xcopiar') return p[1] ? mueveM(p[0], p[1]) : null;
   if (op.t === 'xgirar' && p[2]) return sobre(p[0], Math.atan2(p[2][1]-p[0][1], p[2][0]-p[0][0]) - Math.atan2(p[1][1]-p[0][1], p[1][0]-p[0][0])); return null;
 }
@@ -576,7 +595,7 @@ function accion(t) {
 }
 const borraGrupo = () => { if (!grupo.length) return; cambia(); const s = new Set(grupo), n = grupo.length; grupo = []; ponEnts(ents().filter(e => !s.has(e))); aviso(n === 1 ? 'Objeto borrado' : `${n} objetos borrados`); if (panelAct === 'info') cierra(); };
 function barra() {
-  const b = $('#barra'); if (util === 'pluma') return pinceles(b); if (!grupo.length || util !== 'mano' || !enModelo()) { b.hidden = true; return; } b.hidden = false; const i = (t, ic, f) => { const x = h('button', { className: 'ic', on: f }, t); x.prepend(icono(ic)); return x; };
+  const b = $('#barra'); if (util === 'pluma') return pinceles(b); if (!grupo.length || util !== 'mano' || !enModelo() || Cmd.activo) { b.hidden = true; return; } b.hidden = false; const i = (t, ic, f) => { const x = h('button', { className: 'ic', on: f }, t); x.prepend(icono(ic)); return x; };
   b.replaceChildren(...[h('span', {}, grupo.length === 1 ? NOMT[grupo[0].type] || grupo[0].type : grupo.length + ' objetos'), i('Mover', 'mano', () => accion('xmover')), i('Copiar', 'copiar', () => accion('xcopiar')), i('Girar', 'girar', () => accion('xgirar')), i('Escalar', 'escalar', () => accion('xescalar')), i('Paralela', 'paralela', () => accion('xparalela')), rutaDe(grupo[0]) && grupo.length === 1 && terreno().t.length > 0 && i('Perfil', 'perfil', () => { eje = rutaDe(grupo[0]); pf.ras = null; pf.i = 0; guardaLuego(); grupo = []; barra(); abre('perfil'); encajaEje(); }), i('Borrar', 'papelera', borraGrupo), i('Datos', 'ajustes', () => { sel = dib.hojas[0].prims.find(p => p.e === grupo[0]); abre('info'); }), i('Soltar', 'x', () => { grupo = []; sel = null; if (panelAct === 'info') cierra(); barra(); red(); })].filter(Boolean));
 }
 const PINC = [['lapiz', 'Lápiz', 'lapiz'], ['rotulador', 'Rotulador', 'rotulador'], ['resaltador', 'Resaltar', 'resaltador']], TINTAS = [['#ff3b30', 'Rojo'], ['#ff9500', 'Naranja'], ['#ffd60a', 'Amarillo'], ['#30c050', 'Verde'], ['#0a84ff', 'Azul'], ['#bf5af2', 'Violeta'], ['#8e8e93', 'Gris']];
@@ -697,34 +716,13 @@ const cotejaPts = () => { const m = new Map(puntos.map(p => [p.n.toUpperCase(), 
 // ---------- Órdenes
 let prop = null; const propPrims = () => prop.pr ||= dib.haz(prop.l);
 function propon(l, pts, nota) { if (!enModelo()) ponHoja(0); prop = { l, pts }; let b = null; for (const p of propPrims()) if (p.k !== 'r') b = b ? [Math.min(b[0], p.b[0]), Math.min(b[1], p.b[1]), Math.max(b[2], p.b[2]), Math.max(b[3], p.b[3])] : [...p.b]; for (const p of pts) b = b ? [Math.min(b[0], p.E), Math.min(b[1], p.N), Math.max(b[2], p.E), Math.max(b[3], p.N)] : [p.E, p.N, p.E, p.N]; const [x0, y0] = aPant(b[0], b[3]), [x1, y1] = aPant(b[2], b[1]); if (x0 < 0 || y0 < 0 || x1 > W || y1 > HH) encaja([b[0] - 1e-3, b[1] - 1e-3, b[2] + 1e-3, b[3] + 1e-3], .2); const fin = ok => { const q = prop; prop = null; ayuda(); if (ok) { cambia(); if (q.pts.length) { puntos = [...puntos, ...q.pts]; nuevosPuntos(); } if (q.l.length) ponEnts([...ents(), ...q.l]); } red(); }; dato(`${l.length + pts.length} ${l.length + pts.length === 1 ? 'objeto propuesto' : 'objetos propuestos'}`, nota || '', [['Descartar', () => fin(false)], ['Dibujar', () => fin(true), 1]]); red(); }
-function coordenada(s, ult) { // E,N  @dE,dN  @d<azimut  #punto
-  let r; if ((r = s.match(/^#(.+)$/))) { const p = puntos.find(p => p.n.toUpperCase() === r[1].toUpperCase()); return p && [p.E, p.N]; }
-  if ((r = s.match(/^@([\d.+-]+)<(.+)$/))) { const a = angulo(r[2]); return ult && a != null && isFinite(+r[1]) ? polar(ult, +r[1], a) : null; }
-  if ((r = s.match(/^(@?)([\d.+-]+),([\d.+-]+)(?:,[\d.+-]+)?$/)) && isFinite(+r[2]) && isFinite(+r[3])) return r[1] ? ult && [ult[0] + +r[2], ult[1] + +r[3]] : [+r[2], +r[3]]; return null;
-}
-function orden(t) { // → true si la entendió
-  const w = t.trim().split(/\s+/), c = w[0].toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), a = w.slice(1), cs = () => { const o = []; for (const s of a) { if (/^(c|cerrar)$/i.test(s)) { o.cer = true; continue; } const q = coordenada(s, o[o.length - 1]); if (!q) return null; o.push(q); } return o; }, es = (...l) => l.includes(c), mal = s => { aviso(s); return true; };
-  if (coordenada(w[0], op?.p[op.p.length - 1]) && op && w.length === 1) { anade(coordenada(w[0], op.p[op.p.length - 1]), null); return true; }
-  if (w.length === 1) { const T = { linea: 'linea', l: 'linea', pl: 'linea', rect: 'rect', rec: 'rect', circulo: 'circulo', c: 'circulo', arco: 'arco', a: 'arco', texto: 'texto', t: 'texto', cota: 'cota', d: 'cota', medir: 'medir', di: 'medir', area: 'area', aa: 'area', punto: 'punto', po: 'punto', recortar: 'recortar', tr: 'recortar', extender: 'extender', ex: 'extender' }; if (T[c]) { elige(T[c]); return true; } }
-  if (es('deshacer', 'u')) return vuelve(pila, rehace), true; if (es('rehacer')) return vuelve(rehace, pila), true; if (es('zoom', 'z', 'todo')) return verTodo(), true;
-  if (es('borrar', 'e')) { if (!grupo.length) return mal('Elige antes los objetos'); borraGrupo(); return true; }
-  if (es('capa', 'la') && a.length) { const n = a.join(' '), k = dib.capas.find(k => k.nombre.toUpperCase() === n.toUpperCase()); if (!k) dib.nuevaCapa(n, 7); ponCapa(k?.nombre || n); aviso('Capa actual: ' + capaAct); return true; }
-  if (es('linea', 'l', 'pl', 'polilinea')) { const p = cs(); if (!p || p.length < 2) return false; agrega([nueva(poli([...p], p.cer))]); return true; }
-  if (es('rect', 'rec', 'rectangulo')) { const p = cs(); if (!p || p.length !== 2) return false; agrega([nueva(poli([p[0], [p[1][0], p[0][1]], p[1], [p[0][0], p[1][1]]], true))]); return true; }
-  if (es('circulo', 'c')) { const p = a[0] && coordenada(a[0]), r = numero(a[1]); if (!p || !(r > 0) || a.length !== 2) return false; agrega([nueva({ type: 'CIRCLE', center: V2(p), radius: r / (UND[und]?.[1] || 1) })]); return true; }
-  if (es('texto', 't')) { const p = a[0] && coordenada(a[0]), q = numero(a[1]); if (!p || !(q > 0) || !a[2]) return false; agrega([nueva(textoEnt(p, a.slice(2).join(' '), q))]); return true; }
-  if (es('punto', 'po')) { const p = a[0] && coordenada(a[0]); if (!p) return false; cambia(); puntos = [...puntos, { n: sigue(), E: p[0], N: p[1], Z: numero(a[0].split(',')[2]), c: a.slice(1).join(' ') }]; nuevosPuntos(); return true; }
-  if (es('mover', 'm', 'copiar', 'co', 'cp') && a.length === 1) { if (!grupo.length) return mal('Elige antes los objetos'); const q = coordenada(a[0].startsWith('@') ? a[0] : '@' + a[0], [0, 0]); if (!q) return false; aplicaM([1, 0, 0, 1, ...q], es('copiar', 'co', 'cp')); return true; }
-  if (es('girar', 'ro', 'escalar', 'sc') && a.length) { if (!grupo.length) return mal('Elige antes los objetos'); const g = es('girar', 'ro'), x = g ? angulo(a[0]) : numero(a[0]); if (x == null || (!g && !(x > 0))) return false; let q = a[1] && coordenada(a[1]); if (!q) { const s = new Set(grupo), b = dib.hojas[0].prims.filter(p => s.has(p.e) && p.k !== 'r').reduce((r, p) => [Math.min(r[0], p.b[0]), Math.min(r[1], p.b[1]), Math.max(r[2], p.b[2]), Math.max(r[3], p.b[3])], [Infinity, Infinity, -Infinity, -Infinity]); q = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; } aplicaM(g ? sobre(q, x * Math.PI / 180) : sobre(q, 0, x)); return true; }
-  return false;
-}
-let ia = null; if (window.claude?.use) window.claude.use('sample').then(x => { ia = x; if (x) $('#orden').placeholder = 'Orden, o pídele a Claude que dibuje'; }).catch(() => {});
+let ia = null; if (window.claude?.use) window.claude.use('sample').then(x => { ia = x; if (x) $('#orden').placeholder = 'Comando, o pídele a Claude que dibuje'; }).catch(() => {});
 function resumen() {
   const w = v(), q = x => +x.toFixed(3), [x0, y1] = aMundo(0, 0), [x1, y0] = aMundo(W, HH), g = e => ({ tipo: NOMT[e.type] || e.type, capa: e.layer, ...(asas(e).length ? { puntos: asas(e).slice(0, 40).map(p => p.map(q)) } : {}), ...(e.radius ? { centro: [q(e.center.x), q(e.center.y)], radio: q(e.radius) } : {}), ...(typeof e.text === 'string' ? { texto: e.text.slice(0, 80) } : {}), ...(e.flag & 512 ? { cerrada: true } : {}) });
   return { unidad_del_dibujo: UND[und]?.[0], centro_de_la_vista: [q(w.x), q(w.y)], vista: { este: [q(x0), q(x1)], norte: [q(y0), q(y1)] }, capa_actual: capaAct, capas: dib.capas.slice(0, 80).map(c => c.nombre), objetos_elegidos: grupo.slice(0, 25).map(g), puntos_topograficos: puntos.slice(0, 200).map(p => [p.n, q(p.E), q(p.N), p.Z == null ? null : q(p.Z), p.c]) };
 }
 async function pide(t) {
-  if (!ia) return aviso('No entendí esa orden. Prueba con: linea 0,0 @20<90'); const ab = new AbortController(); dato('', 'Claude está dibujando…', [['Cancelar', () => { ab.abort(); ayuda(); }]]);
+  if (!ia) return aviso('No conozco ese comando. Escribe ? para ver la lista.'); const ab = new AbortController(); dato('', 'Claude está dibujando…', [['Cancelar', () => { ab.abort(); ayuda(); }]]);
   const p = `Eres el asistente de dibujo de un editor CAD para un topógrafo. Convierte la petición en objetos nuevos.
 Coordenadas [este, norte] en unidades del dibujo. Azimut desde el norte en sentido horario: este += d*sen(az), norte += d*cos(az). Las medidas de la petición van en metros salvo que diga otra cosa; conviértelas a la unidad del dibujo.
 Si no dice dónde, usa el objeto elegido, el punto nombrado o el centro de la vista. Calcula con precisión y no inventes datos de campo.
@@ -742,11 +740,12 @@ PETICIÓN: ${t}`;
     if (ab.signal.aborted) return; const nota = String(r.nota || '').slice(0, 300); if (l.length || pt.length) propon(l, pt, nota); else dato('', nota || 'Claude no propuso ningún objeto', [['Cerrar', ayuda]]);
   } catch (e) { if (ab.signal.aborted) return; ayuda(); if (e.code === 'not_granted') { ia = null; aviso('Sin permiso para usar Claude. Las órdenes escritas siguen funcionando.'); } else aviso(e.code === 'rate_limited' ? 'Claude está ocupado. Prueba en un minuto.' : 'Claude no pudo dibujarlo. Prueba a decirlo de otra forma.'); }
 }
-$('#fOrden').onsubmit = e => { e.preventDefault(); const i = $('#orden'), t = i.value.trim(); if (!t || !dib) return; let ok; try { ok = orden(t); } catch { ok = false; } if (ok) { i.value = ''; return; } if (t.split(/\s+/).length < 3 && !ia) return aviso('No entendí esa orden'); i.value = ''; i.blur(); pide(t); };
-const muestraOrden = (x, t = '') => { $('#fOrden').hidden = !x; $('#bOrden').setAttribute('aria-pressed', x); if (x) { const i = $('#orden'); i.value = t; i.focus(); } };
-$('#bOrden').onclick = () => muestraOrden($('#fOrden').hidden); $('#orden').onkeydown = e => { if (e.key === 'Escape') { muestraOrden(false); $('#orden').blur(); } };
+$('#fOrden').onsubmit = e => { e.preventDefault(); const i = $('#orden'), t = i.value; i.value = ''; if (!dib) return; if (ia && !Cmd.activo && t.trim().split(/\s+/).length > 2 && !Cmd.LISTA.some(l => [l[0], ...l[1].split(' '), ...l[2].split(' ')].includes(t.trim().split(/\s+/)[0].toUpperCase()))) { i.blur(); return pide(t.trim()); } Cmd.mete(t); };
+$('#orden').oninput = e => { const i = e.target; if (ia || Cmd.libre || !/\s$/.test(i.value)) return; const t = i.value; i.value = ''; Cmd.mete(t); }; // el espacio es Enter, como en AutoCAD
+$('#bOrden').onclick = () => Cmd.muestra($('#cmd').hidden); $('#orden').onkeydown = e => { if (e.key === 'Escape') { e.target.value = ''; Cmd.activo ? Cmd.cancela() : e.target.blur(); } };
+if (window.visualViewport) { const f = () => { const q = visualViewport, k = Math.max(0, innerHeight - q.height - q.offsetTop); document.documentElement.style.setProperty('--tec', (k > 80 ? k - 54 : 0) + 'px'); if (scrollY) scrollTo(0, 0); }; visualViewport.addEventListener('resize', f); visualViewport.addEventListener('scroll', f); } // sube la línea sobre el teclado
 $('#dedo').onclick = () => { ponDedo(!conf.dedo); aviso(conf.dedo ? 'El dedo también dibuja' : 'El dedo solo mueve el plano; dibuja el lápiz'); };
-function limpio() { const x = document.body.classList.toggle('limpio'); $('#salir').hidden = !x; if (x) { cierra(); muestraOrden(false); aviso('Para volver, usa el botón de la esquina o toca con cuatro dedos'); } red(); }
+function limpio() { const x = document.body.classList.toggle('limpio'); $('#salir').hidden = !x; if (x) { cierra(); aviso('Para volver, usa el botón de la esquina o toca con cuatro dedos'); } red(); }
 $('#limpia').onclick = $('#salir').onclick = limpio;
 $('#capaAct').onclick = () => panelAct === 'capas' ? cierra() : abre('capas');
 $('#orto').onclick = e => { orto = !orto; e.currentTarget.setAttribute('aria-pressed', orto); aviso(orto ? 'Orto activado: líneas a 0° y 90°' : 'Orto desactivado'); };
@@ -790,7 +789,7 @@ if (!$('#dlg').showModal) { const d = $('#dlg'); d.showModal = () => d.setAttrib
 tema(); marcaH(); ponDedo(conf.dedo);
 const ejemplo = () => pon(Ejemplo.db, null, { puntos: [...Ejemplo.puntos], sup: { on: true, paso: .5, lado: 60 }, und: 6 });
 { const r = $('#lienzo').getBoundingClientRect(); W = Math.max(1, RM(r.width * DPR)); HH = Math.max(1, RM(r.height * DPR)); [base, capa, copia].forEach(c => { c.width = W; c.height = HH; }); }
-ejemplo(); oro.observe($('#lienzo')); document.fonts?.ready.then(redTodo);
+Cmd.muestra(conf.cmd); ejemplo(); oro.observe($('#lienzo')); document.fonts?.ready.then(redTodo);
 (async () => { const fallo = guard('abriendo'); guard('abriendo', ''); if (fallo) return aviso(`${fallo} cerró la página la última vez. Quizá sea demasiado grande.`); const r = await recientes(); if (r[0] && !arch && !pila.length) reabre(r[0]); })();
-window.__listo = true;
+window.__listo = true; window.aviso = aviso;
 }

@@ -1,6 +1,6 @@
 // Plano de ejemplo inventado: un lote con camino, casa, árboles y levantamiento.
 const Ejemplo = (() => {
-  const E0 = 512300, N0 = 2183400, capas = [['0', 7], ['LINDERO', 1], ['CAMINO', 9], ['EJE', 2], ['CASA', 4], ['ARBOLES', 94], ['COTAS', 8], ['TEXTOS', 7]];
+  const E0 = 346200, N0 = 6298400, capas = [['0', 7], ['LINDERO', 1], ['CAMINO', 9], ['EJE', 2], ['CASA', 4], ['ARBOLES', 94], ['COTAS', 8], ['TEXTOS', 7]];
   const z = (x, y) => 1846 + 5.5 * Math.exp(-((x - 95) ** 2 + (y - 70) ** 2) / 1900) + x * .018 - y * .03 + 1.2 * Math.sin(x / 26) * Math.cos(y / 31);
   const ents = [], V = (x, y) => ({ x: E0 + x, y: N0 + y }), pon = (type, layer, o) => ents.push({ type, layer, colorIndex: 256, handle: (100 + ents.length).toString(16).toUpperCase(), ...o });
   const pl = (l, ps, cer, bul = {}) => pon('LWPOLYLINE', l, { flag: cer ? 512 : 0, vertices: ps.map((p, i) => ({ ...V(...p), bulge: bul[i] || 0 })) });

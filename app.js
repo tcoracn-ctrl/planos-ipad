@@ -154,7 +154,7 @@
     if (vivo3 && grupo.length && enModelo()) {
       const s = new Set(grupo), pr = grupo.pr ||= dib.hojas[0].prims.filter((q) => s.has(q.e)), T = Mop2();
       Motor.dibuja(c, pr, T ? Motor.mul(matriz(), T) : matriz(), { W: W2, H: HH2, claro: cl, dpr: d * 1.7, tinte: () => ac });
-      if (grupo.length === 1 && util === "mano") for (const q of asas2(grupo[0])) {
+      if (grupo.length === 1 && util === "mano" && !Cmd.activo) for (const q of asas2(grupo[0])) {
         const [x, y] = P(...q);
         c.fillStyle = fon;
         c.strokeStyle = ac;
@@ -182,6 +182,26 @@
     if (vivo3 && op && (op.t === "arco" || op.t === "cota") && op.vivo && op.p.length === 2) {
       const q = op.t === "arco" ? [arco32(...op.p, op.vivo)] : cotaEnts2(...op.p, op.vivo);
       Motor.dibuja(c, dib.haz(q.filter(Boolean).map(nueva)), matriz(), { W: W2, H: HH2, claro: cl, dpr: d * 1.6, tinte: () => ac });
+    }
+    if (vivo3 && op?.prev) {
+      let q = [];
+      try {
+        q = op.prev(op.vivo).filter(Boolean);
+      } catch {
+      }
+      if (q.length) Motor.dibuja(c, dib.haz(q.map((e) => ({ layer: capaAct, colorIndex: 256, handle: "prev", ...e }))), matriz(), { W: W2, H: HH2, claro: cl, dpr: d * 1.6, tinte: () => ac });
+    }
+    if (vivo3 && sel?.id) {
+      const [x, y] = P(sel.x, sel.y), r = 13 * d;
+      c.strokeStyle = ac;
+      c.lineWidth = 2.5 * d;
+      c.beginPath();
+      c.arc(x, y, r * 0.6, 0, 7);
+      c.moveTo(x - r, y);
+      c.lineTo(x + r, y);
+      c.moveTo(x, y - r);
+      c.lineTo(x, y + r);
+      c.stroke();
     }
     if (vivo3 && op) {
       const p = op.vivo && op.t !== "pluma" ? [...op.p, op.vivo] : op.p;
@@ -304,8 +324,9 @@
   }, encaja2 = function(b, mar = 0.08) {
     if (!b) return;
     const w = Math.max(b[2] - b[0], 1e-6), a = Math.max(b[3] - b[1], 1e-6);
-    Object.assign(v(), { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, k: Math.min((W - IZQ()) / w, (HH - ARR() * 2) / a) * (1 - 2 * mar) });
+    Object.assign(v(), { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, k: Math.min((W - IZQ()) / w, (HH - ARR() - ABA()) / a) * (1 - 2 * mar) });
     v().x -= IZQ() / 2 / v().k;
+    v().y -= (ABA() - ARR()) / 2 / v().k;
     if (panelAct === "perfil") {
       const f = (HH * 0.44 - ARR()) / (HH - ARR() * 2);
       v().k *= f;
@@ -338,6 +359,11 @@
     z.style.top = r.top - 4 + "px";
     z.hidden = false;
   }, elige2 = function(id) {
+    if (Cmd.activo) Cmd.cancela();
+    if (id === "id") {
+      $("#vuelo").hidden = true;
+      return Cmd.run("ID");
+    }
     if (id === "perfil" && !terreno().t.length) {
       abre2("perfil");
       return;
@@ -367,15 +393,18 @@
     s.hidden = !b;
     d.lastElementChild.replaceChildren(...bs.map(([t, f, p]) => h("button", { className: p ? "pri" : "sec", on: f }, t)));
   }, busca2 = function(p, tipo) {
+    buscaIman2(p, tipo);
+    if (op.t === "cmd") Cmd.ajusta();
+  }, buscaIman2 = function(p, tipo) {
     const [x, y] = aMundo(p[0] * DPR, p[1] * DPR), r = (tipo === "mouse" ? 13 : tipo === "pen" ? 16 : 24) * DPR / v().k;
     op.ref = null;
     op.pt = null;
     op.vivo = [x, y];
-    if (orto && op.p.length && ["linea", "medir", "xmover", "xcopiar", "arco"].includes(op.t)) {
+    if (orto && op.p.length && (op.t !== "cmd" || op.recta) && ["cmd", "linea", "medir", "xmover", "xcopiar", "arco"].includes(op.t)) {
       const u = op.p[op.p.length - 1];
       op.vivo = Math.abs(x - u[0]) > Math.abs(y - u[1]) ? [x, u[1]] : [u[0], y];
     }
-    if (!iman || op.t === "recortar" || op.t === "extender" || op.t === "xparalela") return;
+    if (!iman || op.t === "recortar" || op.t === "extender" || op.t === "xparalela" || op.suelto) return;
     let mejor = null, md = r;
     if (enModelo()) for (const q of puntos) {
       const d = Math.hypot(q.E - x, q.N - y);
@@ -411,6 +440,7 @@
 Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(2) + " %"}`;
     return s;
   }, vivo2 = function() {
+    if (op?.t === "cmd") return Cmd.lectura();
     if (!op) return;
     const t = op.t, p = op.vivo ? [...op.p, op.vivo] : op.p, pts = op.vivo ? [...op.pts, op.pt] : op.pts, n = p.length;
     const sal = ["Cancelar", () => {
@@ -452,6 +482,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       termina2();
     }]] : [], ...op.p.length > 1 && t !== "cota" ? [["Terminar", termina2, 1]] : [sal]]);
   }, anade2 = function(p, pt) {
+    if (op.t === "cmd") return Cmd.punto(p, pt);
     const t = op.t;
     if (t === "xpone") {
       const f = op.hace;
@@ -564,6 +595,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       abre2("info");
     }
   }, toque2 = function(p, tipo) {
+    coord(p);
     const [x, y] = aMundo(p[0] * DPR, p[1] * DPR), r = (tipo === "mouse" ? 7 : 17) * DPR / v().k;
     let q = null, md = r;
     if (enModelo()) for (const k of puntos) {
@@ -593,7 +625,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       red();
       return;
     }
-    if (!enModelo() || (q || mk) && !grupo.length) {
+    if (!enModelo() || (q || mk) && !grupo.length && !Cmd.selec) {
       grupo = [];
       barra2();
       sel = q || mk || Motor.toca(H().prims, x, y, r);
@@ -624,6 +656,8 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     botones();
     guardaLuego();
   }, pon2 = function(db, a, t) {
+    Cmd.cancela(true);
+    geoZ = t?.geo || conf.geo || { h: 19, s: true };
     cierra2();
     cot = prop = null;
     grupo = [];
@@ -753,8 +787,16 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     let f = Topo.separa(txt);
     if (!f.length) return aviso("El archivo está vacío");
     const prev = h("div", { className: "scroll" }), ops = [["PNEZD", "Punto, Norte, Este, Cota, Código"], ["PENZD", "Punto, Este, Norte, Cota, Código"], ["NEZD", "Norte, Este, Cota, Código"], ["ENZD", "Este, Norte, Cota, Código"]];
-    dialogo2("Importar puntos", [["o", "Orden de las columnas", Topo.adivina(f), "select", ops]], "Importar", (r) => {
+    const pr = Topo.puntos(f, Topo.adivina(f)).puntos, gg = pr.length && pr.every((p) => p.N < -10 && p.N > -84 && p.E < -30 && p.E > -180);
+    dialogo2("Importar puntos", [["o", "Orden de las columnas", Topo.adivina(f), "select", ops], ["g", "Coordenadas", gg ? "G" : "U", "select", [["U", "UTM o locales, como vienen"], ["G", `Latitud y longitud: pasar a UTM ${huso()}`]]]], "Importar", (r) => {
       const { puntos: q, mal } = Topo.puntos(f, r.o, +sigue());
+      if (r.g === "G") {
+        if (q.some((p) => Math.abs(p.N) > 84 || Math.abs(p.E) > 180)) {
+          aviso("Hay valores que no son latitud y longitud. Revisa el orden.");
+          return false;
+        }
+        q.forEach((p) => Object.assign(p, deGeo(p.N, p.E)));
+      }
       if (!q.length) {
         aviso("No encontré coordenadas con ese orden");
         return false;
@@ -778,7 +820,10 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }, prev);
     const mira = () => {
       const q = Topo.puntos(f, $("#d-o").value).puntos;
-      prev.replaceChildren(tabla(["Punto", "Norte", "Este", "Cota", "Código"], q.slice(0, 5).map((p) => [p.n, f3(p.N), f3(p.E), f3(p.Z), p.c])));
+      prev.replaceChildren(tabla(["Punto", "Norte", "Este", "Cota", "Código"], q.slice(0, 5).map((p) => {
+        const n = Math.abs(p.N) < 90 && Math.abs(p.E) < 180 ? 6 : 3;
+        return [p.n, f3(p.N, n), f3(p.E, n), f3(p.Z), p.c];
+      })));
     };
     $("#d-o").onchange = mira;
     mira();
@@ -1017,6 +1062,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     p[i] = q;
     return conGeo(e, p);
   }, Mop2 = function() {
+    if (op?.t === "cmd") return op.M && op.vivo ? op.M(op.vivo) : null;
     if (!op?.x || !op.vivo) return null;
     const p = [...op.p, op.vivo];
     if (op.t === "xmover" || op.t === "xcopiar") return p[1] ? mueveM(p[0], p[1]) : null;
@@ -1046,7 +1092,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   }, barra2 = function() {
     const b = $("#barra");
     if (util === "pluma") return pinceles2(b);
-    if (!grupo.length || util !== "mano" || !enModelo()) {
+    if (!grupo.length || util !== "mano" || !enModelo() || Cmd.activo) {
       b.hidden = true;
       return;
     }
@@ -1486,113 +1532,6 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     };
     dato2(`${l.length + pts.length} ${l.length + pts.length === 1 ? "objeto propuesto" : "objetos propuestos"}`, nota || "", [["Descartar", () => fin(false)], ["Dibujar", () => fin(true), 1]]);
     red();
-  }, coordenada2 = function(s, ult2) {
-    let r;
-    if (r = s.match(/^#(.+)$/)) {
-      const p = puntos.find((p2) => p2.n.toUpperCase() === r[1].toUpperCase());
-      return p && [p.E, p.N];
-    }
-    if (r = s.match(/^@([\d.+-]+)<(.+)$/)) {
-      const a = angulo(r[2]);
-      return ult2 && a != null && isFinite(+r[1]) ? polar(ult2, +r[1], a) : null;
-    }
-    if ((r = s.match(/^(@?)([\d.+-]+),([\d.+-]+)(?:,[\d.+-]+)?$/)) && isFinite(+r[2]) && isFinite(+r[3])) return r[1] ? ult2 && [ult2[0] + +r[2], ult2[1] + +r[3]] : [+r[2], +r[3]];
-    return null;
-  }, orden2 = function(t) {
-    const w = t.trim().split(/\s+/), c = w[0].toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), a = w.slice(1), cs = () => {
-      const o = [];
-      for (const s of a) {
-        if (/^(c|cerrar)$/i.test(s)) {
-          o.cer = true;
-          continue;
-        }
-        const q = coordenada2(s, o[o.length - 1]);
-        if (!q) return null;
-        o.push(q);
-      }
-      return o;
-    }, es = (...l) => l.includes(c), mal = (s) => {
-      aviso(s);
-      return true;
-    };
-    if (coordenada2(w[0], op?.p[op.p.length - 1]) && op && w.length === 1) {
-      anade2(coordenada2(w[0], op.p[op.p.length - 1]), null);
-      return true;
-    }
-    if (w.length === 1) {
-      const T = { linea: "linea", l: "linea", pl: "linea", rect: "rect", rec: "rect", circulo: "circulo", c: "circulo", arco: "arco", a: "arco", texto: "texto", t: "texto", cota: "cota", d: "cota", medir: "medir", di: "medir", area: "area", aa: "area", punto: "punto", po: "punto", recortar: "recortar", tr: "recortar", extender: "extender", ex: "extender" };
-      if (T[c]) {
-        elige2(T[c]);
-        return true;
-      }
-    }
-    if (es("deshacer", "u")) return vuelve(pila, rehace), true;
-    if (es("rehacer")) return vuelve(rehace, pila), true;
-    if (es("zoom", "z", "todo")) return verTodo2(), true;
-    if (es("borrar", "e")) {
-      if (!grupo.length) return mal("Elige antes los objetos");
-      borraGrupo();
-      return true;
-    }
-    if (es("capa", "la") && a.length) {
-      const n = a.join(" "), k = dib.capas.find((k2) => k2.nombre.toUpperCase() === n.toUpperCase());
-      if (!k) dib.nuevaCapa(n, 7);
-      ponCapa2(k?.nombre || n);
-      aviso("Capa actual: " + capaAct);
-      return true;
-    }
-    if (es("linea", "l", "pl", "polilinea")) {
-      const p = cs();
-      if (!p || p.length < 2) return false;
-      agrega([nueva(poli([...p], p.cer))]);
-      return true;
-    }
-    if (es("rect", "rec", "rectangulo")) {
-      const p = cs();
-      if (!p || p.length !== 2) return false;
-      agrega([nueva(poli([p[0], [p[1][0], p[0][1]], p[1], [p[0][0], p[1][1]]], true))]);
-      return true;
-    }
-    if (es("circulo", "c")) {
-      const p = a[0] && coordenada2(a[0]), r = numero(a[1]);
-      if (!p || !(r > 0) || a.length !== 2) return false;
-      agrega([nueva({ type: "CIRCLE", center: V2(p), radius: r / (UND[und]?.[1] || 1) })]);
-      return true;
-    }
-    if (es("texto", "t")) {
-      const p = a[0] && coordenada2(a[0]), q = numero(a[1]);
-      if (!p || !(q > 0) || !a[2]) return false;
-      agrega([nueva(textoEnt(p, a.slice(2).join(" "), q))]);
-      return true;
-    }
-    if (es("punto", "po")) {
-      const p = a[0] && coordenada2(a[0]);
-      if (!p) return false;
-      cambia2();
-      puntos = [...puntos, { n: sigue(), E: p[0], N: p[1], Z: numero(a[0].split(",")[2]), c: a.slice(1).join(" ") }];
-      nuevosPuntos2();
-      return true;
-    }
-    if (es("mover", "m", "copiar", "co", "cp") && a.length === 1) {
-      if (!grupo.length) return mal("Elige antes los objetos");
-      const q = coordenada2(a[0].startsWith("@") ? a[0] : "@" + a[0], [0, 0]);
-      if (!q) return false;
-      aplicaM([1, 0, 0, 1, ...q], es("copiar", "co", "cp"));
-      return true;
-    }
-    if (es("girar", "ro", "escalar", "sc") && a.length) {
-      if (!grupo.length) return mal("Elige antes los objetos");
-      const g = es("girar", "ro"), x = g ? angulo(a[0]) : numero(a[0]);
-      if (x == null || !g && !(x > 0)) return false;
-      let q = a[1] && coordenada2(a[1]);
-      if (!q) {
-        const s = new Set(grupo), b = dib.hojas[0].prims.filter((p) => s.has(p.e) && p.k !== "r").reduce((r, p) => [Math.min(r[0], p.b[0]), Math.min(r[1], p.b[1]), Math.max(r[2], p.b[2]), Math.max(r[3], p.b[3])], [Infinity, Infinity, -Infinity, -Infinity]);
-        q = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
-      }
-      aplicaM(g ? sobre(q, x * Math.PI / 180) : sobre(q, 0, x));
-      return true;
-    }
-    return false;
   }, resumen2 = function() {
     const w = v(), q = (x) => +x.toFixed(3), [x0, y1] = aMundo(0, 0), [x1, y0] = aMundo(W, HH), g = (e) => ({ tipo: NOMT[e.type] || e.type, capa: e.layer, ...asas2(e).length ? { puntos: asas2(e).slice(0, 40).map((p) => p.map(q)) } : {}, ...e.radius ? { centro: [q(e.center.x), q(e.center.y)], radio: q(e.radius) } : {}, ...typeof e.text === "string" ? { texto: e.text.slice(0, 80) } : {}, ...e.flag & 512 ? { cerrada: true } : {} });
     return { unidad_del_dibujo: UND[und]?.[0], centro_de_la_vista: [q(w.x), q(w.y)], vista: { este: [q(x0), q(x1)], norte: [q(y0), q(y1)] }, capa_actual: capaAct, capas: dib.capas.slice(0, 80).map((c) => c.nombre), objetos_elegidos: grupo.slice(0, 25).map(g), puntos_topograficos: puntos.slice(0, 200).map((p) => [p.n, q(p.E), q(p.N), p.Z == null ? null : q(p.Z), p.c]) };
@@ -1601,12 +1540,11 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     $("#salir").hidden = !x;
     if (x) {
       cierra2();
-      muestraOrden(false);
       aviso("Para volver, usa el botón de la esquina o toca con cuatro dedos");
     }
     red();
   };
-  var pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, coordenada = coordenada2, orden = orden2, resumen = resumen2, limpio = limpio2;
+  var pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
   const $ = (s) => document.querySelector(s), RM = Math.round, DPR = Math.min(2, devicePixelRatio || 1);
   const h = (t, a = {}, ...c) => {
     const e = document.createElement(t);
@@ -1634,6 +1572,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     perfil: "M3 4v16h18M5 16l4-6 4 3 4-7 3 4",
     lapiz: "M4 20l1-5L16 4l4 4L9 19zM14 6l4 4",
     linea: "M5 19 19 5M3.500 19a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M17.500 5a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0",
+    mira: "M12 2v7M12 15v7M2 12h7M15 12h7M12 6a6 6 0 1 0 .01 0",
     rect: "M4 6h16v12H4z",
     circulo: "M12 4a8 8 0 1 0 .01 0",
     texto: "M5 6V4h14v2M12 4v16M9 20h6",
@@ -1676,10 +1615,1199 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       return null;
     }
   };
-  const conf = { fondo: "oscuro", pesos: false, color: "#ff3b30", num: true, cota: true, cod: true, letra: 13, pincel: "lapiz", grosor: 3, dedo: true, xTopo: true, xMarcas: true, ...guard("conf") };
+  const conf = { fondo: "oscuro", pesos: false, color: "#ff3b30", num: true, cota: true, cod: true, letra: 13, pincel: "lapiz", grosor: 3, dedo: true, xTopo: true, xMarcas: true, cmd: true, ang: "acad", ...guard("conf") };
+  const hazCmd = () => {
+    let g = null, req = null, nom2 = "", ultimo = "", ult2 = [0, 0], fija = null, previa = [], luego = null, vistaAnt = null;
+    const mem = { radio: 1, desfase: 1, empalme: 0, chaflan: 0, lados: 4, altura: 0, ...guard("cmdmem") }, hist = [], R = Math.PI / 180;
+    const di = (s) => {
+      hist.push(s);
+      if (hist.length > 200) hist.shift();
+      pinta3();
+    };
+    const n4 = (x) => (+x).toFixed(4), xy = (p) => `X = ${n4(p[0])}   Y = ${n4(p[1])}`, rec = (k, x) => {
+      mem[k] = x;
+      guard("cmdmem", mem);
+    };
+    const az = () => conf.ang === "azimut", aRad = (a) => az() ? (90 - a) * R : a * R, deRad = (r) => ((az() ? 90 - r / R : r / R) % 360 + 360) % 360, giro = (a) => (az() ? -a : a) * R;
+    const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), va = (p, d, r) => [p[0] + d * Math.cos(r), p[1] + d * Math.sin(r)];
+    const gr = (s) => {
+      const q = s.toUpperCase().replace(/D/g, " ");
+      return /^[+-]?[\d.\s°'"]+$/.test(q) ? angulo(q) : null;
+    };
+    const rumbo = (s) => {
+      const q = s.toUpperCase();
+      if (/^[NS].*\d.*[EWO]$/.test(q)) {
+        const a2 = angulo(q);
+        return a2 == null ? null : (90 - a2) * R;
+      }
+      const a = gr(s);
+      return a == null ? null : aRad(a);
+    };
+    const nume = (s) => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : null;
+    function coord2(s, b) {
+      let r;
+      if (s === "@") return { p: [...ult2] };
+      if (r = s.match(/^#([^,<]+)$/)) {
+        const p = puntos.find((p2) => p2.n.toUpperCase() === r[1].toUpperCase());
+        return p ? { p: [p.E, p.N], z: p.Z } : { mal: "No survey point " + r[1] };
+      }
+      if (r = s.match(/^([@#]?)([\d.+-]+)<(.+)$/)) {
+        const d = nume(r[2]), a = rumbo(r[3]);
+        if (d == null || a == null) return null;
+        return { p: va(r[1] === "@" ? b || ult2 : [0, 0], d, a) };
+      }
+      if (r = s.match(/^([@#]?)([\d.+-]+),([\d.+-]+)(?:,([\d.+-]+))?$/)) {
+        const x = nume(r[2]), y = nume(r[3]), z = r[4] ? nume(r[4]) : null;
+        if (x == null || y == null) return null;
+        const o = r[1] === "@" ? b || ult2 : [0, 0];
+        return { p: [o[0] + x, o[1] + y], z };
+      }
+      return null;
+    }
+    const opciones = (m2) => {
+      const r = (m2 || "").match(/\[([^\]]+)\]/);
+      return r ? r[1].split("/") : [];
+    };
+    const ESP = { c: "Close", cerrar: "Close", h: "Undo", deshacer: "Undo", s: "Yes", si: "Yes", r: "Radius", t: "All", todo: "All" };
+    const opcion = (s) => {
+      const o = opciones(req.msg), q = s.toUpperCase();
+      return o.find((x) => x.replace(/[^A-Z0-9]/g, "") === q) || o.find((x) => q.length >= x.replace(/[^A-Z0-9]/g, "").length && x.toUpperCase().startsWith(q)) || o.find((x) => x === ESP[s.toLowerCase()]);
+    };
+    const pt = (msg, o) => ({ k: "pt", msg, ...o }), ent = (msg, o) => ({ k: "ent", msg, ...o }), num = (msg, o) => ({ k: "num", msg, ...o }), txt = (msg, o) => ({ k: "txt", msg, ...o });
+    function* elegir(msg = "Select objects:") {
+      if (!grupo.length) for (; ; ) {
+        const r = yield { k: "sel", msg };
+        if (!r) break;
+      }
+      if (!grupo.length) return null;
+      di(`${grupo.length} found`);
+      previa = [...grupo];
+      return [...grupo];
+    }
+    const seg = (a, b) => poli([a, b]), pon1 = (...l) => agrega(l.filter(Boolean).map(nueva)), circ = (c, r) => ({ type: "CIRCLE", center: V2(c), radius: r });
+    const cambiaPor = (m2) => {
+      cambia2();
+      ponEnts2(ents().flatMap((e) => m2.has(e) ? m2.get(e) : [e]));
+    };
+    const centro3 = (a, b, c) => {
+      const q = arco32(a, b, c);
+      return q && circ([q.center.x, q.center.y], q.radius);
+    };
+    const poligono = (c, n, r, a) => Array.from({ length: n }, (_, i) => va(c, r, a + i * 2 * Math.PI / n));
+    const reflejo = (a, b) => {
+      const t = 2 * dir(a, b), c = Math.cos(t), s = Math.sin(t);
+      return (x, y) => [a[0] + c * (x - a[0]) + s * (y - a[1]), a[1] + s * (x - a[0]) - c * (y - a[1])];
+    };
+    function espejo(e, a, b) {
+      if (!Dxf.SIMPLES.has(e.type) || e.extrusionDirection?.z < -0.5) return null;
+      const F = reflejo(a, b), t = 2 * dir(a, b), P = (q) => {
+        const [x, y] = F(q.x, q.y);
+        return { ...q, x, y };
+      }, o = { ...e, handle: uid(), ed: { nueva: true } };
+      for (const k of ["startPoint", "endPoint", "center", "position"]) if (o[k]) o[k] = P(o[k]);
+      if (o.vertices) o.vertices = o.vertices.map((q) => ({ ...P(q), bulge: -(q.bulge || 0) }));
+      if (e.type === "ARC") {
+        const T = 2 * Math.PI, s0 = ((t - e.endAngle) % T + T) % T;
+        o.endAngle = s0 + (((e.endAngle - e.startAngle) % T + T) % T || T);
+        o.startAngle = s0;
+      }
+      if (e.type === "TEXT") {
+        const p = dib.hojas[0].prims.find((q) => q.e === e && q.k !== "r")?.b, g0 = e.rotation || 0;
+        let g2 = t - g0;
+        if (Math.cos(g2) < -1e-9) g2 += Math.PI;
+        o.rotation = Math.atan2(Math.sin(g2), Math.cos(g2));
+        if (Math.abs(o.rotation) < 1e-12) o.rotation = 0;
+        if (p) {
+          const c = F((p[0] + p[2]) / 2, (p[1] + p[3]) / 2), w = [(p[0] + p[2]) / 2 - e.startPoint.x, (p[1] + p[3]) / 2 - e.startPoint.y], d = g2 - g0, q = [c[0] - (w[0] * Math.cos(d) - w[1] * Math.sin(d)), c[1] - (w[0] * Math.sin(d) + w[1] * Math.cos(d))], dx = q[0] - e.startPoint.x, dy = q[1] - e.startPoint.y;
+          o.startPoint = { ...e.startPoint, x: q[0], y: q[1] };
+          if (e.endPoint) o.endPoint = { ...e.endPoint, x: e.endPoint.x + dx, y: e.endPoint.y + dy };
+        }
+      }
+      return o;
+    }
+    function esquina(e1, p1, e2, p2, r, d1, d2) {
+      if (e1.type !== "LINE" || e2.type !== "LINE") return "FILLET and CHAMFER need two lines here. EXPLODE polylines first.";
+      if (e1 === e2) return "Select two different lines.";
+      const A = asas2(e1), B = asas2(e2), u = [A[1][0] - A[0][0], A[1][1] - A[0][1]], v2 = [B[1][0] - B[0][0], B[1][1] - B[0][1]], D = u[0] * v2[1] - u[1] * v2[0];
+      if (Math.abs(D) < 1e-9 * Math.hypot(...u) * Math.hypot(...v2)) return "Lines are parallel.";
+      const t = ((B[0][0] - A[0][0]) * v2[1] - (B[0][1] - A[0][1]) * v2[0]) / D, X = [A[0][0] + t * u[0], A[0][1] + t * u[1]];
+      const lado = (Q, w, p) => {
+        const L = Math.hypot(...w), s = (p[0] - X[0]) * w[0] + (p[1] - X[1]) * w[1] >= 0 ? 1 : -1, k = [w[0] / L * s, w[1] / L * s], f = Q.map((q) => (q[0] - X[0]) * k[0] + (q[1] - X[1]) * k[1]), i = f[0] > f[1] ? 0 : 1;
+        return { k, i, max: f[i] };
+      }, a = lado(A, u, p1), b = lado(B, v2, p2);
+      const co = Math.max(-1, Math.min(1, a.k[0] * b.k[0] + a.k[1] * b.k[1])), an = Math.acos(co), t1 = d1 ?? (r ? r / Math.tan(an / 2) : 0), t2 = d2 ?? t1;
+      if (t1 > a.max + 1e-9 || t2 > b.max + 1e-9) return d1 == null ? "Radius is too large." : "Distance is too large.";
+      const T1 = [X[0] + a.k[0] * t1, X[1] + a.k[1] * t1], T2 = [X[0] + b.k[0] * t2, X[1] + b.k[1] * t2], nu = (e, Q, l, T) => conGeo(e, Q.map((q, i) => i === l.i ? q : T));
+      let un = null;
+      if (d1 != null) un = t1 || t2 ? seg(T1, T2) : null;
+      else if (r) {
+        const h2 = r / Math.sin(an / 2), m2 = [a.k[0] + b.k[0], a.k[1] + b.k[1]], L = Math.hypot(...m2), C2 = [X[0] + m2[0] / L * h2, X[1] + m2[1] / L * h2];
+        un = arco32(T1, [C2[0] - m2[0] / L * r, C2[1] - m2[1] / L * r], T2);
+      }
+      return [nu(e1, A, a, T1), nu(e2, B, b, T2), un && nueva({ ...un, layer: e1.layer, colorIndex: e1.colorIndex })];
+    }
+    const C = {
+      *LINE() {
+        let r = yield pt("Specify first point:");
+        const q = [r ? r.p : [...ult2]];
+        for (; ; ) {
+          const b = q[q.length - 1];
+          r = yield pt("Specify next point" + (q.length > 2 ? " or [Close/Undo]:" : q.length > 1 ? " or [Undo]:" : ":"), { base: b });
+          if (!r) return;
+          if (r.o === "Undo") {
+            vuelve(pila, rehace);
+            q.pop();
+            continue;
+          }
+          if (r.o === "Close") {
+            pon1(seg(b, q[0]));
+            return;
+          }
+          if (!dist(b, r.p)) continue;
+          pon1(seg(b, r.p));
+          q.push(r.p);
+        }
+      },
+      *PLINE() {
+        let r = yield pt("Specify start point:");
+        if (!r) return;
+        const q = [[...r.p, 0]], tan = [];
+        let arco = false;
+        const comba = (p) => {
+          const n = q.length - 1, t = tan[n - 1] ?? 0;
+          let a = dir(q[n], p) - t;
+          a = Math.atan2(Math.sin(a), Math.cos(a));
+          return [Math.tan(a / 2), t + 2 * a];
+        }, con = (p) => {
+          const n = q.length - 1, l = q.map((x) => [...x]);
+          if (p) {
+            if (arco) l[n][2] = comba(p)[0];
+            l.push([...p, 0]);
+          }
+          return l.length > 1 ? [poli(l.map((x) => x), false)].map((e) => e.type === "LINE" ? { type: "LWPOLYLINE", flag: 0, vertices: l.map((x) => ({ x: x[0], y: x[1], bulge: x[2] })) } : e) : [];
+        };
+        const cierra3 = (cer) => {
+          if (q.length < 2) return;
+          if (!cer) {
+            pon1(con(null)[0]);
+            return;
+          }
+          const l = q.map((x) => [...x]);
+          if (arco) l[l.length - 1][2] = comba(q[0])[0];
+          pon1(poli(l, true));
+        };
+        for (; ; ) {
+          const n = q.length;
+          r = yield pt(`Specify ${arco ? "endpoint of arc" : "next point"} or [${arco ? "Line" : "Arc"}${n > 2 ? "/Close" : ""}${n > 1 ? "/Undo" : ""}]:`, { base: q[n - 1], prev: con, recta: !arco });
+          if (!r) return cierra3(false);
+          if (r.o === "Arc") arco = true;
+          else if (r.o === "Line") arco = false;
+          else if (r.o === "Undo") {
+            q.pop();
+            tan.pop();
+            q[q.length - 1][2] = 0;
+          } else if (r.o === "Close") return cierra3(true);
+          else if (dist(q[n - 1], r.p)) {
+            if (arco) {
+              const [b, t] = comba(r.p);
+              q[n - 1][2] = b;
+              tan[n - 1] = t;
+            } else tan[n - 1] = dir(q[n - 1], r.p);
+            q.push([...r.p, 0]);
+          }
+        }
+      },
+      *CIRCLE() {
+        let r = yield pt("Specify center point for circle or [3P/2P]:");
+        if (!r) return;
+        if (r.o === "3P") {
+          const a = yield pt("Specify first point on circle:");
+          if (!a) return;
+          const b = yield pt("Specify second point on circle:", { base: a.p });
+          if (!b) return;
+          const c2 = yield pt("Specify third point on circle:", { base: b.p, prev: (v2) => v2 ? [centro3(a.p, b.p, v2)] : [] });
+          if (!c2) return;
+          const o = centro3(a.p, b.p, c2.p);
+          if (!o) return di("Points are collinear.");
+          return pon1(o);
+        }
+        if (r.o === "2P") {
+          const a = yield pt("Specify first end point of diameter:");
+          if (!a) return;
+          const f = (v2) => circ([(a.p[0] + v2[0]) / 2, (a.p[1] + v2[1]) / 2], dist(a.p, v2) / 2), b = yield pt("Specify second end point of diameter:", { base: a.p, prev: (v2) => v2 ? [f(v2)] : [] });
+          if (b) pon1(f(b.p));
+          return;
+        }
+        const c = r.p;
+        r = yield pt(`Specify radius of circle or [Diameter] <${n4(mem.radio)}>:`, { base: c, n: 1, prev: (v2) => v2 ? [circ(c, dist(c, v2))] : [] });
+        let R0 = !r ? mem.radio : r.n ?? (r.p ? dist(c, r.p) : null);
+        if (r?.o) {
+          r = yield num(`Specify diameter of circle <${n4(mem.radio * 2)}>:`);
+          R0 = r ? r.n / 2 : mem.radio;
+        }
+        if (!(R0 > 0)) return di("Value must be positive and nonzero.");
+        rec("radio", R0);
+        pon1(circ(c, R0));
+      },
+      *ARC() {
+        let r = yield pt("Specify start point of arc or [Center]:");
+        if (!r) return;
+        if (r.o) {
+          const c2 = yield pt("Specify center point of arc:");
+          if (!c2) return;
+          const a2 = yield pt("Specify start point of arc:", { base: c2.p });
+          if (!a2) return;
+          const f = (v2) => ({ type: "ARC", center: V2(c2.p), radius: dist(c2.p, a2.p), startAngle: dir(c2.p, a2.p), endAngle: dir(c2.p, v2) + (dir(c2.p, v2) < dir(c2.p, a2.p) ? 2 * Math.PI : 0) }), b2 = yield pt("Specify end point of arc:", { base: c2.p, prev: (v2) => v2 ? [f(v2)] : [] });
+          if (b2) pon1(f(b2.p));
+          return;
+        }
+        const a = r.p, b = yield pt("Specify second point of arc:", { base: a });
+        if (!b) return;
+        const c = yield pt("Specify end point of arc:", { base: b.p, prev: (v2) => v2 ? [arco32(a, b.p, v2)] : [] });
+        if (!c) return;
+        const o = arco32(a, b.p, c.p);
+        if (!o) return di("Points are collinear.");
+        pon1(o);
+      },
+      *RECTANG() {
+        const a = yield pt("Specify first corner point:");
+        if (!a) return;
+        const f = (v2) => poli([a.p, [v2[0], a.p[1]], v2, [a.p[0], v2[1]]], true);
+        let r = yield pt("Specify other corner point or [Dimensions]:", { base: a.p, recta: false, prev: (v2) => v2 ? [f(v2)] : [] });
+        if (!r) return;
+        if (r.o) {
+          const l = yield num("Specify length for rectangle:");
+          if (!l) return;
+          const w = yield num("Specify width for rectangle:");
+          if (!w) return;
+          return pon1(f([a.p[0] + l.n, a.p[1] + w.n]));
+        }
+        if (r.p[0] === a.p[0] || r.p[1] === a.p[1]) return di("Corners must be different.");
+        pon1(f(r.p));
+      },
+      *POLYGON() {
+        let r = yield num(`Enter number of sides <${mem.lados}>:`);
+        const n = r ? Math.round(r.n) : mem.lados;
+        if (!(n >= 3 && n <= 1024)) return di("Requires an integer between 3 and 1024.");
+        rec("lados", n);
+        const c = yield pt("Specify center of polygon:");
+        if (!c) return;
+        r = yield txt("Enter an option [Inscribed in circle/Circumscribed about circle] <I>:", { solo: 1 });
+        const cir = r?.o?.startsWith("C"), k = cir ? 1 / Math.cos(Math.PI / n) : 1, f = (v2) => poli(poligono(c.p, n, dist(c.p, v2) * k, dir(c.p, v2) + (cir ? Math.PI / n : 0)), true);
+        r = yield pt("Specify radius of circle:", { base: c.p, n: 1, prev: (v2) => v2 ? [f(v2)] : [] });
+        if (!r) return;
+        const rad = r.n;
+        if (rad != null && !(rad > 0)) return di("Value must be positive and nonzero.");
+        pon1(r.p ? f(r.p) : poli(poligono(c.p, n, rad * k, -Math.PI / 2 - Math.PI / n), true));
+      },
+      *POINT() {
+        for (; ; ) {
+          const r = yield pt("Specify a point:");
+          if (!r) return;
+          const p = { n: sigue(), E: r.p[0], N: r.p[1], Z: r.z ?? Topo.cota(terreno(), ...r.p), c: "" };
+          cambia2();
+          puntos = [...puntos, p];
+          nuevosPuntos2();
+          red();
+          di(`Survey point ${p.n}   ${xy(r.p)}${p.Z == null ? "" : "   Z = " + n4(p.Z)}`);
+        }
+      },
+      *TEXT() {
+        const a = yield pt("Specify start point of text:");
+        if (!a) return;
+        const h0 = mem.altura || altoTexto();
+        let r = yield pt(`Specify height <${n4(h0)}>:`, { base: a.p, n: 1 });
+        const al = !r ? h0 : r.n ?? dist(a.p, r.p);
+        if (!(al > 0)) return di("Value must be positive and nonzero.");
+        rec("altura", al);
+        r = yield { k: "ang", msg: `Specify rotation angle of text <${az() ? 90 : 0}>:`, base: a.p };
+        const g2 = r ? r.r : 0;
+        let p = a.p;
+        for (; ; ) {
+          r = yield txt("Enter text:");
+          if (!r) return;
+          pon1(textoEnt(p, r.s, al, g2));
+          p = va(p, al * 1.6, g2 - Math.PI / 2);
+        }
+      },
+      *DIMALIGNED() {
+        const a = yield pt("Specify first extension line origin:");
+        if (!a) return;
+        const b = yield pt("Specify second extension line origin:", { base: a.p });
+        if (!b) return;
+        const c = yield pt("Specify dimension line location:", { base: b.p, recta: false, prev: (v2) => v2 ? cotaEnts2(a.p, b.p, v2) : [] });
+        if (!c) return;
+        pon1(...cotaEnts2(a.p, b.p, c.p));
+        di(`Dimension text = ${n4(m(dist(a.p, b.p)))}`);
+      },
+      *DIMLINEAR() {
+        const a = yield pt("Specify first extension line origin:");
+        if (!a) return;
+        const b = yield pt("Specify second extension line origin:", { base: a.p });
+        if (!b) return;
+        let fz = null;
+        const A = a.p, B = b.p, mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+        const f = (v2) => {
+          const hor = fz ? fz === "Horizontal" : Math.max(0, Math.abs(v2[1] - my) - Math.abs(A[1] - B[1]) / 2) >= Math.max(0, Math.abs(v2[0] - mx) - Math.abs(A[0] - B[0]) / 2), q = hor ? [B[0], A[1]] : [A[0], B[1]], l = cotaEnts2(A, q, v2);
+          if (l.length) {
+            const e = l[1].endPoint;
+            l[1] = seg(B, [e.x, e.y]);
+          }
+          return l;
+        };
+        for (; ; ) {
+          const c = yield pt("Specify dimension line location or [Horizontal/Vertical]:", { base: B, recta: false, prev: (v2) => v2 ? f(v2) : [] });
+          if (!c) return;
+          if (c.o) {
+            fz = c.o;
+            continue;
+          }
+          const l = f(c.p);
+          if (!l.length) return di("Points have no distance in that direction.");
+          pon1(...l);
+          return;
+        }
+      },
+      *MOVE() {
+        if (!(yield* elegir())) return;
+        let r = yield pt("Specify base point or [Displacement]:");
+        if (!r) return;
+        if (r.o) {
+          const d = yield pt("Specify displacement:");
+          if (d) aplicaM([1, 0, 0, 1, ...d.p]);
+          return;
+        }
+        const b = r.p;
+        r = yield pt("Specify second point or <use first point as displacement>:", { base: b, M: (v2) => mueveM(b, v2) });
+        aplicaM(r ? mueveM(b, r.p) : [1, 0, 0, 1, ...b]);
+      },
+      *COPY() {
+        const o = yield* elegir();
+        if (!o) return;
+        let r = yield pt("Specify base point or [Displacement]:"), n = 0;
+        if (!r) return;
+        if (r.o) {
+          const d = yield pt("Specify displacement:");
+          if (d) aplicaM([1, 0, 0, 1, ...d.p], true);
+          return;
+        }
+        const b = r.p;
+        for (; ; ) {
+          grupo = [...o];
+          r = yield pt(n ? "Specify second point or [Exit/Undo] <Exit>:" : "Specify second point or <use first point as displacement>:", { base: b, M: (v2) => mueveM(b, v2) });
+          if (r?.o === "Undo") {
+            vuelve(pila, rehace);
+            n--;
+            continue;
+          }
+          if (r?.o || !r && n) return;
+          aplicaM(r ? mueveM(b, r.p) : [1, 0, 0, 1, ...b], true);
+          if (!r) return;
+          n++;
+        }
+      },
+      *ROTATE() {
+        if (!(yield* elegir())) return;
+        const b = yield pt("Specify base point:");
+        if (!b) return;
+        let cop = false, ref = 0;
+        for (; ; ) {
+          const r = yield { k: "ang", msg: "Specify rotation angle or [Copy/Reference]:", base: b.p, giro: 1, ref, M: (v2) => sobre(b.p, dir(b.p, v2) - ref) };
+          if (!r) return;
+          if (r.o === "Copy") {
+            cop = true;
+            continue;
+          }
+          if (r.o === "Reference") {
+            const q = yield { k: "ang", msg: "Specify the reference angle:", base: b.p };
+            if (!q) return;
+            ref = q.r;
+            const w = yield { k: "ang", msg: "Specify the new angle:", base: b.p, M: (v2) => sobre(b.p, dir(b.p, v2) - ref) };
+            if (w) aplicaM(sobre(b.p, w.r - ref), cop);
+            return;
+          }
+          return aplicaM(sobre(b.p, r.r), cop);
+        }
+      },
+      *SCALE() {
+        if (!(yield* elegir())) return;
+        const b = yield pt("Specify base point:");
+        if (!b) return;
+        let cop = false;
+        for (; ; ) {
+          const r = yield num("Specify scale factor or [Copy/Reference]:");
+          if (!r) return;
+          if (r.o === "Copy") {
+            cop = true;
+            continue;
+          }
+          let k = r.n;
+          if (r.o) {
+            const a = yield num("Specify reference length <1.0000>:", { base: b.p }), c = yield num("Specify new length:", { base: b.p });
+            if (!c) return;
+            k = c.n / (a ? a.n : 1);
+          }
+          if (!(k > 0) || !isFinite(k)) return di("Value must be positive and nonzero.");
+          return aplicaM(sobre(b.p, 0, k), cop);
+        }
+      },
+      *MIRROR() {
+        const o = yield* elegir();
+        if (!o) return;
+        const a = yield pt("Specify first point of mirror line:");
+        if (!a) return;
+        const b = yield pt("Specify second point of mirror line:", { base: a.p, prev: (v2) => v2 && dist(a.p, v2) ? o.slice(0, 200).map((e) => espejo(e, a.p, v2)) : [] });
+        if (!b || !dist(a.p, b.p)) return;
+        const r = yield txt("Erase source objects? [Yes/No] <N>:", { solo: 1 }), l = o.map((e) => espejo(e, a.p, b.p)), mal = l.filter((x) => !x).length;
+        if (mal) di(`${mal} objects cannot be mirrored here.`);
+        if (mal === l.length) return;
+        cambia2();
+        const S = new Set(r?.o === "Yes" ? o.filter((_, i) => l[i]) : []);
+        ponEnts2([...ents().filter((e) => !S.has(e)), ...l.filter(Boolean)]);
+        grupo = [];
+      },
+      *OFFSET() {
+        let r = yield pt(`Specify offset distance <${n4(mem.desfase)}>:`, { n: 1 });
+        if (r?.p) {
+          const b = yield pt("Specify second point:", { base: r.p });
+          if (!b) return;
+          r = { n: dist(r.p, b.p) };
+        }
+        const d = r ? r.n : mem.desfase;
+        if (!(d > 0)) return di("Value must be positive and nonzero.");
+        rec("desfase", d);
+        for (; ; ) {
+          const e = yield ent("Select object to offset or [Exit]:");
+          if (!e || e.o) return;
+          grupo = [e.e];
+          const s = yield pt("Specify point on side to offset:", { suelto: 1, prev: (v2) => v2 ? [paralela2(e.e, d, ...v2)] : [] });
+          grupo = [];
+          if (!s) return;
+          const q = paralela2(e.e, d, ...s.p);
+          if (!q) {
+            di("Cannot offset that object.");
+            continue;
+          }
+          cambia2();
+          ponEnts2([...ents(), q]);
+        }
+      },
+      *TRIM() {
+        for (; ; ) {
+          const r = yield ent("Select object to trim or [Undo]:");
+          if (!r) return;
+          if (r.o) {
+            vuelve(pila, rehace);
+            continue;
+          }
+          const l = recorta2(r.e, ...r.p);
+          typeof l === "string" ? di(TRAD[l] || l) : cambiaPor(/* @__PURE__ */ new Map([[r.e, l]]));
+        }
+      },
+      *EXTEND() {
+        for (; ; ) {
+          const r = yield ent("Select object to extend or [Undo]:");
+          if (!r) return;
+          if (r.o) {
+            vuelve(pila, rehace);
+            continue;
+          }
+          const l = extiende2(r.e, ...r.p);
+          typeof l === "string" ? di(TRAD[l] || l) : cambiaPor(/* @__PURE__ */ new Map([[r.e, l]]));
+        }
+      },
+      *ERASE() {
+        if (yield* elegir()) borraGrupo();
+      },
+      *FILLET() {
+        for (; ; ) {
+          di(`Current settings: Radius = ${n4(mem.empalme)}`);
+          const a = yield ent("Select first object or [Radius]:");
+          if (!a) return;
+          if (a.o) {
+            const r = yield num(`Specify fillet radius <${n4(mem.empalme)}>:`);
+            if (r && r.n >= 0) rec("empalme", r.n);
+            continue;
+          }
+          grupo = [a.e];
+          const b = yield ent("Select second object:");
+          grupo = [];
+          if (!b) return;
+          const l = esquina(a.e, a.p, b.e, b.p, mem.empalme);
+          if (typeof l === "string") return di(l);
+          return cambiaPor(/* @__PURE__ */ new Map([[a.e, [l[0]]], [b.e, [l[1], l[2]].filter(Boolean)]]));
+        }
+      },
+      *CHAMFER() {
+        for (; ; ) {
+          di(`Current settings: Distance = ${n4(mem.chaflan)}`);
+          const a = yield ent("Select first line or [Distance]:");
+          if (!a) return;
+          if (a.o) {
+            const r = yield num(`Specify chamfer distance <${n4(mem.chaflan)}>:`);
+            if (r && r.n >= 0) rec("chaflan", r.n);
+            continue;
+          }
+          grupo = [a.e];
+          const b = yield ent("Select second line:");
+          grupo = [];
+          if (!b) return;
+          const l = esquina(a.e, a.p, b.e, b.p, 0, mem.chaflan, mem.chaflan);
+          if (typeof l === "string") return di(l);
+          return cambiaPor(/* @__PURE__ */ new Map([[a.e, [l[0]]], [b.e, [l[1], l[2]].filter(Boolean)]]));
+        }
+      },
+      *EXPLODE() {
+        const o = yield* elegir();
+        if (!o) return;
+        const M = new Map(o.map((e) => [e, descompon(e)]).filter((x) => x[1]));
+        if (M.size < o.length) di(`${o.length - M.size} objects cannot be exploded here (only polylines).`);
+        if (M.size) cambiaPor(M);
+        grupo = [];
+      },
+      *JOIN() {
+        const o = yield* elegir("Select objects to join:");
+        if (!o) return;
+        const u = une2([...o]);
+        if (!u) return di("Objects cannot be joined: ends must touch.");
+        const S = new Set(o);
+        cambia2();
+        ponEnts2([...ents().filter((e) => !S.has(e)), u]);
+        grupo = [];
+        di(`${o.length} objects joined into 1 polyline`);
+      },
+      *MATCHPROP() {
+        const a = yield ent("Select source object:");
+        if (!a) return;
+        for (; ; ) {
+          grupo = [];
+          const b = yield ent("Select destination object(s):");
+          if (!b) return;
+          grupo = [b.e];
+          edita((q) => ({ ...q, layer: a.e.layer, colorIndex: a.e.colorIndex, color: a.e.color, ed: { ...q.ed, capa: true, col: true } }));
+        }
+      },
+      *DIST() {
+        const a = yield pt("Specify first point:");
+        if (!a) return;
+        const b = yield pt("Specify second point:", { base: a.p });
+        if (!b) return;
+        const A = a.p, B = b.p, r = dir(A, B), i = Topo.inverso(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null }));
+        di(`Distance = ${n4(dist(A, B))},  Angle = ${deRad(r).toFixed(4)}°,  Azimuth = ${Topo.gms(i.z)}`);
+        di(`Delta X = ${n4(B[0] - A[0])},  Delta Y = ${n4(B[1] - A[1])}` + (i.dz == null ? "" : `,  Delta Z = ${n4(i.dz)}`));
+        luego = () => dato2(largo(dist(A, B)), textoTramo2(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null })), [["Cerrar", ayuda]]);
+      },
+      *AREA() {
+        const q = [], fin2 = (a, p) => {
+          di(`Area = ${n4(a)},  Perimeter = ${n4(p)}`);
+          luego = () => dato2(sup2(a), `${(a * (UND[und]?.[1] || 1) ** 2 / 1e4).toFixed(4)} ha   Perímetro ${largo(p)}`, [["Cerrar", ayuda]]);
+        };
+        for (; ; ) {
+          const n = q.length, r = yield pt(n ? `Specify next point${n > 1 ? " or [Undo]" : ""}${n > 2 ? " <Total>" : ""}:` : "Specify first corner point or [Object]:", { base: q[n - 1], prev: (v2) => {
+            const l = v2 ? [...q, v2] : q;
+            return l.length > 1 ? [poli(l, l.length > 2)] : [];
+          } });
+          if (!r) {
+            if (n < 3) return;
+            let p = 0;
+            q.forEach((x, i) => p += dist(x, q[(i + 1) % n]));
+            return fin2(Topo.area(q), p);
+          }
+          if (r.o === "Undo") {
+            q.pop();
+            continue;
+          }
+          if (r.o) {
+            const e = yield ent("Select objects:");
+            if (!e) return;
+            if (e.e.type === "CIRCLE") return fin2(Math.PI * e.e.radius ** 2, 2 * Math.PI * e.e.radius);
+            const s = dib.hojas[0].prims.find((x) => x.e === e.e && x.k === "l"), l = [];
+            if (!s || s.p.length < 6) return di("Selected object does not have an area.");
+            for (let i = 0; i < s.p.length; i += 2) l.push([s.p[i], s.p[i + 1]]);
+            let p = 0;
+            for (let i = 1; i < l.length; i++) p += dist(l[i - 1], l[i]);
+            if (dist(l[0], l[l.length - 1]) > 1e-9) p += dist(l[0], l[l.length - 1]);
+            return fin2(Topo.area(l), p);
+          }
+          q.push(r.p);
+        }
+      },
+      *ID() {
+        const r = yield pt("Specify point:");
+        if (!r) return;
+        const z = r.z ?? Topo.cota(terreno(), ...r.p), q = geoDe(...r.p);
+        di(`${xy(r.p)}   Z = ${z == null ? "-" : n4(z)}`);
+        if (q) di(`UTM ${huso()}   ${Geo.texto(q)}`);
+        luego = () => {
+          sel = { id: 1, x: r.p[0], y: r.p[1], z };
+          abre2("info");
+          red();
+        };
+      },
+      *LIST() {
+        const o = yield* elegir();
+        if (!o) return;
+        for (const e of o.slice(0, 20)) {
+          const a = asas2(e);
+          di(`${e.type}  Layer: "${e.layer}"` + (e.radius ? `  center ${xy([e.center.x, e.center.y])}  radius ${n4(e.radius)}` : a.slice(0, 6).map((p) => "  " + n4(p[0]) + "," + n4(p[1])).join("")));
+        }
+        if (o.length === 1) luego = () => {
+          grupo = o;
+          sel = dib.hojas[0].prims.find((p) => p.e === o[0]);
+          if (sel) abre2("info");
+          barra2();
+        };
+      },
+      *ZOOM() {
+        const an = { ...v() }, r = yield pt("Specify corner of window, enter a scale factor (nX), or [All/Extents/Previous/Object]:", { x: 1, n: 1, suelto: 1 });
+        if (!r) return;
+        const w = v(), ex = (o) => {
+          const s = new Set(o), b = dib.hojas[0].prims.filter((p) => s.has(p.e) && p.k !== "r").reduce((q, p) => [Math.min(q[0], p.b[0]), Math.min(q[1], p.b[1]), Math.max(q[2], p.b[2]), Math.max(q[3], p.b[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+          encaja2(b);
+        };
+        if (r.p) {
+          const b = yield pt("Specify opposite corner:", { base: r.p, recta: false, suelto: 1, prev: (q) => q ? [poli([r.p, [q[0], r.p[1]], q, [r.p[0], q[1]]], true)] : [] });
+          if (!b) return;
+          encaja2([Math.min(r.p[0], b.p[0]), Math.min(r.p[1], b.p[1]), Math.max(r.p[0], b.p[0]), Math.max(r.p[1], b.p[1])], 0.02);
+        } else if (r.n) w.k *= r.n;
+        else if (r.o === "Previous") {
+          if (!vistaAnt) return di("No previous view saved.");
+          Object.assign(w, vistaAnt);
+        } else if (r.o === "Object") {
+          const o = yield* elegir();
+          if (!o) return;
+          ex(o);
+        } else verTodo2();
+        vistaAnt = an;
+        redTodo();
+      },
+      *LAYER() {
+        const r = yield txt("Enter layer name to make current, or press Enter to open the list:");
+        if (!r) {
+          luego = () => abre2("capas");
+          return;
+        }
+        const n = r.s.replace(/[<>\/\\":;?*|=`,]/g, "_"), k = dib.capas.find((k2) => k2.nombre.toUpperCase() === n.toUpperCase());
+        if (!k) {
+          dib.nuevaCapa(n, 7);
+          di(`Layer "${n}" created.`);
+        }
+        ponCapa2(k?.nombre || n);
+        guardaLuego();
+        di(`Current layer: "${capaAct}"`);
+      },
+      *LAYOFF() {
+        for (; ; ) {
+          const r = yield ent("Select an object on the layer to be turned off or [Undo]:");
+          if (!r) return;
+          if (r.o) {
+            const c2 = C.LAYOFF.u?.pop();
+            if (c2) {
+              c2.ve = true;
+              redTodo();
+              guardaLuego();
+            }
+            continue;
+          }
+          const c = dib.capas.find((c2) => c2.nombre === r.e.layer);
+          if (!c) continue;
+          c.ve = false;
+          (C.LAYOFF.u ||= []).push(c);
+          redTodo();
+          guardaLuego();
+          di(`Layer "${c.nombre}" has been turned off.`);
+        }
+      },
+      *LAYISO() {
+        const o = yield* elegir("Select objects on the layer(s) to be isolated:");
+        if (!o) return;
+        const s = new Set(o.map((e) => e.layer));
+        dib.capas.forEach((c) => c.ve = s.has(c.nombre));
+        grupo = [];
+        redTodo();
+        guardaLuego();
+        di(`${s.size} layer(s) isolated. Use LAYON to turn all layers on.`);
+      },
+      *LAYON() {
+        dib.capas.forEach((c) => c.ve = true);
+        redTodo();
+        guardaLuego();
+        di("All layers have been turned on.");
+      },
+      *LAYMCUR() {
+        const r = yield ent("Select object whose layer will become current:");
+        if (r) {
+          ponCapa2(r.e.layer);
+          di(`Current layer: "${capaAct}"`);
+        }
+      },
+      *U() {
+        if (!pila.length) return di("Nothing to undo.");
+        vuelve(pila, rehace);
+      },
+      *REDO() {
+        if (!rehace.length) return di("Nothing to redo.");
+        vuelve(rehace, pila);
+      },
+      *ORTHO() {
+        $("#orto").onclick();
+        di(orto ? "<Ortho on>" : "<Ortho off>");
+      },
+      *OSNAP() {
+        $("#iman").onclick();
+        di(iman ? "<Osnap on>" : "<Osnap off>");
+      },
+      *REGEN() {
+        redTodo();
+        di("Regenerating model.");
+      },
+      *PAN() {
+        luego = () => elige2("mano");
+        di("Drag with one finger to pan, two fingers to zoom.");
+      },
+      *UNITS() {
+        const r = yield txt(`Enter angle measurement [Autocad/Surveyor] <${az() ? "Surveyor" : "Autocad"}>:`, { solo: 1 });
+        if (r?.o) {
+          conf.ang = r.o === "Surveyor" ? "azimut" : "acad";
+          guardaConf();
+        }
+        di(az() ? "Angles: azimuth, 0° at North, clockwise." : "Angles: 0° at East, counterclockwise.");
+      },
+      *UTM() {
+        const r = yield txt(`Enter UTM zone and hemisphere <${huso()}>:`);
+        if (r) {
+          const q = r.s.toUpperCase().match(/^(\d{1,2})\s*([NS]?)$/);
+          if (!q || +q[1] < 1 || +q[1] > 60) return di("Enter a zone from 1 to 60, for example 19S.");
+          ponHuso(+q[1], q[2] ? q[2] === "S" : geoZ.s);
+        }
+        di(`Current zone: UTM ${huso()}, WGS84`);
+      },
+      *GEO() {
+        const a = yield txt(`Enter latitude (for example -33.4372 or 33d26'14"S):`);
+        if (!a) return;
+        const b = yield txt(`Enter longitude (for example -70.6506 or 70d39'02"W):`);
+        if (!b) return;
+        const la = Geo.lee(a.s), lo = Geo.lee(b.s);
+        if (la == null || lo == null || Math.abs(la) > 84 || Math.abs(lo) > 180) return di("Invalid latitude or longitude.");
+        const q = deGeo(la, lo), dl2 = Math.abs((lo - (geoZ.h * 6 - 183) + 540) % 360 - 180);
+        if (dl2 > 4) di(`Warning: that longitude is outside zone ${huso()}.`);
+        ult2 = [q.E, q.N];
+        irA(q.E, q.N);
+        redTodo();
+        di(`${xy(ult2)}   (UTM ${huso()})`);
+        luego = () => {
+          sel = { id: 1, x: q.E, y: q.N, z: Topo.cota(terreno(), q.E, q.N) };
+          abre2("info");
+          red();
+        };
+      },
+      *PROFILE() {
+        luego = () => {
+          elige2("perfil");
+        };
+      },
+      *POINTS() {
+        luego = () => abre2("puntos");
+      },
+      *PROPERTIES() {
+        if (yield* elegir()) {
+          const o = [...grupo];
+          luego = () => {
+            grupo = o;
+            sel = dib.hojas[0].prims.find((p) => p.e === o[0]);
+            if (sel) abre2("info");
+            barra2();
+          };
+        }
+      },
+      *NEW() {
+        luego = planoNuevo;
+      },
+      *OPEN() {
+        luego = () => abre2("archivos");
+      },
+      *SAVE() {
+        luego = guardaDxf;
+      },
+      *PLOT() {
+        luego = () => imagen("pdf");
+      },
+      *HELP() {
+        luego = () => abre2("comandos");
+      }
+    };
+    const TRAD = { "No cruza con nada": "Object does not intersect an edge.", "No hay nada hasta donde extender": "No edge in that direction.", "Solo se extienden líneas y polilíneas abiertas": "Cannot extend this object.", "Hacen falta dos cruces para recortar un círculo": "Circle must intersect twice.", "Hacen falta dos cruces para recortar una figura cerrada": "Closed object must intersect twice.", "Tiene arcos: descomponla primero desde Datos": "Polyline has arcs. EXPLODE it first.", "Solo se recortan líneas, polilíneas, círculos y arcos": "Cannot trim this object." };
+    const LISTA = [
+      ["LINE", "L", "LINEA", "Línea"],
+      ["PLINE", "PL", "POLILINEA", "Polilínea, con arcos"],
+      ["CIRCLE", "C", "CIRCULO", "Círculo"],
+      ["ARC", "A", "ARCO", "Arco"],
+      ["RECTANG", "REC RECTANGLE RECT", "RECTANGULO", "Rectángulo"],
+      ["POLYGON", "POL", "POLIGONO", "Polígono regular"],
+      ["TEXT", "DT DTEXT T MT MTEXT", "TEXTO TX TEXTOM", "Texto"],
+      ["DIMLINEAR", "DLI", "ACOLINEAL COTA", "Cota horizontal o vertical"],
+      ["DIMALIGNED", "DAL", "ACOALINEADA", "Cota alineada"],
+      ["MOVE", "M", "DESPLAZA D MOVER", "Mover"],
+      ["COPY", "CO CP", "COPIA COPIAR", "Copiar"],
+      ["ROTATE", "RO", "GIRA GI GIRAR", "Girar"],
+      ["SCALE", "SC", "ESCALA ES ESCALAR", "Escalar"],
+      ["MIRROR", "MI", "SIMETRIA SI", "Simetría"],
+      ["OFFSET", "O", "DESFASE EQDIST", "Paralela"],
+      ["TRIM", "TR", "RECORTA RR RECORTAR", "Recortar"],
+      ["EXTEND", "EX", "ALARGA AL EXTENDER", "Extender"],
+      ["FILLET", "F", "EMPALME MP", "Empalme de dos líneas"],
+      ["CHAMFER", "CHA", "CHAFLAN CH", "Chaflán de dos líneas"],
+      ["ERASE", "E DELETE", "BORRA B BORRAR", "Borrar"],
+      ["EXPLODE", "X", "DESCOMP DP DESCOMPONER", "Descomponer polilíneas"],
+      ["JOIN", "J", "UNIR JUNTAR", "Unir"],
+      ["MATCHPROP", "MA", "IGUALARPROP IP", "Copiar capa y color"],
+      ["ID", "", "", "Coordenadas de un punto"],
+      ["DIST", "DI", "DISTANCIA MEDIR", "Distancia, ángulo y deltas"],
+      ["AREA", "AA", "", "Área y perímetro"],
+      ["LIST", "LI LS", "LISTA", "Datos de un objeto"],
+      ["PROPERTIES", "PR PROPS", "PROPIEDADES", "Propiedades"],
+      ["ZOOM", "Z", "TODO", "Zoom: E todo, P anterior"],
+      ["PAN", "P", "ENCUADRE", "Mover la vista"],
+      ["REGEN", "RE", "RG", "Redibujar"],
+      ["LAYER", "LA", "CAPA CA", "Capa actual o lista"],
+      ["LAYOFF", "", "CAPADES", "Apagar la capa de un objeto"],
+      ["LAYISO", "", "CAPAAISLA", "Aislar capas"],
+      ["LAYON", "", "CAPAACT", "Encender todas las capas"],
+      ["LAYMCUR", "", "", "Usar la capa de un objeto"],
+      ["U", "UNDO", "DESHACER", "Deshacer"],
+      ["REDO", "", "REHACER", "Rehacer"],
+      ["ORTHO", "F8", "ORTO", "Orto sí o no"],
+      ["OSNAP", "OS F3", "REFENT", "Imán sí o no"],
+      ["UNITS", "UN", "UNIDADES", "Ángulos: AutoCAD o azimut"],
+      ["POINT", "PO", "PUNTO PU", "Punto topográfico"],
+      ["POINTS", "", "PUNTOS", "Lista de puntos"],
+      ["PROFILE", "", "PERFIL", "Perfil del terreno"],
+      ["UTM", "", "HUSO", "Huso UTM"],
+      ["GEO", "LATLON", "", "Ir a una latitud y longitud"],
+      ["NEW", "", "NUEVO", "Plano nuevo"],
+      ["OPEN", "", "ABRE ABRIR", "Planos recientes"],
+      ["SAVE", "QSAVE SAVEAS DXFOUT", "GUARDAR", "Guardar DXF"],
+      ["PLOT", "PRINT", "TRAZAR IMPRIMIR", "PDF de la vista"],
+      ["HELP", "?", "AYUDA", "Esta lista"]
+    ];
+    const DICC = /* @__PURE__ */ new Map();
+    for (const [n, a, b] of LISTA) for (const k of [n, ...a.split(" ")]) if (k) DICC.set(k, n);
+    for (const [n, , b] of LISTA) for (const k of b.split(" ")) if (k && !DICC.has(k)) DICC.set(k, n);
+    const limpiaN = (s) => s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^['_.\-]+/, "");
+    const SIN_HOJA = /* @__PURE__ */ new Set(["ZOOM", "PAN", "REGEN", "U", "REDO", "ORTHO", "OSNAP", "UNITS", "UTM", "NEW", "OPEN", "SAVE", "PLOT", "HELP", "POINTS", "LAYER", "LAYON"]);
+    function run(n) {
+      if (g) cancela(true);
+      if (!dib) return;
+      if (!enModelo() && !SIN_HOJA.has(n)) ponHoja2(0);
+      if (prop) prop = null;
+      if (sel) cierra2();
+      nom2 = ultimo = n;
+      luego = null;
+      di("Command: " + n);
+      if (n !== "MOVE" && util !== "mano") {
+        grupo = [];
+      }
+      g = C[n]();
+      avanza();
+    }
+    function avanza(x) {
+      let r;
+      fija = null;
+      const G = g;
+      try {
+        r = G.next(x);
+      } catch (e) {
+        console.error(e);
+        di("Command failed: " + e.message);
+        r = { done: true };
+      }
+      if (g !== G) return;
+      if (r.done) return fin();
+      req = r.value;
+      prepara();
+    }
+    function fin() {
+      const f = luego;
+      g = req = luego = fija = null;
+      op = null;
+      util = "mano";
+      grupo = [];
+      $("#dato").hidden = true;
+      marcaH2();
+      barra2();
+      pinta3();
+      red();
+      f?.();
+    }
+    function cancela(callado) {
+      if (!g) return;
+      const G = g;
+      g = req = luego = fija = null;
+      try {
+        G.return();
+      } catch {
+      }
+      op = null;
+      if (!callado) di("*Cancel*");
+      util = "mano";
+      grupo = [];
+      $("#dato").hidden = true;
+      marcaH2();
+      barra2();
+      pinta3();
+      red();
+    }
+    function prepara() {
+      const k = req.k;
+      op = null;
+      $("#vuelo").hidden = true;
+      if (k === "sel") util = "mano";
+      else {
+        util = "cmd";
+        if (k === "pt" || k === "ent" || req.base) op = { t: "cmd", x: 1, p: req.base ? [req.base] : [], pts: [null], prev: req.prev, M: req.M, suelto: k === "ent" || req.suelto, recta: req.recta !== false };
+      }
+      capa.style.cursor = k === "sel" ? "default" : "crosshair";
+      $("#dato").hidden = true;
+      marcaH2();
+      barra2();
+      pinta3();
+      red();
+    }
+    const ver = (p) => {
+      const [x, y] = aPant(...p);
+      if (x < 0 || y < 0 || x > W || y > HH) {
+        v().x = p[0];
+        v().y = p[1];
+        redTodo();
+      }
+    };
+    function ajusta() {
+      if (!op?.vivo || !fija || !op.p.length) return;
+      const b = op.p[0];
+      let r = dir(b, op.vivo), d = dist(b, op.vivo);
+      if (fija.r != null) {
+        const c = Math.cos(r - fija.r) * d;
+        r = fija.r;
+        d = c;
+      }
+      if (fija.d != null) d = d < 0 ? -fija.d : fija.d;
+      op.vivo = va(b, d, r);
+      op.ref = null;
+      op.pt = null;
+    }
+    function punto(p, q) {
+      if (!req) return elige2("mano");
+      const k = req.k;
+      if (k === "ent") {
+        const e = Motor.toca(H().prims, ...p, 18 * DPR / v().k)?.e;
+        if (!e) {
+          di("Nothing selected.");
+          op.vivo = null;
+          return red();
+        }
+        return avanza({ e, p });
+      }
+      if (k === "pt") {
+        ult2 = p;
+        return avanza({ p, z: q?.Z });
+      }
+      if (k === "num" && req.base) return avanza({ n: dist(req.base, p) });
+      if (k === "ang" && req.base) return avanza({ r: dir(req.base, p) - (req.ref || 0) });
+      op = null;
+      aviso("Ese dato se escribe");
+      red();
+    }
+    function dato1(s) {
+      const k = req.k, o = opcion(s);
+      if (k === "txt") {
+        if (o && opciones(req.msg).length) return avanza({ o }), true;
+        if (req.solo) return false;
+        return avanza({ s }), true;
+      }
+      if (k === "sel") {
+        const q = limpiaN(s);
+        if (q === "ALL" || q === "TODO" || q === "T") grupo = ents().filter((e) => dib.capas.find((c2) => c2.nombre === e.layer)?.ve !== false);
+        else if (q === "L" || q === "LAST") grupo = [.../* @__PURE__ */ new Set([...grupo, ...ents().slice(-1)])];
+        else if (q === "P" || q === "PREVIOUS") {
+          const S = new Set(ents());
+          grupo = [.../* @__PURE__ */ new Set([...grupo, ...previa.filter((e) => S.has(e))])];
+        } else return false;
+        di(`${grupo.length} found`);
+        barra2();
+        red();
+        return true;
+      }
+      if (o) return avanza({ o }), true;
+      if (k === "pt" && req.x && /^[\d.]+XP?$/i.test(s)) return avanza({ n: parseFloat(s) }), true;
+      const n = nume(s);
+      if (k === "num") {
+        if (n == null) return false;
+        return avanza({ n }), true;
+      }
+      if (k === "ang") {
+        if (req.giro) {
+          const a = gr(s);
+          if (a == null) return false;
+          return avanza({ r: giro(a) }), true;
+        }
+        const r = rumbo(s);
+        if (r == null) return false;
+        return avanza({ r }), true;
+      }
+      if (k === "ent") return false;
+      if (n != null && req.n) return avanza({ n }), true;
+      if (n != null && req.base) {
+        if (op?.vivo) {
+          const p2 = va(req.base, n, dir(req.base, op.vivo));
+          ult2 = p2;
+          avanza({ p: p2 });
+          return true;
+        }
+        fija = { ...fija, d: n };
+        di(`Distance = ${n4(n)}. Tap the direction or type <angle.`);
+        return true;
+      }
+      if (/^</.test(s) && req.base) {
+        const r = rumbo(s.slice(1));
+        if (r == null) return false;
+        if (fija?.d != null) {
+          const p2 = va(req.base, fija.d, r);
+          ult2 = p2;
+          avanza({ p: p2 });
+          ver(p2);
+          return true;
+        }
+        fija = { r };
+        di(`Angle Override: ${s.slice(1)}`);
+        return true;
+      }
+      if (/^(END|MID|CEN|INT|NOD|QUA|NEA|PER|TAN|EXT)[A-Z]*$/i.test(s)) {
+        di(/^(PER|TAN|EXT)/i.test(s) ? "That object snap is not available yet." : "Osnap finds that point by itself: tap near it.");
+        return true;
+      }
+      const c = coord2(s, req.base);
+      if (!c) return false;
+      if (c.mal) {
+        di(c.mal);
+        return true;
+      }
+      ult2 = c.p;
+      const p = c.p;
+      avanza({ p, z: c.z });
+      ver(p);
+      return true;
+    }
+    function mete(linea) {
+      let s = linea.trim();
+      if (!s) return enter();
+      let primero = true;
+      while (s) {
+        if (g) {
+          const lib = req.k === "txt" && !req.solo, i = lib ? -1 : s.search(/\s/), t = i < 0 ? s : s.slice(0, i);
+          s = i < 0 ? "" : s.slice(i).trim();
+          di(`${req.msg} ${t}`);
+          if (!dato1(t)) {
+            di(req.k === "ent" || req.k === "sel" ? "Tap the object, or press Enter to finish." : req.k === "pt" ? "Point or option keyword required." : "Invalid input.");
+            return true;
+          }
+        } else {
+          const i = s.search(/\s/), t = i < 0 ? s : s.slice(0, i), n = DICC.get(limpiaN(t)) || DICC.get(t);
+          if (!n) {
+            if (primero && /^[@#\d.-]/.test(t)) {
+              di("Start a command first, for example L.");
+              return true;
+            }
+            di(`Unknown command "${t.toUpperCase()}". Type ? for the list.`);
+            return primero ? false : true;
+          }
+          s = i < 0 ? "" : s.slice(i).trim();
+          run(n);
+        }
+        primero = false;
+      }
+      return true;
+    }
+    function enter() {
+      if (g) {
+        if (req.k === "sel" && !grupo.length) {
+          di("*No selection*");
+        }
+        avanza(null);
+      } else if (ultimo) run(ultimo);
+      return true;
+    }
+    function lectura() {
+      if (!op?.vivo || op.suelto) return;
+      const p = op.vivo, b = op.p[0], q = op.ref ? op.ref + "\n" : "";
+      b ? dato2(largo(dist(b, p)), `${q}∠ ${deRad(dir(b, p)).toFixed(3)}°   Azimut ${Topo.gms(Topo.azimut(P3(b), P3(p)))}`) : dato2("", `${q}E ${f3(p[0])}   N ${f3(p[1])}`);
+    }
+    const RAP = ["L", "PL", "C", "REC", "ID", "DI", "AA", "M", "CO", "O", "TR", "EX", "F", "E", "A", "T", "RO", "MI", "LA", "Z", "U", "?"];
+    let abierto = false;
+    const quita = () => $("#orden").value = "";
+    function pinta3() {
+      if ($("#cmd").hidden) return;
+      const L = $("#cmdH");
+      L.replaceChildren(...hist.slice(abierto ? -200 : -2).map((s) => h("div", {}, s)));
+      L.scrollTop = 1e6;
+      L.classList.toggle("todo", abierto);
+      $("#cmdP").textContent = req ? req.msg.replace(/( or)?\s*\[[^\]]+\]/, "") : "Command:";
+      const o = req ? req.k === "sel" ? ["All", "Previous", "Last"] : opciones(req.msg) : RAP;
+      $("#cmdO").replaceChildren(...o.map((t) => h("button", { type: "button", className: "sec", title: req ? "" : LISTA.find((l) => l[0] === DICC.get(t))?.[3], on: () => {
+        quita();
+        mete(t);
+      } }, t)));
+      $("#cmdO").hidden = !o.length;
+      $("#cmdO").scrollLeft = 0;
+      $("#cmdX").hidden = !req;
+    }
+    function muestra(x, t) {
+      $("#cmd").hidden = !x;
+      document.body.classList.toggle("concmd", x);
+      $("#bOrden").setAttribute("aria-pressed", x);
+      conf.cmd = x;
+      guardaConf();
+      if (!x) cancela();
+      else {
+        pinta3();
+        if (t != null) {
+          const i = $("#orden");
+          i.value = t;
+          i.focus();
+        }
+      }
+    }
+    $("#cmdH").onclick = () => {
+      abierto = !abierto;
+      pinta3();
+    };
+    $("#cmdX").onclick = () => {
+      quita();
+      cancela();
+    };
+    return { get activo() {
+      return !!g;
+    }, get selec() {
+      return req?.k === "sel";
+    }, get libre() {
+      return req?.k === "txt" && !req.solo;
+    }, get deshace() {
+      return !!req && opciones(req.msg).includes("Undo");
+    }, run, mete, enter, cancela, punto, ajusta, lectura, muestra, pinta: pinta3, di, coord: coord2, LISTA, espejo };
+  };
+  const Cmd = hazCmd();
   const guardaConf = () => guard("conf", conf), tema = () => document.documentElement.classList.toggle("claro", conf.fondo === "claro");
   let dib = null, hoja = 0, vistas = [], arch = null, puntos = [], marcas = [], sup = { on: false, paso: 1, lado: 0 }, und = 6, malla = null, cur = [];
   let op = null, util = "mano", iman = true, sel = null, pila = [], rehace = [], panelAct = null, eje = null, resalta = null, grupo = [], capaAct = "0", orto = false, cot = null, asaG = null, ejeS = null;
+  let geoZ = conf.geo || { h: 19, s: true };
+  const huso = () => geoZ.h + (geoZ.s ? "S" : "N"), geoDe = (E, N) => Geo.aGeo(m(E), m(N), geoZ.h, geoZ.s), deGeo = (la, lo) => {
+    const q = Geo.aUtm(la, lo, geoZ.h, geoZ.s), k = UND[und]?.[1] || 1;
+    return { E: q.E / k, N: q.N / k };
+  }, ponHuso = (h2, s) => {
+    geoZ = { h: h2, s };
+    conf.geo = geoZ;
+    guardaConf();
+    guardaLuego();
+  };
   const v = () => vistas[hoja], H = () => dib.hojas[hoja], enModelo = () => hoja === 0;
   const claro = () => conf.fondo === "claro", f3 = (x, n = 3) => x == null ? "" : x.toFixed(n), m = (x) => x * (UND[und]?.[1] || 1);
   const miles = (q, n) => q.toFixed(n).replace(/^-?\d+/, (x) => x.replace(/\B(?=(\d{3})+$)/g, " "));
@@ -1733,7 +2861,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     vb = null;
     pinta2();
   });
-  const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => 54 * DPR;
+  const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => 54 * DPR, ABA = () => $("#cmd").hidden || panelAct === "perfil" ? ARR() : (62 + $("#cmd").offsetHeight + 6) * DPR;
   const irA = (x, y, an) => {
     v().y = y;
     if (an) v().k = Math.min(W, HH) / an;
@@ -1756,8 +2884,8 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const r = capa.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
-  const HERR = [["mano", "Elegir", "elegir"], ["linea", "Línea", "linea", "Dibujar"], ["rect", "Cuadro", "rect"], ["circulo", "Círculo", "circulo"], ["arco", "Arco", "arco"], ["texto", "Texto", "texto"], ["cota", "Cota", "cota"], ["recortar", "Recortar", "recortar", "Corregir"], ["extender", "Extender", "extender"], ["pluma", "Lápiz", "lapiz"], ["borrar", "Borrar", "borrar"], ["medir", "Medir", "medir", "Topografía"], ["area", "Área", "area"], ["punto", "Punto", "punto"], ["perfil", "Perfil", "perfil"]], SOLOM = /* @__PURE__ */ new Set(["punto", "perfil", "linea", "rect", "circulo", "arco", "texto", "cota", "recortar", "extender"]);
-  const GRUPOS = [["mano"], ["pluma"], ["linea"], ["rect", "circulo", "arco"], ["texto", "cota"], ["recortar", "extender"], ["borrar"], ["medir", "area"], ["punto"], ["perfil"]], ult = GRUPOS.map((g) => g[0]), TEC = { v: "mano", b: "pluma", l: "linea", r: "rect", c: "circulo", a: "arco", t: "texto", d: "cota", x: "recortar", e: "extender", g: "borrar", m: "medir", s: "area", p: "punto", f: "perfil" };
+  const HERR = [["mano", "Elegir", "elegir"], ["linea", "Línea", "linea", "Dibujar"], ["rect", "Cuadro", "rect"], ["circulo", "Círculo", "circulo"], ["arco", "Arco", "arco"], ["texto", "Texto", "texto"], ["cota", "Cota", "cota"], ["recortar", "Recortar", "recortar", "Corregir"], ["extender", "Extender", "extender"], ["pluma", "Lápiz", "lapiz"], ["borrar", "Borrar", "borrar"], ["medir", "Medir", "medir", "Topografía"], ["area", "Área", "area"], ["id", "Coord. ID", "mira"], ["punto", "Punto", "punto"], ["perfil", "Perfil", "perfil"]], SOLOM = /* @__PURE__ */ new Set(["punto", "perfil", "linea", "rect", "circulo", "arco", "texto", "cota", "recortar", "extender"]);
+  const GRUPOS = [["mano"], ["pluma"], ["linea"], ["rect", "circulo", "arco"], ["texto", "cota"], ["recortar", "extender"], ["borrar"], ["medir", "area", "id"], ["punto"], ["perfil"]], ult = GRUPOS.map((g) => g[0]);
   const infoH = (id) => HERR.find((q) => q[0] === id), botH = (id, fn, mas) => {
     const [, t, ic] = infoH(id), b = h("button", { className: "ic" + (mas ? " mas" : ""), id: (mas === void 0 ? "v-" : "h-") + id, on: fn }, t);
     b.prepend(icono(ic));
@@ -1766,7 +2894,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   };
   const AYUDA = { medir: "Toca los puntos a medir", area: "Toca los vértices del área", punto: "Toca dónde va el punto", perfil: "Traza el eje del perfil sobre el terreno", linea: "Toca el inicio y los vértices, o escribe una orden", arco: "Toca inicio, un punto intermedio y el final", cota: "Toca los dos extremos y dónde va la cota", recortar: "Toca el tramo que sobra", extender: "Toca cerca del extremo que quieres alargar", rect: "Toca dos esquinas", circulo: "Toca el centro y luego el borde", texto: "Toca dónde va el texto", borrar: "Toca un objeto, una marca o un punto para borrarlo", pluma: "" };
   const ayuda = () => {
-    if (util === "mano" || util === "accion" || util === "pluma") $("#dato").hidden = true;
+    if (util === "mano" || util === "accion" || util === "pluma" || util === "cmd") $("#dato").hidden = true;
     else dato2("", AYUDA[util], [["Salir", () => elige2("mano")]]);
   };
   capa.addEventListener("pointerdown", (e) => {
@@ -1821,7 +2949,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       gesto = { t: "nada" };
       return;
     }
-    if (util === "mano" && grupo.length === 1 && enModelo()) {
+    if (util === "mano" && !Cmd.selec && grupo.length === 1 && enModelo()) {
       const A = asas2(grupo[0]), i = A.findIndex((q) => {
         const [x, y] = aPant(...q);
         return Math.hypot(x / DPR - p[0], y / DPR - p[1]) < (e.pointerType === "mouse" ? 9 : pen ? 14 : 20);
@@ -1856,6 +2984,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       return;
     }
     if (!op) op = { t: util, p: [], pts: [] };
+    coord(p);
     gesto = { t: "pone", tipo: e.pointerType };
     busca2(p, e.pointerType);
     op.dedo = e.pointerType === "touch" ? p : null;
@@ -2029,8 +3158,9 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   for (const t of ["touchstart", "touchmove", "touchend"]) capa.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   for (const t of ["gesturestart", "gesturechange", "dblclick"]) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   const coord = (p) => {
-    const [x, y] = op?.vivo || aMundo(p[0] * DPR, p[1] * DPR);
-    $("#coord").textContent = `N ${y.toFixed(3)}   E ${x.toFixed(3)}`;
+    const [x, y] = op?.vivo || aMundo(p[0] * DPR, p[1] * DPR), g = enModelo() && geoDe(x, y);
+    $("#coord").textContent = `E ${x.toFixed(3)}   N ${y.toFixed(3)}` + (g ? `
+${huso()}   ${Geo.texto(g)}` : "");
   };
   const P3 = (p, pt) => ({ E: p[0], N: p[1], Z: pt ? pt.Z : null });
   const cercaMarca = (x, y, r) => {
@@ -2073,7 +3203,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     $("#deshacer").disabled = !pila.length;
     $("#rehacer").disabled = !rehace.length;
   };
-  $("#deshacer").onclick = () => op?.p.length ? (op.p.pop(), op.pts?.pop(), op.p.length ? vivo2() : (op = null, ayuda()), red()) : vuelve(pila, rehace);
+  $("#deshacer").onclick = () => Cmd.deshace ? Cmd.mete("U") : Cmd.activo ? Cmd.cancela() : op?.p.length ? (op.p.pop(), op.pts?.pop(), op.p.length ? vivo2() : (op = null, ayuda()), red()) : vuelve(pila, rehace);
   $("#rehacer").onclick = () => vuelve(rehace, pila);
   addEventListener("keydown", (e) => {
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -2083,23 +3213,17 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     if ((e.key === "Delete" || e.key === "Backspace") && grupo.length) borraGrupo();
     if (!e.metaKey && !e.ctrlKey && !e.altKey && !$("#dlg").open) {
-      const k = e.key.toLowerCase();
-      if (TEC[k]) {
+      if ((e.key === "Enter" || e.key === " ") && !(op && !op.x && e.key === "Enter")) {
         e.preventDefault();
-        return elige2(TEC[k]);
+        return Cmd.enter();
       }
-      if (k === " ") {
+      if (e.key === "F8") return $("#orto").onclick();
+      if (e.key.length === 1 && e.key !== " ") {
         e.preventDefault();
-        return verTodo2();
+        return Cmd.muestra(true, e.key);
       }
-      if (k === "o") return $("#orto").onclick();
-      if (k === "/" || /^[\d@#-]$/.test(k)) {
-        e.preventDefault();
-        return muestraOrden(true, k === "/" ? "" : e.key);
-      }
-      if (k === "h") return limpio2();
     }
-    if (e.key === "Escape") op && !op.x ? (op = null, ayuda(), red()) : elige2("mano");
+    if (e.key === "Escape") Cmd.activo ? Cmd.cancela() : op && !op.x ? (op = null, ayuda(), red()) : elige2("mano");
     if (e.key === "Enter" && op && !op.x && op.t !== "cota" && op.t !== "arco" && op.p.length > (op.t === "area" ? 2 : 1)) termina2();
   });
   let bdp;
@@ -2130,7 +3254,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     clearTimeout(tGu);
     if (!arch) return;
     try {
-      await tx("trabajo", "readwrite", (s) => s.put({ puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter((c) => !c.ve).map((c) => c.nombre), eds: edsG() }, arch.id));
+      await tx("trabajo", "readwrite", (s) => s.put({ geo: geoZ, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter((c) => !c.ve).map((c) => c.nombre), eds: edsG() }, arch.id));
     } catch {
       if (!guardaYa.av) aviso("Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.");
       guardaYa.av = 1;
@@ -2345,7 +3469,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     return malla;
   };
-  const TIT = { cotejar: "Cotejar", puntos: "Puntos", superficie: "Terreno", capas: "Capas", buscar: "Buscar texto", exportar: "Exportar", ajustes: "Ajustes", info: "Detalle", archivos: "Recientes", perfil: "Perfiles y secciones", replanteo: "Replanteo" };
+  const TIT = { comandos: "Comandos", cotejar: "Cotejar", puntos: "Puntos", superficie: "Terreno", capas: "Capas", buscar: "Buscar texto", exportar: "Exportar", ajustes: "Ajustes", info: "Detalle", archivos: "Recientes", perfil: "Perfiles y secciones", replanteo: "Replanteo" };
   $("#cerrar").onclick = cierra2;
   document.querySelectorAll("[data-panel]").forEach((b) => b.onclick = () => panelAct === b.dataset.panel ? cierra2() : abre2(b.dataset.panel));
   $("#bArchivos").onclick = () => panelAct === "archivos" ? cierra2() : abre2("archivos");
@@ -2353,6 +3477,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   const campo = (id, t, val, fn) => h("div", {}, h("label", { htmlFor: id }, t), h("input", { id, value: val, inputMode: "decimal", onchange: (e) => fn(e.target.value) }));
   let filtroP = "", filtroC = "", filtroB = "", est = "", atr = "", rasante = null;
   const PAN = {
+    comandos: () => [h("p", {}, "Sirven en inglés y en español. El espacio y ⏎ valen como Enter; sin escribir nada, repiten el último comando."), h("div", { className: "scroll" }, Cmd.LISTA.map(([n, a, b, q]) => h("div", { className: "it" }, h("div", {}, n + (b ? " · " + b.split(" ")[0] : ""), h("small", {}, q)), h("b", {}, a.split(" ")[0])))), h("h3", {}, "Coordenadas"), tabla(["Escribe", "Es"], [["346000,6300000", "Este,Norte"], ["@20,10", "Desde el último punto"], ["@20<45", "Distancia y ángulo"], ["@20<N45d30E", "Distancia y rumbo"], ["20", "Distancia: toca la dirección"], ["<45", "Fija el ángulo"], ["#5", "Punto topográfico 5"]])],
     puntos() {
       const L = h("div", { id: "listaP" }), ll = () => {
         const q = filtroP.toLowerCase(), r = puntos.filter((p) => !q || p.n.toLowerCase() === q || p.c.toLowerCase().includes(q) || p.n.toLowerCase().startsWith(q));
@@ -2562,7 +3687,12 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       h("div", { className: "fil" }, bot("Guardar DXF", guardaDxf, "pri")),
       h("p", {}, "Sale el plano completo con tus cambios, sus capas, bloques y presentaciones. " + (window.claude ? "Baja dentro de un ZIP: tócalo en Archivos y aparece el DXF. " : "") + "Tu archivo original no se toca."),
       h("h3", {}, "Puntos"),
-      h("div", { className: "fil" }, bot("Puntos en CSV", () => puntos.length ? baja(nom() + "-puntos.csv", Topo.csv(puntos)) : aviso("No hay puntos todavía")))
+      h("div", { className: "fil" }, bot("Puntos en CSV", () => puntos.length ? baja(nom() + "-puntos.csv", Topo.csv(puntos)) : aviso("No hay puntos todavía")), bot("CSV con latitud y longitud", () => {
+        if (!puntos.length) return aviso("No hay puntos todavía");
+        const l = puntos.map((p) => [p, geoDe(p.E, p.N)]);
+        if (l.some((x) => !x[1])) return aviso("Hay puntos que no están en UTM");
+        baja(nom() + "-latlon.csv", "Punto,Latitud,Longitud,Norte,Este,Cota,Codigo\n" + l.map(([p, g]) => [p.n, g.lat.toFixed(8), g.lon.toFixed(8), f3(p.N), f3(p.E), f3(p.Z), /[",]/.test(p.c) ? `"${p.c.replace(/"/g, '""')}"` : p.c].join(",")).join("\n") + "\n");
+      }))
     ],
     ajustes: () => [
       h("label", { htmlFor: "aU" }, "Unidad del dibujo"),
@@ -2572,6 +3702,15 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
         red();
       } }, Object.entries(UND).map(([k, x]) => h("option", { value: k, selected: +k === und }, x[0]))),
       h("p", {}, "Las medidas salen siempre en metros. Si no cuadran, cambia la unidad."),
+      h("h3", {}, "Coordenadas y ángulos"),
+      h("div", { className: "dos" }, h("div", {}, h("label", { htmlFor: "aH" }, "Huso UTM"), h("select", { id: "aH", onchange: (e) => ponHuso(+e.target.value, geoZ.s) }, Array.from({ length: 60 }, (_, i) => h("option", { value: i + 1, selected: i + 1 === geoZ.h }, String(i + 1))))), h("div", {}, h("label", { htmlFor: "aS" }, "Hemisferio"), h("select", { id: "aS", onchange: (e) => ponHuso(geoZ.h, e.target.value === "S") }, [["S", "Sur"], ["N", "Norte"]].map(([k, t]) => h("option", { value: k, selected: k === "S" === geoZ.s }, t))))),
+      h("p", {}, "Datum WGS84, que coincide con SIRGAS para este uso. Los planos en PSAD56 o SAD69 darán latitud y longitud corridas."),
+      h("label", { htmlFor: "aA" }, "Ángulos en la línea de comandos"),
+      h("select", { id: "aA", onchange: (e) => {
+        conf.ang = e.target.value;
+        guardaConf();
+      } }, [["acad", "AutoCAD: 0° al este, antihorario"], ["azimut", "Azimut: 0° al norte, horario"]].map(([k, t]) => h("option", { value: k, selected: k === conf.ang }, t))),
+      h("div", { className: "fil" }, bot("Lista de comandos", () => abre2("comandos"))),
       sw("aF", "Fondo blanco", claro(), (x) => {
         conf.fondo = x ? "claro" : "oscuro";
         guardaConf();
@@ -2601,9 +3740,6 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       h("h3", {}, "Ponerlo en la pantalla de inicio"),
       h("p", {}, "En Safari, toca Compartir y después «Añadir a pantalla de inicio»."),
       h("p", {}, "Tus planos se quedan en este iPad. " + (window.claude ? "Solo si le pides algo a Claude en la barra de órdenes se le envían la petición, las capas, los objetos elegidos y los puntos." : "")),
-      h("h3", {}, "Órdenes"),
-      h("div", { className: "scroll" }, tabla(["Escribe", "Hace"], [["linea 0,0 @20<90 @10<0 c", "Línea, cerrada con c"], ["circulo #5 3", "Círculo en el punto 5"], ["rect 0,0 @20,10", "Rectángulo"], ["texto 5,5 1 Lote", "Texto de altura 1"], ["mover 5,0", "Mueve lo elegido"], ["copiar 10<45", "Copia lo elegido"], ["girar 30", "Gira lo elegido"], ["capa Muros", "Cambia de capa"]])),
-      h("p", {}, "Las coordenadas son este,norte. Con @ parten del punto anterior y con < llevan distancia y azimut."),
       h("p", {}, "Lectura de DWG con LibreDWG (licencia GPL v3): ", h("a", { href: "https://github.com/mlightcad/libredwg-web" }, "código fuente"))
     ],
     archivos() {
@@ -2626,7 +3762,31 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     info() {
       const s = sel;
       if (!s) return h("p", {}, "Toca un objeto del plano.");
-      if (s.N != null && s.n != null) return [h("p", { className: "gran" }, "Punto " + s.n), lista({ Norte: f3(s.N), Este: f3(s.E), Cota: f3(s.Z), Código: s.c }), h("div", { className: "fil" }, bot("Editar", () => editaPunto2(s)), bot("Estacionar aquí", () => {
+      const geoL = (x, y) => {
+        const g = geoDe(x, y);
+        return g ? { Latitud: Geo.gms(g.lat, "N", "S"), Longitud: Geo.gms(g.lon, "E", "W"), "Decimal": `${g.lat.toFixed(7)}, ${g.lon.toFixed(7)}`, Huso: "UTM " + huso() } : {};
+      };
+      if (s.id) {
+        const g = geoDe(s.x, s.y), txt = `E ${f3(s.x)}  N ${f3(s.y)}` + (s.z == null ? "" : `  Z ${f3(s.z)}`) + (g ? `  (UTM ${huso()})  ${g.lat.toFixed(7)}, ${g.lon.toFixed(7)}` : "");
+        return [
+          h("p", { className: "gran" }, "Coordenadas"),
+          lista({ "Este (X)": f3(s.x), "Norte (Y)": f3(s.y), "Cota (Z)": f3(s.z), ...geoL(s.x, s.y) }),
+          !g && h("p", {}, "Estas coordenadas no parecen UTM, por eso no hay latitud y longitud."),
+          h("div", { className: "fil" }, bot("Otro punto", () => Cmd.run("ID"), "pri"), bot("Copiar", () => {
+            const ok = () => aviso("Coordenadas copiadas"), no = () => aviso("No se pudo copiar");
+            try {
+              navigator.clipboard.writeText(txt).then(ok, no);
+            } catch {
+              no();
+            }
+          }), bot("Crear punto", () => editaPunto2(null, [s.x, s.y], s.z == null ? null : { Z: s.z })), bot("Anotar en el plano", () => {
+            const a = altoTexto(), x = s.x + a, y = s.y + a * 0.6;
+            agrega([nueva(textoEnt([x, y + a * 1.5], "E " + f3(s.x), a)), nueva(textoEnt([x, y], "N " + f3(s.y), a)), nueva(poli([[s.x - a / 2, s.y], [s.x + a / 2, s.y]])), nueva(poli([[s.x, s.y - a / 2], [s.x, s.y + a / 2]]))]);
+            cierra2();
+          }))
+        ];
+      }
+      if (s.N != null && s.n != null) return [h("p", { className: "gran" }, "Punto " + s.n), lista({ Norte: f3(s.N), Este: f3(s.E), Cota: f3(s.Z), Código: s.c, ...geoL(s.E, s.N) }), h("div", { className: "fil" }, bot("Editar", () => editaPunto2(s)), bot("Estacionar aquí", () => {
         est = s.n;
         abre2("replanteo");
       }), bot("Borrar", () => {
@@ -2936,11 +4096,11 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   let ia = null;
   if (window.claude?.use) window.claude.use("sample").then((x) => {
     ia = x;
-    if (x) $("#orden").placeholder = "Orden, o pídele a Claude que dibuje";
+    if (x) $("#orden").placeholder = "Comando, o pídele a Claude que dibuje";
   }).catch(() => {
   });
   async function pide(t) {
-    if (!ia) return aviso("No entendí esa orden. Prueba con: linea 0,0 @20<90");
+    if (!ia) return aviso("No conozco ese comando. Escribe ? para ver la lista.");
     const ab = new AbortController();
     dato2("", "Claude está dibujando…", [["Cancelar", () => {
       ab.abort();
@@ -2988,39 +4148,38 @@ PETICIÓN: ${t}`;
   }
   $("#fOrden").onsubmit = (e) => {
     e.preventDefault();
-    const i = $("#orden"), t = i.value.trim();
-    if (!t || !dib) return;
-    let ok;
-    try {
-      ok = orden2(t);
-    } catch {
-      ok = false;
-    }
-    if (ok) {
-      i.value = "";
-      return;
-    }
-    if (t.split(/\s+/).length < 3 && !ia) return aviso("No entendí esa orden");
+    const i = $("#orden"), t = i.value;
     i.value = "";
-    i.blur();
-    pide(t);
-  };
-  const muestraOrden = (x, t = "") => {
-    $("#fOrden").hidden = !x;
-    $("#bOrden").setAttribute("aria-pressed", x);
-    if (x) {
-      const i = $("#orden");
-      i.value = t;
-      i.focus();
+    if (!dib) return;
+    if (ia && !Cmd.activo && t.trim().split(/\s+/).length > 2 && !Cmd.LISTA.some((l) => [l[0], ...l[1].split(" "), ...l[2].split(" ")].includes(t.trim().split(/\s+/)[0].toUpperCase()))) {
+      i.blur();
+      return pide(t.trim());
     }
+    Cmd.mete(t);
   };
-  $("#bOrden").onclick = () => muestraOrden($("#fOrden").hidden);
+  $("#orden").oninput = (e) => {
+    const i = e.target;
+    if (ia || Cmd.libre || !/\s$/.test(i.value)) return;
+    const t = i.value;
+    i.value = "";
+    Cmd.mete(t);
+  };
+  $("#bOrden").onclick = () => Cmd.muestra($("#cmd").hidden);
   $("#orden").onkeydown = (e) => {
     if (e.key === "Escape") {
-      muestraOrden(false);
-      $("#orden").blur();
+      e.target.value = "";
+      Cmd.activo ? Cmd.cancela() : e.target.blur();
     }
   };
+  if (window.visualViewport) {
+    const f = () => {
+      const q = visualViewport, k = Math.max(0, innerHeight - q.height - q.offsetTop);
+      document.documentElement.style.setProperty("--tec", (k > 80 ? k - 54 : 0) + "px");
+      if (scrollY) scrollTo(0, 0);
+    };
+    visualViewport.addEventListener("resize", f);
+    visualViewport.addEventListener("scroll", f);
+  }
   $("#dedo").onclick = () => {
     ponDedo(!conf.dedo);
     aviso(conf.dedo ? "El dedo también dibuja" : "El dedo solo mueve el plano; dibuja el lápiz");
@@ -3183,6 +4342,7 @@ ${x}
       c.height = HH;
     });
   }
+  Cmd.muestra(conf.cmd);
   ejemplo();
   oro.observe($("#lienzo"));
   document.fonts?.ready.then(redTodo);
@@ -3194,4 +4354,5 @@ ${x}
     if (r[0] && !arch && !pila.length) reabre(r[0]);
   })();
   window.__listo = true;
+  window.aviso = aviso;
 }
