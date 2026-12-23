@@ -95,3 +95,26 @@ export class Grupo extends Interaction {
     const a = this.a, v = this.van; this.a = null; this.van = false; o.marco(null); v ? o.ventana(a, p) : o.toca(p); return false; }
   setMap(m) { if (!m && this.getMap()) this.corta(); super.setMap(m); }
 }
+// Dos dedos: mueven y acercan el mapa con cualquier herramienta, sin tocar el dibujo
+export class DosDedos extends Interaction {
+  handleEvent(e) { if (!/^pointer(down|up|drag)$/.test(e.type)) return true; const P = (e.activePointers || []).filter(p => p.pointerType !== 'mouse'), v = this.getMap().getView();
+    if (P.length < 2) { if (this.s) { this.s = null; v.endInteraction(); } return true; } if (e.type === 'pointerup') return true; const b = this.getMap().getViewport().getBoundingClientRect(), [p, q] = P.map(p => [p.clientX - b.left, p.clientY - b.top]), c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d = Math.max(20, lejos(p, q)), k = P[0].pointerId + '-' + P[1].pointerId, [W, H] = this.getMap().getSize();
+    if (!this.s || this.s.k !== k) { if (!this.s) { v.cancelAnimations(); v.beginInteraction(); } const r = v.getResolution(), o = v.getCenter(); this.s = { k, d, r, z: false, m: [o[0] + (c[0] - W / 2) * r, o[1] - (c[1] - H / 2) * r] }; return true; }
+    const s = this.s; let r = s.r; if (!s.z && Math.abs(d / s.d - 1) > .08) { s.z = true; s.d = d; } if (s.z) { r = v.getConstrainedResolution(s.r * s.d / d) || s.r * s.d / d; v.setResolution(r); r = v.getResolution(); } v.setCenter([s.m[0] - (c[0] - W / 2) * r, s.m[1] + (c[1] - H / 2) * r]); return e.type !== 'pointerdrag'; }
+}
+// Nodos del corte: se arrastran, los chicos crean uno nuevo, y tomando la línea se desliza entera
+export class Nodos extends Interaction {
+  constructor(o) { super(); this.o = o; this.k = null; this.modo = null; }
+  px(c) { return this.getMap().getPixelFromCoordinate(c); }
+  medios() { const p = this.o.pts(); return p.slice(1).map((b, i) => [(p[i][0] + b[0]) / 2, (p[i][1] + b[1]) / 2]).map((c, i) => lejos(this.px(p[i]), this.px(p[i + 1])) > 70 ? c : null); }
+  fin(v) { const m = this.modo; this.modo = null; this.o.oculta(); this.o.marca(null); if (m) this.o.fin(v && m === 'mueve' ? this.antes : null); }
+  handleEvent(e) { const o = this.o, t = e.type, tp = e.originalEvent?.pointerType, p = e.pixel; if (/^(click|singleclick|dblclick)$/.test(t)) return true; if (!/^pointer(down|up|drag)$/.test(t) || (tp === 'touch' && o.lapiz())) return true;
+    if (e.activePointers?.length > 1) { if (this.modo) { o.pon(this.antes); this.modo = null; this.o.oculta(); this.o.marca(null); o.fin(null); } return true; } const P = o.pts(), m = this.getMap();
+    if (t === 'pointerdown') { if (e.originalEvent.button > 0) return true; const tol = tp === 'mouse' ? 12 : 26; let md = tol, k = -1; P.forEach((c, i) => { const d = lejos(p, this.px(c)); if (d < md) { md = d; k = i; } }); let mid = -1; if (k < 0) this.medios().forEach((c, i) => { const d = c ? lejos(p, this.px(c)) : 99; if (d < Math.min(md, 22)) { md = d; mid = i; } }); let lin = false; if (k < 0 && mid < 0) for (let i = 1; i < P.length; i++) { const a = this.px(P[i - 1]), b = this.px(P[i]), x = b[0] - a[0], y = b[1] - a[1], s = Math.max(0, Math.min(1, ((p[0] - a[0]) * x + (p[1] - a[1]) * y) / (x * x + y * y || 1))); if (lejos(p, [a[0] + s * x, a[1] + s * y]) < (tp === 'mouse' ? 7 : 14)) lin = true; }
+      if (k < 0 && mid < 0 && !lin) return true; this.antes = P.map(c => c.slice()); this.a = p; this.modo = 'toma'; this.lin = lin; this.mid = mid; this.k = lin ? null : k; this.dedo = tp !== 'mouse'; return false; }
+    if (!this.modo) return true;
+    if (t === 'pointerdrag') { if (this.modo === 'toma') { if (lejos(p, this.a) < 4) return false; this.modo = 'mueve'; if (this.mid >= 0) { const c = this.medios()[this.mid]; P.splice(this.mid + 1, 0, c); this.k = this.mid + 1; this.base = this.px(c); } else if (!this.lin) this.base = this.px(P[this.k]); }
+      const r = m.getView().getResolution(), dx = p[0] - this.a[0], dy = p[1] - this.a[1]; if (this.lin) { o.pon(this.antes.map(c => [c[0] + dx * r, c[1] - dy * r])); return false; } const q = [this.base[0] + dx, this.base[1] + dy], c0 = m.getCoordinateFromPixel(q), op = o.opciones(), h = op ? busca(o.fuentes(), c0, 14 * r, op, null) : null, c = (h?.c || c0).slice(0, 2); P[this.k] = c; o.pon(P); o.marca(h); if (this.dedo) o.ve({ c, t: h?.t, px: q }); return false; }
+    this.fin(true); return false; }
+  setMap(m) { if (!m && this.getMap()) { this.modo = null; this.o.oculta(); this.o.marca(null); } super.setMap(m); }
+}

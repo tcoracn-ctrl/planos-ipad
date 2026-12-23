@@ -131,7 +131,7 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--lin);border-radi
 header{height:46px;padding:0 4px}header h1{font-size:15px;margin:0 8px}header .ic{min-height:44px;min-width:44px;padding:0}
 header .ic[data-panel],header #bTabla{flex-direction:row;gap:6px;font-size:14px;font-weight:500;padding:0 9px}header #bAbrir,header [data-panel=proyectos],header #deshacer,header #rehacer,header #limpia{font-size:0;gap:0;padding:0}header .ic[data-panel][aria-pressed=true]{color:var(--ac)}
 #rail{width:50px;padding:3px;border-radius:12px;max-height:calc(100% - var(--arr) - 60px)}#rail button{width:44px;min-width:44px;min-height:43px;font-size:0;padding:0;border-radius:9px;position:relative}
-#rail button:nth-child(2),#rail button:nth-child(7),#rail button:nth-child(10){margin-bottom:9px}#rail button:nth-child(2)::after,#rail button:nth-child(7)::after,#rail button:nth-child(10)::after{content:"";position:absolute;left:9px;right:9px;bottom:-5px;height:1px;background:var(--lin)}
+#rail .sep{margin-bottom:9px}#rail .sep::after{content:"";position:absolute;left:9px;right:9px;bottom:-5px;height:1px;background:var(--lin)}
 body.nombres #rail{width:64px}body.nombres #rail button{width:58px;font-size:12px;min-height:45px}
 #nomb{position:absolute;z-index:6;left:66px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;padding:5px 10px;border-radius:7px;pointer-events:none}
 #dato{border-radius:10px;padding:5px 6px 5px 12px;gap:12px;max-width:calc(100% - 140px);min-height:50px}#dato b{font-size:18px;font-weight:600}#dato span{font-size:13.5px;line-height:1.3}#dato>div:last-child{gap:4px}#dato button{min-height:40px;padding:0 11px;font-size:14.5px;border-radius:7px}#dato button.sec{background:none}#dato button.sec:active{background:var(--cam)}#dato button[aria-pressed=true]{box-shadow:none;background:var(--cam)}
@@ -152,6 +152,12 @@ body:has(#panel:not([hidden])) #colores{left:66px;transform:none}
 @media(max-width:900px){#dato{flex-wrap:wrap;row-gap:2px}#dato>div:last-child{flex:0 1 auto;flex-wrap:wrap}}
 @media(max-width:760px){header .ic[data-panel],header #bTabla{font-size:0;gap:0}#dato{left:64px}}
 .vista{color:var(--ink)!important;font-weight:600;min-height:21px}.vista.mal{color:#ff8a8a!important}.chi button{flex:0 1 auto;min-height:38px}textarea{resize:none;line-height:1.35}
+#rail{overscroll-behavior:contain}
+.it.abre{background:var(--cam);border:0;border-radius:10px;padding:6px 10px}.it.abre>svg:last-child{transform:rotate(-90deg);color:var(--sua)}.acentos{display:flex;justify-content:space-between;margin:6px 0}.acentos button{min-width:38px;padding:0}.acentos i{width:26px;height:26px;border-radius:50%}.acentos [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--bg),0 0 0 5px var(--ink)}
+.orden .it{background:var(--bg);position:relative}.orden .it label{flex:1;margin:0!important;font-size:15px!important;padding:10px 0}.orden .asa{min-width:40px;padding:0;color:var(--sua);touch-action:none;cursor:grab}.orden .no>svg,.orden .no label{opacity:.4}.orden .va{z-index:2;background:var(--cam);border-radius:9px;box-shadow:var(--som)}
+body.grande #rail{width:62px}body.grande #rail button{width:56px;min-height:54px}body.grande #rail svg{width:27px;height:27px}body.grande #nomb{left:78px}body.grande.nombres #rail{width:72px}body.grande.nombres #rail button{width:66px;font-size:13px}body.grande header{height:54px}body.grande{--arr:62px}body.grande header svg,body.grande .pie svg{width:25px;height:25px}body.grande #dato button,body.grande .pie button{min-height:48px;font-size:16px}
+body.zurdo #rail{left:auto;right:8px}body.zurdo #nomb{left:auto;right:66px}body.zurdo.grande #nomb{right:78px}body.zurdo #panel{right:auto;left:8px}body.zurdo #tabla,body.zurdo #perfil{left:8px;right:66px}body.zurdo:has(#panel:not([hidden])) #dato,body.zurdo:has(#panel:not([hidden])) #pluma,body.zurdo:has(#panel:not([hidden])) #colores{left:auto;right:66px}body.zurdo:has(#panel:not([hidden])) #pieI{display:none}body.zurdo:has(#panel:not([hidden])) #pieD{right:8px}body.zurdo.grande:has(#panel:not([hidden])) #dato,body.zurdo.grande:has(#panel:not([hidden])) #pluma{right:78px}body.zurdo.grande #tabla,body.zurdo.grande #perfil{right:78px}body.grande:not(.zurdo) #tabla,body.grande:not(.zurdo) #perfil{left:78px}body.zurdo .ol-attribution{right:66px}
+@media(max-width:1000px){header .ic[data-panel=prefs],header .ic[data-panel=ayuda]{font-size:0;gap:0}}
 @media(prefers-reduced-motion:no-preference){#colores:not([hidden]){animation:sale .12s ease-out}@keyframes sale{from{opacity:0}}}
 </style>
 <script>
@@ -163,7 +169,7 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
  <header>
   <button id="bAbrir" class="ic" data-i="abrir">Abrir</button><button class="ic" data-panel="proyectos" data-i="reloj">Proyectos</button><button id="deshacer" class="ic" data-i="atras">Atrás</button><button id="rehacer" class="ic" data-i="rehacer">Rehacer</button>
   <h1 id="titulo">Terreno</h1>
-  <button class="ic" data-panel="capas" data-i="capas">Capas</button><button id="bTabla" class="ic" data-i="tabla">Tabla</button><button class="ic" data-panel="exportar" data-i="salir">Exportar</button><button class="ic" data-panel="ayuda" data-i="ayuda">Ayuda</button><button class="ic" id="limpia" data-i="todo" aria-label="Pantalla completa">Pantalla</button>
+  <button class="ic" data-panel="capas" data-i="capas">Capas</button><button id="bTabla" class="ic" data-i="tabla">Tabla</button><button class="ic" data-panel="exportar" data-i="salir">Exportar</button><button class="ic" data-panel="ayuda" data-i="ayuda">Ayuda</button><button class="ic" data-panel="prefs" data-i="ajustes" aria-label="Preferencias">Preferencias</button><button class="ic" id="limpia" data-i="todo" aria-label="Pantalla completa">Pantalla</button>
   <input type="file" id="archivo" multiple hidden>
  </header>
  <nav id="rail" aria-label="Herramientas"></nav><div id="nomb" aria-hidden="true" hidden></div>
