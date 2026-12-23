@@ -6,6 +6,7 @@ const IC = {
   pegar: 'M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4', llevar: 'M4 8V4h11v11h-4M9 9h11v11H9zM12 14.500h5M15 12l2.500 2.500L15 17',
   etiqueta: 'M3 12V4h8l10 10-8 8zM7.500 6.800a1.200 1.200 0 1 0 .01 0',
   punto: 'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 7.5a2.5 2.5 0 1 0 .01 0', curvas: 'M2 18c4-9 6-12 10-12s6 3 10 12M6.5 18c2-5 3.500-7 5.500-7s3.500 2 5.500 7M10.500 18c.5-1.500 1-2 1.500-2s1 .5 1.500 2', capas: 'm12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5',
+  lamina: 'M4 5h16v14H4zM4 15h16M14 15v4', ayuda: 'M12 3a9 9 0 1 0 .01 0M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .8-1 1.700M12 16.800v.2',
   buscar: 'M10.500 4a6.500 6.500 0 1 0 .01 0M15.500 15.500 21 21', salir: 'M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5', x: 'M6 6l12 12M18 6 6 18',
   iman: 'M6 3v9a6 6 0 0 0 12 0V3h-4v9a2 2 0 0 1-4 0V3zM6 7h4M14 7h4', todo: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', mano: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',
   medir: 'M3 16 16 3l5 5L8 21zM7 12l2 2M10 9l2.500 2.500M13 6l2 2', area: 'M5 8 14 4l6 8-5 8-10-3zM9 14l6-6', perfil: 'M3 4v16h18M5 16l4-6 4 3 4-7 3 4', lapiz: 'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4', linea: 'M5 19 19 5M3.500 19a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0M17.500 5a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0',
@@ -18,7 +19,7 @@ document.querySelectorAll('[data-i]').forEach(b => b.prepend(icono(b.dataset.i))
 const UND = { 1: ['Pulgadas', .0254], 2: ['Pies', .3048], 4: ['Milímetros', .001], 5: ['Centímetros', .01], 6: ['Metros', 1] };
 const PRE = window.__prueba ? 'prueba.' : 'visor.'; // la copia de prueba no toca los datos de la app
 const guard = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(PRE + k)); localStorage.setItem(PRE + k, JSON.stringify(v)); } catch { return null; } };
-const conf = { fondo: 'oscuro', pesos: false, color: '#ff3b30', num: true, cota: true, cod: true, letra: 13, pincel: 'lapiz', grosor: 3, dedo: true, xTopo: true, xMarcas: true, cmd: true, ang: 'acad', grad: 'sex', dec: 3, decE: 2, etL: '', etA: 'SUP=', etZ: 'CT: ', etLados: false, ...guard('conf') };
+const conf = { fondo: 'oscuro', pesos: false, color: '#ff3b30', num: true, cota: true, cod: true, letra: 13, pincel: 'lapiz', grosor: 3, dedo: true, xTopo: true, xMarcas: true, cmd: true, ang: 'acad', grad: 'sex', dec: 3, decE: 2, etL: '', etA: 'SUP=', etZ: 'CT: ', etLados: false, emp: 'RACN Geomensura SpA', prof: '', cargo: 'Ingeniero en Geomensura', ...guard('conf') };
 //@comandos.js (compila.sh lo pega aquí)
 const Cmd = hazCmd();
 const guardaConf = () => guard('conf', conf), tema = () => document.documentElement.classList.toggle('claro', conf.fondo === 'claro');
@@ -26,7 +27,7 @@ let dib = null, hoja = 0, vistas = [], arch = null, puntos = [], marcas = [], su
 let op = null, util = 'mano', iman = true, sel = null, pila = [], rehace = [], panelAct = null, eje = null, resalta = null, grupo = [], capaAct = '0', orto = false, cot = null, asaG = null, ejeS = null;
 const HUSO0 = { h: 18, s: true }; let geoZ = conf.geo || HUSO0, undOk = false, etH = null; const huso = () => geoZ.h + (geoZ.s ? 'S' : 'N'), geoDe = (E, N) => Geo.aGeo(m(E), m(N), geoZ.h, geoZ.s), deGeo = (la, lo) => { const q = Geo.aUtm(la, lo, geoZ.h, geoZ.s), k = UND[und]?.[1] || 1; return { E: q.E / k, N: q.N / k }; }, ponHuso = (h, s) => { geoZ = { h, s, ok: 1 }; conf.geo = geoZ; guardaConf(); guardaLuego(); };
 const v = () => vistas[hoja], H = () => dib.hojas[hoja], enModelo = () => hoja === 0;
-const claro = () => conf.fondo === 'claro', f3 = (x, n = 3) => x == null ? '' : x.toFixed(n), m = x => x * (UND[und]?.[1] || 1);
+const claro = () => conf.fondo === 'claro' || enLam(), f3 = (x, n = 3) => x == null ? '' : x.toFixed(n), m = x => x * (UND[und]?.[1] || 1);
 const miles = (q, n) => q.toFixed(n).replace(/^-?\d+/, x => x.replace(/\B(?=(\d{3})+$)/g, ' '));
 const fd = x => x == null ? '' : x.toFixed(conf.dec), largo = d => miles(m(d), conf.dec) + ' m';
 // Ángulos: vuelta de 360 (sexagesimal) o de 400 (centesimal). Dentro de la app siempre van en grados de 360
@@ -111,11 +112,12 @@ function encima(c, W, HH, P, d, cl, vivo) {
   if (vivo && op && (op.t === 'arco' || op.t === 'cota') && op.vivo && op.p.length === 2) { const q = op.t === 'arco' ? [arco3(...op.p, op.vivo)] : cotaEnts(...op.p, op.vivo); Motor.dibuja(c, dib.haz(q.filter(Boolean).map(nueva)), matriz(), { W, H: HH, claro: cl, dpr: d * 1.6, tinte: () => ac }); }
   if (vivo && op?.prev) { let q = []; try { q = op.prev(op.vivo).filter(Boolean); } catch {} if (q.length) Motor.dibuja(c, dib.haz(q.map(e => ({ layer: capaAct, colorIndex: 256, handle: 'prev', ...e }))), matriz(), { W, H: HH, claro: cl, dpr: d * 1.6, tinte: () => ac }); }
   if (vivo && sel?.id) { const [x, y] = P(sel.x, sel.y), r = 13 * d; c.strokeStyle = ac; c.lineWidth = 2.5 * d; c.beginPath(); c.arc(x, y, r * .6, 0, 7); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke(); }
+  if (vivo && enLam()) { const q = mundoLam(); marcoLam(c, q.s, q.ox, q.oy, q.x, q.y, true); }
   if (vivo && op) {
     const p = op.vivo && op.t !== 'pluma' ? [...op.p, op.vivo] : op.p;
     if (p.length) marca({ t: ['medir', 'perfil', 'linea', 'cota', 'xmover', 'xcopiar'].includes(op.t) ? 'dist' : op.t[0] === 'x' ? 'traza' : op.t, p: op.t === 'arco' && p.length === 3 ? p.slice(0, 1) : p, c: op.t === 'pluma' ? conf.color : ac, s: '', ...(op.t === 'pluma' ? { g: op.g, w: op.w, b: op.b } : {}) });
     for (const q of op.t === 'pluma' ? [] : p) { const [x, y] = P(...q); c.fillStyle = ac; c.beginPath(); c.arc(x, y, 4 * d, 0, 7); c.fill(); }
-    if (op.vivo && op.t !== 'pluma') { const [x, y] = P(...op.vivo); c.strokeStyle = ac; c.lineWidth = 2 * d; if (op.ref) c.strokeRect(x - 8 * d, y - 8 * d, 16 * d, 16 * d); else { c.beginPath(); c.arc(x, y, 8 * d, 0, 7); c.stroke(); } }
+    if (op.vivo && op.t !== 'pluma') { const [x, y] = P(...op.vivo); c.strokeStyle = ac; c.lineWidth = 2 * d; if (op.ref) marcaIman(c, op.ref, x, y, 8 * d); else { c.beginPath(); c.arc(x, y, 8 * d, 0, 7); c.stroke(); } }
   }
   function marca(q) {
     c.strokeStyle = c.fillStyle = q.c; c.lineWidth = (q.t === 'pluma' ? 3 : 2.2) * d; const [x, y] = P(...q.p[0]); if (q.t === 'pluma') return trazo(c, q, P, d);
@@ -135,12 +137,16 @@ function trazo(c, q, P, d, desde = 0) {
   for (; i < n - 1; i++) { const b = P(...p[i+1]), m = i === n - 2 ? b : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; c.quadraticCurveTo(...a, ...m); if (W(i+1) !== w || i === n - 2) { c.lineWidth = g * w; c.stroke(); w = W(i+1); c.beginPath(); c.moveTo(...m); } a = b; }
   c.restore();
 }
+function marcaIman(c, t, x, y, r) { // una figura para cada tipo de punto, como en AutoCAD
+  const L = (...p) => { c.beginPath(); p.forEach(([a, b], i) => i ? c.lineTo(x + a * r, y + b * r) : c.moveTo(x + a * r, y + b * r)); c.stroke(); }, O = () => { c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); };
+  if (t === 'Medio') L([-1, .8], [1, .8], [0, -1], [-1, .8], [1, .8]); else if (t === 'Centro') O(); else if (t === 'Intersección') { L([-1, -1], [1, 1]); L([-1, 1], [1, -1]); } else if (t === 'Perpendicular') { L([-1, -1], [-1, 1], [1, 1]); L([-1, 0], [0, 0], [0, 1]); } else if (t === 'Cuadrante') L([0, -1], [1, 0], [0, 1], [-1, 0], [0, -1], [1, 0]); else if (t === 'Cercano') L([-1, -1], [1, -1], [-1, 1], [1, 1], [-1, -1]); else if (/^Punto/.test(t)) { O(); L([-1, -1], [1, 1]); L([-1, 1], [1, -1]); } else L([-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1], [1, -1]);
+}
 function lupa() {
   const L = $('#lupa'), c = L.firstChild.getContext('2d'), [x, y] = op.dedo, z = 2.2, r = 140 / z * DPR / 2; L.hidden = false;
   const [sx, sy] = op.vivo ? aPant(...op.vivo) : [x * DPR, y * DPR];
   c.fillStyle = fondo(); c.fillRect(0, 0, 280, 280);
   for (const q of [base, capa]) c.drawImage(q, sx - r, sy - r, 2 * r, 2 * r, 0, 0, 280, 280);
-  c.strokeStyle = AC(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(140, 100); c.lineTo(140, 180); c.moveTo(100, 140); c.lineTo(180, 140); c.stroke();
+  c.strokeStyle = AC(); c.lineWidth = 1.5; c.beginPath(); c.moveTo(140, 100); c.lineTo(140, 180); c.moveTo(100, 140); c.lineTo(180, 140); c.stroke(); if (op.ref) { c.font = '600 24px Barlow,Arial'; c.textAlign = 'center'; c.lineWidth = 7; c.lineJoin = 'round'; c.strokeStyle = fondo(); c.strokeText(op.ref, 140, 234); c.fillStyle = AC(); c.fillText(op.ref, 140, 234); }
   const an = W / DPR; L.style.left = Math.max(4, Math.min(an - 144, x - 70)) + 'px'; L.style.top = (y > 190 ? y - 190 : y + 60) + 'px';
 }
 const oro = new ResizeObserver(() => { const r = $('#lienzo').getBoundingClientRect(); W = Math.max(1, RM(r.width * DPR)); HH = Math.max(1, RM(r.height * DPR)); [base, capa, copia].forEach(c => { c.width = W; c.height = HH; }); vb = null; pinta(); });
@@ -165,7 +171,7 @@ function elige(id) {
   if (Cmd.activo) Cmd.cancela(); if (id === 'id') { $('#vuelo').hidden = true; return Cmd.run('ID'); }
   if (id === 'perfil' && !terreno().t.length) { abre('perfil'); return; }
   if (SOLOM.has(id) && !enModelo()) { ponHoja(0); aviso('Se dibuja en el Modelo'); } if (prop) prop = null; if (id !== 'mano') grupo = [];
-  util = id; op = null; $('#vuelo').hidden = true; marcaH(); capa.style.cursor = id === 'mano' ? 'grab' : 'crosshair'; ayuda(); barra(); red();
+  util = id; op = null; $('#vuelo').hidden = true; marcaH(); capa.style.cursor = id === 'mano' ? 'grab' : 'crosshair'; ayuda(); barra(); red(); id === 'mano' ? $('#guia').hidden = true : guia(id);
 }
 const ayuda = () => { if (util === 'mano' || util === 'accion' || util === 'pluma' || util === 'cmd') $('#dato').hidden = true; else if (util === 'etiqueta') ayudaEt(); else dato('', AYUDA[util], [['Salir', () => elige('mano')]]); };
 function dato(a, b, bs = []) { const d = $('#dato'); d.hidden = false; const x = d.querySelector('b'); x.textContent = a; x.hidden = !a; const s = d.querySelector('span'); s.textContent = b; s.hidden = !b; d.lastElementChild.replaceChildren(...bs.map(([t, f, p]) => h('button', { className: p ? 'pri' : 'sec', on: f }, t))); }
@@ -179,7 +185,7 @@ function buscaIman(p, tipo) { // convierte el dedo en coordenada, con imán
   if (mejor) { op.vivo = [mejor.E, mejor.N]; op.ref = 'Punto ' + mejor.n; op.pt = mejor; return; }
   for (const q of op.p) { const d = Math.hypot(q[0] - x, q[1] - y); if (d < md) { md = d; op.vivo = [...q]; op.ref = 'Vértice'; } }
   if (op.ref) return;
-  const s = Motor.engancha(H().prims, x, y, r); if (s) { op.vivo = [s.x, s.y]; op.ref = s.t; }
+  const s = Motor.engancha(H().prims, x, y, r, op.p.length && op.t !== 'asa' && op.t !== 'circulo' && op.t !== 'rect' ? op.p[op.p.length - 1] : null); if (s) { op.vivo = [s.x, s.y]; op.ref = s.t; }
 }
 capa.addEventListener('pointerdown', e => {
   if (!dib) return; e.preventDefault(); document.activeElement?.blur?.(); try { capa.setPointerCapture(e.pointerId); } catch {}
@@ -195,8 +201,9 @@ capa.addEventListener('pointerdown', e => {
   if (mueve) { gesto = { t: 'mueve', p, ini: p, tipo: e.pointerType, seco: e.button === 1 || (util !== 'mano' && util !== 'borrar') }; if (util === 'mano' && enModelo() && !gesto.seco) { const g = gesto; if (e.shiftKey) gesto = { t: 'ventana', a: p, b: p }; else if (pen) g.pen = true; else setTimeout(() => { if (gesto === g && !g.va && ptr.size === 1) { gesto = { t: 'ventana', a: g.ini, b: g.ini }; aviso('Arrastra para elegir por ventana'); red(); } }, 420); } return; }
   if (util === 'pluma') { op = { t: 'pluma', p: [aMundo(p[0] * DPR, p[1] * DPR)], g: conf.grosor * DPR * (conf.pincel === 'resaltador' ? 4 : 1) / v().k, b: conf.pincel, w: conf.pincel === 'lapiz' ? [presion(e)] : null }; gesto = { t: 'traza' }; return; }
   if (!op) op = { t: util, p: [], pts: [] }; coord(p);
-  gesto = { t: 'pone', tipo: e.pointerType }; busca(p, e.pointerType); op.dedo = e.pointerType === 'touch' ? p : null; if (pen && !op.p.length && ARRASTRA.has(op.t)) gesto.p0 = { v: op.vivo, pt: op.pt, p }; vivo(); red();
+  gesto = { t: 'pone', tipo: e.pointerType }; busca(p, e.pointerType); op.dedo = conLupa(e) ? p : null; if (pen && !op.p.length && ARRASTRA.has(op.t)) gesto.p0 = { v: op.vivo, pt: op.pt, p }; vivo(); red();
 });
+const conLupa = e => e.pointerType === 'touch' || (e.pointerType === 'pen' && conf.lupa !== false && op.t !== 'etiqueta');
 const ARRASTRA = new Set(['linea', 'rect', 'circulo', 'medir', 'cota', 'perfil', 'area', 'xmover', 'xcopiar']), presion = e => e.pointerType === 'pen' && e.pressure ? Math.round((.35 + Math.min(1, e.pressure * 1.5) * .95) * 100) / 100 : 1;
 const inicioPinza = () => { const [a, b] = [...ptr.values()]; gesto = { t: 'pinza', d: Math.hypot(a[0] - b[0], a[1] - b[1]), c: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
 const zoom = (px, py, f) => { const w = v(), [x, y] = aMundo(px * DPR, py * DPR); w.k = Math.max(1e-9, Math.min(1e9, w.k * f)); w.x = x - (px * DPR - W / 2) / w.k; w.y = y - (HH / 2 - py * DPR) / w.k; };
@@ -208,7 +215,7 @@ capa.addEventListener('pointermove', e => {
   else if (gesto.t === 'mueve' && gesto.pen) { if (Math.hypot(p[0] - gesto.ini[0], p[1] - gesto.ini[1]) > 7) { gesto = { t: 'ventana', a: gesto.ini, b: p }; red(); } }
   else if (gesto.t === 'mueve') { if (!gesto.va && Math.hypot(p[0] - gesto.ini[0], p[1] - gesto.ini[1]) < 7) return; gesto.va = true; const w = v(); w.x -= (p[0] - gesto.p[0]) * DPR / w.k; w.y += (p[1] - gesto.p[1]) * DPR / w.k; gesto.p = p; red(); }
   else if (gesto.t === 'ventana') { gesto.b = p; red(); }
-  else if (gesto.t === 'asa') { if (!gesto.va && Math.hypot(p[0] - gesto.ini[0], p[1] - gesto.ini[1]) < 5) return; gesto.va = true; const e0 = asaG.e, pr = H().prims; H().prims = pr.filter(q => q.e !== e0); busca(p, e.pointerType); H().prims = pr; op.dedo = e.pointerType === 'touch' ? p : null; asaG.e2 = conAsa(e0, asaG.i, op.vivo); coord(p); red(); }
+  else if (gesto.t === 'asa') { if (!gesto.va && Math.hypot(p[0] - gesto.ini[0], p[1] - gesto.ini[1]) < 5) return; gesto.va = true; const e0 = asaG.e, pr = H().prims; H().prims = pr.filter(q => q.e !== e0); busca(p, e.pointerType); H().prims = pr; op.dedo = conLupa(e) ? p : null; asaG.e2 = conAsa(e0, asaG.i, op.vivo); coord(p); red(); }
   else if (gesto.t === 'traza') { const n0 = op.p.length; const co = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of co.length ? co : [e]) { const s = pos(q), u = aMundo(s[0] * DPR, s[1] * DPR), z = op.p[op.p.length - 1]; if (Math.hypot(u[0] - z[0], u[1] - z[1]) * v().k > 1.5 * DPR) { op.p.push(u); if (op.w) op.w.push(RM((op.w[op.w.length - 1] * .6 + presion(q) * .4) * 100) / 100); } } if (op.b === 'resaltador') red(); else if (op.p.length > n0) trazo(cc, { ...op, c: conf.color }, aPant, DPR, n0 - 1); }
   else if (gesto.t === 'pone') { const a = gesto.p0; if (a && Math.hypot(p[0] - a.p[0], p[1] - a.p[1]) > 18) { op.p.push(a.v); op.pts.push(a.pt); gesto.p0 = null; } busca(p, e.pointerType); if (op.dedo) op.dedo = p; coord(p); vivo(); red(); }
 });
@@ -301,14 +308,14 @@ let bdp; const bd = () => bdp ||= new Promise((ok, no) => { const r = indexedDB.
 const tx = async (s, modo, f) => { const b = await bd(); return new Promise((ok, no) => { const t = b.transaction(s, modo), r = f(t.objectStore(s)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
 const edsG = () => { const l = ents(), S = new Set(l.map(e => e.handle)); return { bor: dib.orig.filter(e => !S.has(e.handle)).map(e => e.handle), cam: l.filter(e => e.ed && !e.ed.nueva), nue: l.filter(e => e.ed?.nueva), capas: dib.capas.filter(c => c.nueva).map(c => [c.nombre, c.aci, c.rgb]), capaAct }; };
 let tGu; const guardaLuego = () => { clearTimeout(tGu); tGu = setTimeout(guardaYa, 500); };
-async function guardaYa() { clearTimeout(tGu); if (!arch) return; try { await tx('trabajo', 'readwrite', s => s.put({ vista: { hoja, vs: vistas }, geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter(c => !c.ve).map(c => c.nombre), eds: edsG() }, arch.id)); } catch { if (!guardaYa.av) aviso('Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.'); guardaYa.av = 1; } }
+async function guardaYa() { clearTimeout(tGu); if (!arch) return; try { await tx('trabajo', 'readwrite', s => s.put({ lam, vista: { hoja, vs: vistas }, geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter(c => !c.ve).map(c => c.nombre), eds: edsG() }, arch.id)); } catch { if (!guardaYa.av) aviso('Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.'); guardaYa.av = 1; } }
 addEventListener('visibilitychange', () => { if (document.hidden) guardaYa(); });
 
 // ---------- Pestañas: varios planos a mano. En memoria quedan solo los livianos; los pesados se vuelven a cargar al tocarlos
 let pest = guard('pest') || [], previo = null, saltando = false; const vivos = new Map(), TOPEV = 6e6;
 const pesoDe = a => !a || a.solo ? 0 : (a.tam || 0) / (a.dxf ? 5 : 1);
 function podaVivos(mas = 0) { const l = [...vivos].filter(([, q]) => pesoDe(q.arch)); let t = pesoDe(arch) + mas + l.reduce((s, [, q]) => s + pesoDe(q.arch), 0), n = l.length + (pesoDe(arch) ? 1 : 0) + (mas ? 1 : 0); for (const [id, q] of l) { if (t <= TOPEV || n < 2) break; vivos.delete(id); t -= pesoDe(q.arch); n--; } }
-function guardaVivo(id) { if (dib && arch && arch.id !== id) { vivos.delete(arch.id); vivos.set(arch.id, { dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace, capaAct }); previo = arch.id; } }
+function guardaVivo(id) { if (dib && arch && arch.id !== id) { vivos.delete(arch.id); vivos.set(arch.id, { dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace, capaAct, lam, polLam }); previo = arch.id; } }
 function pintaPest() {
   if (arch) guard('ult', arch.id);
   const z = $('#pest'); document.body.classList.toggle('conpest', pest.length > 0); z.hidden = !pest.length;
@@ -323,7 +330,7 @@ async function activa(id, tras) {
   try {
     Cmd.cancela(true); await guardaYa(); const q = vivos.get(id);
     if (q) {
-      cierra(); guardaVivo(id); vivos.delete(id); $('#aviso').hidden = true; cot = prop = null; grupo = []; op = sel = null; ({ dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace } = q); ejeS = null; cotasD = null; vb = null; podaVivos();
+      cierra(); guardaVivo(id); vivos.delete(id); $('#aviso').hidden = true; cot = prop = null; grupo = []; op = sel = null; ({ dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace, lam, polLam } = q); ejeS = null; cotasD = null; vb = null; podaVivos();
       $('#titulo').textContent = arch.nombre; $('#hojas').replaceChildren(...dib.hojas.map((k, i) => h('button', { on: () => ponHoja(i) }, k.nombre))); const hj = hoja; elige('mano'); ponHoja(hj); nuevosPuntos(); botones(); ponCapa(q.capaAct); pintaPest(); redTodo();
     } else { const a = (await recientes()).find(k => k.id === id); if (!a) { quitaPest(id); return aviso('Ese plano ya no está en Recientes'); } await reabre(a); }
   } finally { saltando = false; }
@@ -361,7 +368,7 @@ async function lee(datos, dxf, aDxf) {
 }
 const VACIO = { capas: [], bloques: [], tipos: [], hojas: [], entidades: [], cab: { INSUNITS: 6, LTSCALE: 1 } };
 function pon(db, a, t) {
-  $('#aviso').hidden = true; Cmd.cancela(true); guardaVivo(a?.id); vivos.delete(a?.id); geoZ = t?.geo?.ok ? t.geo : { ...(conf.geo || HUSO0), ok: 0 }; undOk = !!t?.undOk; etH = t?.etH || null; cierra(); cot = prop = null; grupo = []; dib = Motor.construye(db); dib.orig = dib.hojas[0].ents; arch = a; hoja = 0; vb = null; pila = []; rehace = []; sel = eje = op = null; vistas = dib.hojas.map(() => ({ x: 0, y: 0, k: 1 }));
+  $('#aviso').hidden = true; Cmd.cancela(true); guardaVivo(a?.id); vivos.delete(a?.id); geoZ = t?.geo?.ok ? t.geo : { ...(conf.geo || HUSO0), ok: 0 }; lam = { ...LAM0, ...t?.lam }; polLam = null; undOk = !!t?.undOk; etH = t?.etH || null; cierra(); cot = prop = null; grupo = []; dib = Motor.construye(db); dib.orig = dib.hojas[0].ents; arch = a; hoja = 0; vb = null; pila = []; rehace = []; sel = eje = op = null; vistas = dib.hojas.map(() => ({ x: 0, y: 0, k: 1 }));
   puntos = t?.puntos || []; marcas = t?.marcas || []; sup = { on: false, paso: 1, lado: 0, ...t?.sup }; eje = t?.eje || null; pf = { ...PF, ...t?.pf }; ejeS = null; cotasD = null; und = t?.und || (UND[db.cab.INSUNITS] ? db.cab.INSUNITS : 6); const pulg = !undOk && (und === 1 || und === 2); if (pulg) und = 6; // la plantilla de AutoCAD dice pulgadas aunque se dibuje en metros
   const ed = t?.eds; if (ed) { ed.capas.forEach(c => dib.nuevaCapa(...c)); const B = new Set(ed.bor), C = new Map(ed.cam.map(e => [e.handle, e])); ponEnts([...dib.orig.filter(e => !B.has(e.handle)).map(e => C.get(e.handle) || e), ...ed.nue]); }
   if (t?.ocultas) dib.capas.forEach(c => c.ve = !t.ocultas.includes(c.nombre));
@@ -483,15 +490,15 @@ function nuevosPuntos() { malla = null; cur = []; if (sup.on) { const c = Topo.c
 
 // ---------- Paneles
 const DECS = [[3, 'Milímetro'], [2, 'Centímetro'], [1, 'Decímetro'], [0, 'Metro']], elegirC = (id, t, k, ops) => h('div', {}, h('label', { htmlFor: id }, t), h('select', { id, onchange: e => { conf[k] = typeof ops[0][0] === 'number' ? +e.target.value : e.target.value; guardaConf(); ayuda(); red(); } }, ops.map(([x, q]) => h('option', { value: x, selected: x === conf[k] }, q))));
-const TIT = { comandos: 'Comandos', cotejar: 'Cotejar', puntos: 'Puntos', superficie: 'Terreno', capas: 'Capas', buscar: 'Buscar texto', exportar: 'Exportar', ajustes: 'Ajustes', info: 'Detalle', archivos: 'Recientes', perfil: 'Perfiles y secciones', replanteo: 'Replanteo' };
-function abre(id) { const mismo = panelAct === id, y = $('#cuerpo').scrollTop; panelAct = id; $('#panel').hidden = false; $('#panel').classList.toggle('ancho', id === 'perfil' && !!eje); $('#panel h2').textContent = TIT[id]; $('#cuerpo').replaceChildren(...[PAN[id]()].flat(3).filter(Boolean)); $('#cuerpo').scrollTop = mismo ? y : 0; }
-function cierra() { panelAct = null; ejeS = null; red(); $('#panel').hidden = true; if (sel) { sel = null; red(); } }
+const TIT = { comandos: 'Comandos', cotejar: 'Cotejar', puntos: 'Puntos', superficie: 'Terreno', capas: 'Capas', buscar: 'Buscar texto', exportar: 'Exportar', ajustes: 'Ajustes', info: 'Detalle', archivos: 'Recientes', perfil: 'Perfiles y secciones', replanteo: 'Replanteo', lamina: 'Lámina a escala', guias: 'Ayuda' };
+function abre(id) { const mismo = panelAct === id, lm = id === 'lamina' && !mismo; $('#guia').hidden = true; if (lm) entraLam(); document.body.classList.toggle('enlam', id === 'lamina'); const y = $('#cuerpo').scrollTop; panelAct = id; $('#panel').hidden = false; $('#panel').classList.toggle('ancho', id === 'perfil' && !!eje); $('#panel h2').textContent = TIT[id]; $('#cuerpo').replaceChildren(...[PAN[id]()].flat(3).filter(Boolean)); $('#cuerpo').scrollTop = mismo ? y : 0; if (lm) { if (polLam && lam.tabla === 'pol') ajustaLam(); else if (!lam.ok) encajaLam(); else vistaLam(); } }
+function cierra() { panelAct = null; if (document.body.classList.contains('enlam')) { document.body.classList.remove('enlam'); vb = null; } ejeS = null; red(); $('#panel').hidden = true; if (sel) { sel = null; red(); } }
 $('#cerrar').onclick = cierra; document.querySelectorAll('[data-panel]').forEach(b => b.onclick = () => panelAct === b.dataset.panel ? cierra() : abre(b.dataset.panel)); $('#bArchivos').onclick = () => panelAct === 'archivos' ? cierra() : abre('archivos');
 const bot = (t, on, c = 'sec') => h('button', { className: c, on }, t), sw = (id, t, val, fn) => h('label', { className: 'sw' }, h('input', { type: 'checkbox', id, checked: val, onchange: e => fn(e.target.checked) }), t);
 const campo = (id, t, val, fn) => h('div', {}, h('label', { htmlFor: id }, t), h('input', { id, value: val, inputMode: 'decimal', onchange: e => fn(e.target.value) }));
 let filtroP = '', filtroC = '', filtroB = '', est = '', atr = '', rasante = null;
 const PAN = {
-  comandos: () => [h('p', {}, 'Sirven en inglés y en español. El espacio y ⏎ valen como Enter; sin escribir nada, repiten el último comando.'), h('div', { className: 'scroll' }, Cmd.LISTA.map(([n, a, b, q]) => h('div', { className: 'it' }, h('div', {}, n + (b ? ' · ' + b.split(' ')[0] : ''), h('small', {}, q)), h('b', {}, a.split(' ')[0])))), h('h3', {}, 'Coordenadas'), tabla(['Escribe', 'Es'], [['346000,6300000', 'Este,Norte'], ['@20,10', 'Desde el último punto'], ['@20<45', 'Distancia y ángulo'], ['@20<N45d30E', 'Distancia y rumbo'], ['20', 'Distancia: toca la dirección'], ['<45', 'Fija el ángulo'], ['#5', 'Punto topográfico 5']])],
+  comandos: () => [h('p', {}, 'Sirven en inglés y en español. El espacio y ⏎ valen como Enter; sin escribir nada, repiten el último comando.'), h('div', { className: 'scroll' }, Cmd.LISTA.map(([n, a, b, q]) => h('button', { className: 'it', on: () => { cierra(); Cmd.run(n); } }, h('div', {}, n + (b ? ' · ' + b.split(' ')[0] : ''), h('small', {}, q)), h('b', {}, a.split(' ')[0])))), h('h3', {}, 'Coordenadas'), tabla(['Escribe', 'Es'], [['346000,6300000', 'Este,Norte'], ['@20,10', 'Desde el último punto'], ['@20<45', 'Distancia y ángulo'], ['@20<N45d30E', 'Distancia y rumbo'], ['20', 'Distancia: toca la dirección'], ['<45', 'Fija el ángulo'], ['#5', 'Punto topográfico 5']])],
   puntos() {
     const L = h('div', { id: 'listaP' }), ll = () => { const q = filtroP.toLowerCase(), r = puntos.filter(p => !q || p.n.toLowerCase() === q || p.c.toLowerCase().includes(q) || p.n.toLowerCase().startsWith(q)); L.replaceChildren(...r.slice(0, 250).map(p => h('button', { className: 'it', on: () => { if (!enModelo()) ponHoja(0); sel = p; irA(p.E, p.N); abre('info'); } }, h('div', {}, `${p.n}  ${p.c}`, h('small', {}, `N ${f3(p.N)}  E ${f3(p.E)}`)), h('span', {}, p.Z == null ? '' : f3(p.Z, 2)))), r.length > 250 ? h('p', {}, `Hay ${r.length - 250} más. Busca por número o código.`) : ''); };
     ll();
@@ -508,6 +515,7 @@ const PAN = {
       h('h3', {}, 'Corte y relleno'), campo('sRa', 'Cota de rasante', r, x => { rasante = numero(x); abre('superficie'); }), lista({ Corte: vol(t.corte), Relleno: vol(t.relleno), Diferencia: vol(t.corte - t.relleno) }), h('p', {}, 'Volumen en banco entre el terreno y un plano horizontal, sin esponjamiento ni taludes.'),
       bot('Trazar un perfil', () => { cierra(); elige('perfil'); })];
   },
+  lamina: () => panelLam(), guias: () => panelGuias(),
   perfil: () => panelPerfil(),
   cotejar() {
     const G = bs => bs.length ? bs : null, ir = p => { if (!enModelo()) ponHoja(0); irA((p.b[0] + p.b[2]) / 2, (p.b[1] + p.b[3]) / 2, Math.max(p.b[2] - p.b[0], p.b[3] - p.b[1], 1 / (UND[und]?.[1] || 1)) * 4); }, col = (c, t) => h('div', { className: 'it' }, h('i', { style: 'background:' + c }), h('div', {}, t)), difs = (S, pr, t) => { const o = []; for (const p of pr) if (p.k !== 'r' && S.has(p.e) && !o.some(q => q.e === p.e)) { o.push(p); if (o.length > 59) break; } return o.map(p => h('button', { className: 'it', on: () => ir(p) }, h('div', {}, NOMT[p.e?.type] || p.e?.type, h('small', {}, `${t}, capa ${p.l.nombre}`)))); };
@@ -538,14 +546,14 @@ const PAN = {
     const L = h('div'), ll = () => { const q = filtroB.trim().toLowerCase(); if (!q) return L.replaceChildren(h('p', {}, 'Busca en los textos de todas las hojas del plano.')); const r = []; dib.hojas.forEach((o, i) => o.prims.forEach(p => { if (r.length < 200 && p.k === 't' && p.s.join(' ').toLowerCase().includes(q)) r.push([p, i]); })); L.replaceChildren(...r.map(([p, i]) => h('button', { className: 'it', on: () => { if (hoja !== i) ponHoja(i); p.l.ve = true; vb = null; irA((p.b[0] + p.b[2]) / 2, (p.b[1] + p.b[3]) / 2, Math.max(p.b[2] - p.b[0], p.b[3] - p.b[1]) * 5); } }, h('div', {}, p.s.join(' ').slice(0, 120), h('small', {}, `${p.l.nombre}, ${dib.hojas[i].nombre}`)))), r.length ? '' : h('p', {}, 'Ningún texto coincide.')); }; ll();
     return [h('input', { id: 'fb', type: 'search', placeholder: 'Texto del plano', 'aria-label': 'Texto', value: filtroB, oninput: e => { filtroB = e.target.value; ll(); } }), L];
   },
-  exportar: () => [h('h3', {}, 'Plano'), h('div', { className: 'fil' }, bot('PDF de la vista', () => imagen('pdf')), bot('Imagen PNG', () => imagen('png'))), h('p', {}, 'Sale lo que ves en pantalla, con fondo blanco, puntos, curvas y marcas.'),
+  exportar: () => [h('h3', {}, 'Plano'), h('div', { className: 'fil' }, bot('PDF a escala', () => abre('lamina'), 'pri'), bot('PDF de la vista', () => imagen('pdf')), bot('Imagen PNG', () => imagen('png'))), h('p', {}, 'El PDF a escala lleva viñeta. En los otros sale lo que ves en pantalla, con fondo blanco, puntos, curvas y marcas.'),
     h('h3', {}, 'Plano editado en DXF'), sw('xT', 'Con puntos y curvas de nivel', conf.xTopo, x => { conf.xTopo = x; guardaConf(); }), sw('xM', 'Con marcas y medidas', conf.xMarcas, x => { conf.xMarcas = x; guardaConf(); }), h('div', { className: 'fil' }, bot('Guardar DXF', guardaDxf, 'pri')), h('p', {}, 'Sale el plano completo con tus cambios, sus capas, bloques y presentaciones. ' + (window.claude ? 'Baja dentro de un ZIP: tócalo en Archivos y aparece el DXF. ' : '') + 'Tu archivo original no se toca.'),
     h('h3', {}, 'Puntos'), h('div', { className: 'fil' }, bot('Puntos en CSV', () => puntos.length ? baja(nom() + '-puntos.csv', Topo.csv(puntos)) : aviso('No hay puntos todavía')), bot('CSV con latitud y longitud', () => { if (!puntos.length) return aviso('No hay puntos todavía'); const l = puntos.map(p => [p, geoDe(p.E, p.N)]); if (l.some(x => !x[1])) return aviso('Hay puntos que no están en UTM'); baja(nom() + '-latlon.csv', 'Punto,Latitud,Longitud,Norte,Este,Cota,Codigo\n' + l.map(([p, g]) => [p.n, g.lat.toFixed(8), g.lon.toFixed(8), f3(p.N), f3(p.E), f3(p.Z), /[",]/.test(p.c) ? `"${p.c.replace(/"/g, '""')}"` : p.c].join(',')).join('\n') + '\n'); }))],
   ajustes: () => [h('label', { htmlFor: 'aU' }, 'Unidad del dibujo'), h('select', { id: 'aU', onchange: e => { und = +e.target.value; undOk = true; guardaLuego(); red(); } }, Object.entries(UND).map(([k, x]) => h('option', { value: k, selected: +k === und }, x[0]))), h('p', {}, 'Las medidas salen siempre en metros. Si no cuadran, cambia la unidad.'),
     h('h3', {}, 'Coordenadas y ángulos'), h('div', { className: 'dos' }, h('div', {}, h('label', { htmlFor: 'aH' }, 'Huso UTM'), h('select', { id: 'aH', onchange: e => ponHuso(+e.target.value, geoZ.s) }, Array.from({ length: 60 }, (_, i) => h('option', { value: i + 1, selected: i + 1 === geoZ.h }, String(i + 1))))), h('div', {}, h('label', { htmlFor: 'aS' }, 'Hemisferio'), h('select', { id: 'aS', onchange: e => ponHuso(geoZ.h, e.target.value === 'S') }, [['S', 'Sur'], ['N', 'Norte']].map(([k, t]) => h('option', { value: k, selected: (k === 'S') === geoZ.s }, t))))), h('p', {}, 'Datum WGS84, que coincide con SIRGAS para este uso. Los planos en PSAD56 o SAD69 darán latitud y longitud corridas.'),
     h('div', { className: 'dos' }, elegirC('aG', 'Ángulos', 'grad', [['sex', '360° (° ′ ″)'], ['cen', '400 (centesimal)']]), elegirC('aD', 'Decimales en pantalla', 'dec', DECS), elegirC('aE', 'En cotas y etiquetas', 'decE', DECS)), h('p', {}, 'Los decimales solo cambian lo que se muestra: el dibujo y los archivos guardan todo.'),
     h('label', { htmlFor: 'aA' }, 'Origen de los ángulos en la línea de comandos'), h('select', { id: 'aA', onchange: e => { conf.ang = e.target.value; guardaConf(); } }, [['acad', 'AutoCAD: 0° al este, antihorario'], ['azimut', 'Azimut: 0° al norte, horario']].map(([k, t]) => h('option', { value: k, selected: k === conf.ang }, t))), h('div', { className: 'fil' }, bot('Lista de comandos', () => abre('comandos'))),
-    sw('aF', 'Fondo blanco', claro(), x => { conf.fondo = x ? 'claro' : 'oscuro'; guardaConf(); tema(); redTodo(); }), sw('aP', 'Grosores de línea', conf.pesos, x => { conf.pesos = x; guardaConf(); redTodo(); }),
+    sw('aF', 'Fondo blanco', conf.fondo === 'claro', x => { conf.fondo = x ? 'claro' : 'oscuro'; guardaConf(); tema(); redTodo(); }), sw('aLu', 'Lupa con el lápiz', conf.lupa !== false, x => { conf.lupa = x; guardaConf(); }), sw('aP', 'Grosores de línea', conf.pesos, x => { conf.pesos = x; guardaConf(); redTodo(); }),
     h('h3', {}, 'Etiquetas de los puntos'), [['num', 'Número'], ['cota', 'Cota'], ['cod', 'Código']].map(([k, t]) => sw('a-' + k, t, conf[k], x => { conf[k] = x; guardaConf(); red(); })), h('label', { htmlFor: 'aL' }, 'Tamaño de letra'), h('select', { id: 'aL', onchange: e => { conf.letra = +e.target.value; guardaConf(); red(); } }, [[11, 'Pequeña'], [13, 'Normal'], [17, 'Grande'], [22, 'Muy grande']].map(([k, t]) => h('option', { value: k, selected: k === conf.letra }, t))),
     h('h3', {}, 'Lápiz y dedos'), h('p', {}, 'El lápiz dibuja, elige y arrastra. Con «Dedo» apagado, el dedo solo mueve el plano y la palma no molesta.'), lista({ 'Dos dedos, un toque': 'Deshacer', 'Tres dedos, un toque': 'Rehacer', 'Cuatro dedos, un toque': 'Pantalla limpia' }),
     h('h3', {}, 'Ponerlo en la pantalla de inicio'), h('p', {}, 'En Safari, toca Compartir y después «Añadir a pantalla de inicio».'), h('p', {}, 'Tus planos se quedan en este iPad. ' + (window.claude ? 'Solo si le pides algo a Claude en la barra de órdenes se le envían la petición, las capas, los objetos elegidos y los puntos.' : '')), h('p', {}, 'Lectura de DWG con LibreDWG (licencia GPL v3): ', h('a', { href: 'https://github.com/mlightcad/libredwg-web' }, 'código fuente'))],
@@ -906,6 +914,154 @@ function coteja() { // compara objeto por objeto con el otro plano
 }
 let cotPts = null, tol = .02;
 const cotejaPts = () => { const m = new Map(puntos.map(p => [p.n.toUpperCase(), p])); let sin = 0; const f = []; for (const q of cotPts.l) { let p = m.get(q.n.toUpperCase()); if (cotPts.cerca || !p) { let md = Infinity; p = null; for (const k of puntos) { const d = Math.hypot(k.E - q.E, k.N - q.N); if (d < md) { md = d; p = k; } } if (md * (UND[und]?.[1] || 1) > 5) p = null; } if (!p) { sin++; continue; } const dN = m0(q.N - p.N), dE = m0(q.E - p.E), dZ = p.Z != null && q.Z != null ? m0(q.Z - p.Z) : null; f.push({ p, q, dN, dE, dZ, d: Math.hypot(dN, dE) }); } return { f: f.sort((a, b) => b.d - a.d), sin }; }, m0 = x => m(x);
+
+// ---------- Lámina: PDF vectorial a escala exacta, con viñeta
+const PAPEL = { A4: [210, 297], Carta: [216, 279], Oficio: [216, 330], A3: [297, 420], A2: [420, 594], A1: [594, 841], A0: [841, 1189] }, ESCALAS = [20, 50, 100, 200, 250, 500, 750, 1000, 1250, 2000, 2500, 5000, 7500, 10000, 20000, 25000, 50000];
+const LAM0 = { papel: 'A3', hor: true, esc: 500, tit: '', obra: '', ubic: '', mand: '', num: '1 de 1', fecha: '', tabla: 'no', grilla: true, ok: false }; let lam = { ...LAM0 }, polLam = null;
+const enLam = () => panelAct === 'lamina' && enModelo();
+function geoLam() { // medidas en milímetros de papel, desde la esquina de arriba a la izquierda
+  let [w, h] = PAPEL[lam.papel]; if (lam.hor) [w, h] = [h, w]; const f = Math.max(.72, Math.min(1.6, Math.min(w, h) / 297)), m = Math.max(7, 10 * Math.min(1, f + .1)), ht = 13 * f, hv = 34 * f, ct = lam.tabla === 'no' ? 0 : 80 * f;
+  return { w, h, f, m, ht, hv, ct, x: m, y: m + ht, vw: w - 2 * m - ct, vh: h - 2 * m - ht - hv };
+}
+const centroLib = () => { const p = W / DPR > 760 ? 356 * DPR : 0; return [(IZQ() + W - p) / 2, (ARR() + HH - (p ? 60 * DPR : 0)) / 2, W - p - IZQ(), HH - ARR() - 70 * DPR]; };
+const uMm = () => (UND[und]?.[1] || 1) * 1000 / lam.esc; // milímetros de papel por unidad de dibujo
+function mundoLam() { const G = geoLam(), [px, py] = centroLib(), s = v().k / uMm(), ox = px - G.w * s / 2, oy = py - G.h * s / 2, [x, y] = aMundo((ox + (G.x + G.vw / 2) * s) / DPR * DPR, oy + (G.y + G.vh / 2) * s); return { G, s, ox, oy, x, y }; }
+function vistaLam(c) { // acerca la vista para que quepa la hoja, sin mover el centro del plano
+  const G = geoLam(), [px, py, aw, ah] = centroLib(), s = Math.min(aw / G.w, ah / G.h) * .95, q = c || (m => [m.x, m.y])(mundoLam()), w = v(); w.k = s * uMm(); const vx = px + (G.x + G.vw / 2 - G.w / 2) * s, vy = py + (G.y + G.vh / 2 - G.h / 2) * s; w.x = q[0] - (vx - W / 2) / w.k; w.y = q[1] - (HH / 2 - vy) / w.k; redTodo();
+}
+function encajaLam() { // al entrar: la escala que muestra más o menos lo que estás mirando
+  const G = geoLam(), u = (UND[und]?.[1] || 1) * 1000, w = v(), [px, py, aw, ah] = centroLib(), c = aMundo(px, py), n = Math.max(aw / w.k * u / G.vw, ah / w.k * u / G.vh) * .8; lam.esc = ESCALAS.find(e => e >= n) || Math.ceil(n / 10000) * 10000; lam.ok = true; vistaLam(c); abre('lamina');
+}
+function ajustaLam() { // la escala normal más grande en que cabe todo, o el polígono elegido
+  let b = null; const suma = (x, y) => b = b ? [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)] : [x, y, x, y]; const R = polLam && ents().includes(polLam) && vertsDe(polLam);
+  if (R) tramosDe(R).forEach(t => t.p.forEach(q => suma(...q))); else { b = Motor.limites(H()); for (const p of puntos) suma(p.E, p.N); } if (!b) return aviso('El plano está vacío');
+  const G = geoLam(), u = (UND[und]?.[1] || 1) * 1000, n = Math.max((b[2] - b[0]) * u / G.vw, (b[3] - b[1]) * u / G.vh) * (R ? 1.25 : 1.06); lam.esc = ESCALAS.find(e => e >= n) || Math.ceil(n / 10000) * 10000; lam.ok = true; vistaLam([(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]); guardaLuego(); abre('lamina');
+}
+const pasoGrilla = () => { const x = .055 * lam.esc / (UND[und]?.[1] || 1), e = 10 ** Math.floor(Math.log10(x)); return [1, 2, 5, 10].map(q => q * e).find(q => q >= x * .999); };
+function filasLam(x, y) { // cuadro de coordenadas
+  const G = geoLam(), k = uMm(), w = G.vw / k / 2, a = G.vh / k / 2, R = lam.tabla === 'pol' && polLam && ents().includes(polLam) && vertsDe(polLam);
+  if (lam.tabla === 'pol') { if (!R) return { cab: ['VÉRTICE', 'NORTE', 'ESTE', 'LADO (m)'], f: [], pie: [], v: [] }; const T = tramosDe(R), u2 = (UND[und]?.[1] || 1) ** 2, V = T.map(t => t.p[0]); if (!R.cer && T.length) V.push(T[T.length - 1].p.at(-1)); return { cab: ['VÉRTICE', 'NORTE', 'ESTE', 'LADO (m)'], v: V, f: V.map((q, i) => ['V' + (i + 1), m(q[1]).toFixed(3), m(q[0]).toFixed(3), T[i] ? num2(m(T[i].L)) : '']), pie: [R.cer && ['SUPERFICIE', num2(areaDe(R) * u2) + ' m2'], ['PERÍMETRO', num2(m(T.reduce((s, t) => s + t.L, 0))) + ' m']].filter(Boolean) }; }
+  return { cab: ['PUNTO', 'NORTE', 'ESTE', 'COTA'], v: [], pie: [], f: puntos.filter(p => Math.abs(p.E - x) <= w && Math.abs(p.N - y) <= a).map(p => [p.n + (p.c ? ' ' + p.c : ''), m(p.N).toFixed(3), m(p.E).toFixed(3), p.Z == null ? '' : m(p.Z).toFixed(3)]) };
+}
+let logoImg = null; const cargaLogo = () => { const d = guard('logo'); if (!d) { logoImg = null; return; } const i = new Image(); i.onload = () => { logoImg = i; red(); }; i.src = d.src; }; cargaLogo();
+// Dibuja la hoja sobre cualquier lienzo: la pantalla (vista previa) o el PDF. s: píxeles por milímetro
+function marcoLam(c, s, ox, oy, x, y, pant) {
+  const G = geoLam(), f = G.f, X = q => ox + q * s, Y = q => oy + q * s, NEG = '#111', AZ = '#1a3fc4', VE = '#0a7d28', MA = '#b0009c', lin = (w, col = NEG) => { c.lineWidth = Math.max(pant ? DPR * .8 : 0, w * s); c.strokeStyle = col; c.setLineDash([]); };
+  const caja = (a, b, w, h, g = .25, col, rel) => { if (rel) { c.fillStyle = rel; c.fillRect(X(a), Y(b), w * s, h * s); } if (g) { lin(g, col); c.beginPath(); c.moveTo(X(a), Y(b)); c.lineTo(X(a + w), Y(b)); c.lineTo(X(a + w), Y(b + h)); c.lineTo(X(a), Y(b + h)); c.closePath(); c.stroke(); } }, raya = (a, b, d, e, g = .18, col) => { lin(g, col); c.beginPath(); c.moveTo(X(a), Y(b)); c.lineTo(X(d), Y(e)); c.stroke(); };
+  const T = (t, a, b, h, o = {}) => { t = String(t ?? ''); if (!t) return; const px = h * s / .716; if (pant && px < 3) return; c.save(); c.translate(X(a), Y(b)); if (o.g) c.rotate(o.g); c.font = `${o.n ? 'bold ' : ''}${px}px Helvetica,Arial,sans-serif`; c.textAlign = o.al || 'left'; const w = c.measureText(t).width; if (o.max && w > o.max * s) c.scale(o.max * s / w, 1); if (o.halo) { c.lineWidth = .9 * s; c.lineJoin = 'round'; c.strokeStyle = '#fff'; c.strokeText(t, 0, 0); } c.fillStyle = o.col || NEG; c.fillText(t, 0, 0); c.restore(); };
+  const k = uMm(), wm = (E, N) => [G.x + G.vw / 2 + (E - x) * k, G.y + G.vh / 2 - (N - y) * k], x1 = G.x + G.vw, y1 = G.y + G.vh;
+  if (lam.grilla) { // cruces de coordenadas
+    const p = pasoGrilla(), h = 1.75 * Math.sqrt(f), E0 = x - G.vw / 2 / k, N0 = y - G.vh / 2 / k, nE = [], nN = []; for (let e = Math.ceil(E0 / p) * p; e < x + G.vw / 2 / k; e += p) nE.push(+e.toFixed(6)); for (let n = Math.ceil(N0 / p) * p; n < y + G.vh / 2 / k; n += p) nN.push(+n.toFixed(6));
+    const z = q => { const t = m(q), d = m(p) >= 1 ? 0 : 1; return t.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, d ? '' : '.'); };
+    for (const e of nE) for (const n of nN) { const [a, b] = wm(e, n); raya(a - 2.5, b, a + 2.5, b, .13, MA); raya(a, b - 2.5, a, b + 2.5, .13, MA); }
+    for (const e of nE) { const [a] = wm(e, y); if (a < G.x + 14 || a > x1 - 6) continue; raya(a, y1 - 4, a, y1, .18, MA); T('E ' + z(e), a - .8, y1 - 1.2, h, { g: -Math.PI / 2, halo: 1, col: MA }); } for (const n of nN) { const [, b] = wm(x, n); if (b < G.y + 6 || b > y1 - 20) continue; raya(G.x, b, G.x + 4, b, .18, MA); T('N ' + z(n), G.x + 1.2, b - .8, h, { halo: 1, col: MA }); }
+  }
+  const F = lam.tabla === 'no' ? null : filasLam(x, y); if (F) F.v.forEach((q, i) => { const [a, b] = wm(...q); if (a < G.x || a > x1 || b < G.y || b > y1) return; lin(.25, VE); c.beginPath(); c.arc(X(a), Y(b), .9 * s, 0, 7); c.stroke(); T('V' + (i + 1), a + 1.4, b - 1.2, 2 * Math.sqrt(f), { n: 1, halo: 1, col: VE }); });
+  if (pant) for (const q of [[0, 0, G.w, G.y], [0, y1, G.w, G.h - y1], [0, G.y, G.x, G.vh], [x1, G.y, G.w - x1, G.vh]]) caja(...q, 0, null, '#fff');
+  // norte
+  { const a = x1 - 9 * f, b = G.y + 13 * f, r = 6 * f; T('N', a, b - r - 1.2, 3 * f, { al: 'center', n: 1, halo: 1 }); lin(.25); for (const sg of [-1, 1]) { c.beginPath(); c.moveTo(X(a), Y(b - r)); c.lineTo(X(a + sg * r * .42), Y(b + r)); c.lineTo(X(a), Y(b + r * .55)); c.closePath(); c.fillStyle = sg < 0 ? '#111' : '#fff'; c.fill(); c.stroke(); } }
+  // título, marco y viñeta
+  T((lam.tit || nom()).toUpperCase(), G.m + 3 * f, G.m + 6.6 * f, 4.2 * f, { n: 1, max: G.w - 2 * G.m - 8 * f }); T(`ESCALA 1:${miles(lam.esc, 0).replace(/ /g, '.')}`, G.m + 3 * f, G.m + 11.2 * f, 2.5 * f);
+  raya(G.m, G.y, G.w - G.m, G.y); raya(G.m, y1, G.w - G.m, y1, .35); if (F) raya(x1, G.y, x1, y1);
+  const aw = G.w - 2 * G.m, C = [.27, .37, .21, .15].map(q => q * aw), cx = C.map((_, i) => G.m + C.slice(0, i).reduce((p, q) => p + q, 0)), p = 2.2 * f, Lt = (t, val, a, b, w) => { T(t, a + p, b + 3.4 * f, 1.5 * f, { col: '#555' }); T(val, a + p, b + 7.6 * f, 2.4 * f, { n: 1, max: w - 2 * p }); }; for (const q of cx.slice(1)) raya(q, y1, q, G.h - G.m);
+  { let a = cx[0] + p, w = C[0] - 2 * p, al = G.hv; if (logoImg) { const r = logoImg.width / logoImg.height, lh = Math.min(15 * f, w / r), lw = lh * r; c.drawImage(logoImg, X(a), Y(y1 + 2 * f), lw * s, lh * s); al = G.hv - lh - 2 * f; } const b = G.h - G.m - al; T(conf.emp, a, b + (logoImg ? 5 : 9) * f, (logoImg ? 2.5 : 3.4) * f, { n: 1, max: w }); T(conf.prof, a, b + (logoImg ? 9.6 : 17.5) * f, 2.3 * f, { max: w }); T(conf.cargo, a, b + (logoImg ? 13.4 : 22) * f, 2 * f, { max: w, col: '#444' }); }
+  const h3 = G.hv / 3; [['PROYECTO', lam.obra], ['UBICACIÓN', lam.ubic], ['MANDANTE', lam.mand]].forEach(([t, q], i) => { Lt(t, q, cx[1], y1 + i * h3, C[1]); if (i) raya(cx[1], y1 + i * h3, cx[2], y1 + i * h3); }); [['ESCALA', `1:${miles(lam.esc, 0).replace(/ /g, '.')}`], ['FECHA', lam.fecha], ['LÁMINA', lam.num]].forEach(([t, q], i) => { Lt(t, q, cx[3], y1 + i * h3, C[3]); if (i) raya(cx[3], y1 + i * h3, G.w - G.m, y1 + i * h3); });
+  { const g = geoDe(x, y), a = cx[2], w = C[2], mid = a + w / 2, o = { al: 'center', max: w - 2 * p }; T(g ? 'PROYECCIÓN CARTOGRÁFICA UTM' : 'COORDENADAS LOCALES', mid, y1 + 7 * f, 2.1 * f, { ...o, n: 1, col: AZ }); if (g) T(`DATUM WGS84  HUSO ${geoZ.h} ${geoZ.s ? 'SUR' : 'NORTE'}`, mid, y1 + 11.8 * f, 2 * f, { ...o, col: AZ });
+    const u = (UND[und]?.[1] || 1), lar = (w - 6 * p) / 1000 * lam.esc, e = 10 ** Math.floor(Math.log10(lar)), tot = [5, 2, 1].map(q => q * e).find(q => q <= lar), bw = tot * 1000 / lam.esc, x0 = mid - bw / 2, yb = y1 + 20 * f; for (let i = 0; i < 4; i++) caja(x0 + bw * i / 4, yb, bw / 4, 1.6 * f, .15, NEG, i % 2 ? '#fff' : '#111'); [[0, 0], [2, tot / 2], [4, tot]].forEach(([i, q]) => T(String(+q.toFixed(3)), x0 + bw * i / 4, yb - 1.2 * f, 1.8 * f, { al: 'center' })); T('METROS', mid, yb + 5 * f, 1.6 * f, { al: 'center' }); }
+  if (F) { // cuadro
+    const a = x1 + 2.5 * f, w = G.ct - 5 * f, cs = [.25, .29, .26, .2].map(q => q * w), h = 5 * f, y0 = G.y + 8 * f, sitio = Math.floor((G.vh - 14 * f) / h) - 1 - F.pie.length, l = F.f.slice(0, Math.max(0, sitio)); T('CUADRO DE COORDENADAS', a + w / 2, G.y + 5.6 * f, 2.6 * f, { al: 'center', n: 1, col: VE, max: w });
+    const fila = (q, b, n) => { let e = a; q.forEach((t, i) => { T(t, e + cs[i] / 2, b + h * .68, 1.8 * f, { al: 'center', n, max: cs[i] - 1.4 * f }); e += cs[i]; }); }; fila(F.cab, y0, 1); l.forEach((q, i) => fila(q, y0 + h * (i + 1))); const yf = y0 + h * (l.length + 1); for (let i = 0; i <= l.length + 1; i++) raya(a, y0 + h * i, a + w, y0 + h * i, .15, VE); let e = a; for (const q of [0, ...cs]) { e += q; raya(e, y0, e, yf, .15, VE); }
+    F.pie.forEach(([t, q], i) => { T(t, a + 1, yf + h * (i + .9), 2 * f, { n: 1 }); T(q, a + w - 1, yf + h * (i + .9), 2 * f, { n: 1, al: 'right' }); }); marcoLam.faltan = F.f.length - l.length;
+  } else marcoLam.faltan = 0;
+  caja(G.m, G.m, G.w - 2 * G.m, G.h - 2 * G.m, .5); if (pant) caja(0, 0, G.w, G.h, .3, '#888');
+}
+// Lienzo que, en vez de pintar, escribe un PDF. Lleva solo lo que usa el dibujo
+function lienzoPdf(wmm, hmm) {
+  const U = 8, S = 72 / 25.4, o = [], pila2 = [], med = document.createElement('canvas').getContext('2d'), gs = new Map(), imgs = [], n = x => { const s = x.toFixed(2); return s.includes('.') ? s.replace(/\.?0+$/, '') : s; }; let M = [1, 0, 0, 1, 0, 0], cam = [], e = { fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '10px Arial', textAlign: 'left', globalAlpha: 1, lineCap: 'butt', lineJoin: 'miter', d: [] }, puesto = {};
+  const rgb = c => { let r = /^#(\w{3})$/.exec(c); if (r) c = '#' + [...r[1]].map(q => q + q).join(''); if ((r = /^#(\w{6})/.exec(c))) { const q = parseInt(r[1], 16); return [q >> 16, q >> 8 & 255, q & 255]; } r = c.match(/[\d.]+/g) || [0, 0, 0]; return r.slice(0, 3).map(Number); }, col = c => rgb(c).map(q => +(q / 255).toFixed(3)).join(' ');
+  const P = (x, y) => Motor.ap(M, x, y), esM = () => Math.sqrt(Math.abs(M[0] * M[3] - M[1] * M[2])), usa = (k, v, t) => { if (puesto[k] !== v) { puesto[k] = v; o.push(t); } }, alfa = () => { const a = +e.globalAlpha.toFixed(2); if (!gs.has(a)) gs.set(a, 'G' + gs.size); usa('a', a, `/${gs.get(a)} gs`); };
+  const ANCHO = { '€': 128, '‚': 130, '„': 132, '…': 133, '‘': 145, '’': 146, '“': 147, '”': 148, '•': 149, '–': 150, '—': 151, '⌀': 216, '′': 39, '″': 34, '²': 178 }, cad = t => { let s = ''; for (const c of String(t).normalize('NFC')) { const k = c.codePointAt(0), q = ANCHO[c] ?? (k < 256 && !(k > 127 && k < 160) ? k : 63); s += q === 40 || q === 41 || q === 92 ? '\\' + String.fromCharCode(q) : q < 32 ? ' ' : String.fromCharCode(q); } return s; };
+  const fuente = () => ({ t: +(/([\d.]+)px/.exec(e.font)?.[1] || 10), n: /bold|[6-9]00/.test(e.font) }), mide = t => { const f = fuente(); med.font = `${f.n ? 'bold ' : ''}100px Helvetica,Arial,sans-serif`; return med.measureText(t).width * f.t / 100; };
+  const texto = (t, x, y, modo) => { if (!String(t).trim()) return; const f = fuente(), w = e.textAlign === 'center' ? mide(t) / 2 : e.textAlign === 'right' ? mide(t) : 0, m = Motor.mul(M, [1, 0, 0, -1, x - w, y]); alfa(); if (modo) { usa('RG', e.strokeStyle, col(e.strokeStyle) + ' RG'); usa('w', e.lineWidth * esM(), n(e.lineWidth * esM()) + ' w'); usa('j', 'round', '1 j'); usa('ds', '', '[] 0 d'); } else usa('rg', e.fillStyle, col(e.fillStyle) + ' rg'); o.push(`BT /F${f.n ? 2 : 1} ${n(f.t)} Tf ${modo ? 1 : 0} Tr ${m.slice(0, 4).map(q => q.toFixed(4)).join(' ')} ${n(m[4])} ${n(m[5])} Tm (${cad(t)}) Tj ET`); };
+  const c = {
+    beginPath() { cam = []; }, moveTo(x, y) { const q = P(x, y); cam.push(n(q[0]) + ' ' + n(q[1]) + ' m'); }, lineTo(x, y) { const q = P(x, y); cam.push(n(q[0]) + ' ' + n(q[1]) + (cam.length ? ' l' : ' m')); c.ult = [x, y]; }, closePath() { if (cam.length) cam.push('h'); },
+    quadraticCurveTo(a, b, x, y) { const u = c.pu || [a, b], q = [P(u[0] + (a - u[0]) * 2 / 3, u[1] + (b - u[1]) * 2 / 3), P(x + (a - x) * 2 / 3, y + (b - y) * 2 / 3), P(x, y)]; cam.push(q.flat().map(n).join(' ') + ' c'); c.pu = [x, y]; },
+    arc(x, y, r, a, b) { const T = Math.min(b - a, 2 * Math.PI), k = Math.max(8, Math.ceil(T / .2)); for (let i = 0; i <= k; i++) { const t = a + T * i / k; i ? c.lineTo(x + r * Math.cos(t), y + r * Math.sin(t)) : c.moveTo(x + r * Math.cos(t), y + r * Math.sin(t)); } },
+    rect(x, y, w, h) { c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h); c.lineTo(x, y + h); c.closePath(); },
+    stroke() { if (!cam.length) return; alfa(); usa('RG', e.strokeStyle, col(e.strokeStyle) + ' RG'); const k = esM(); usa('w', e.lineWidth * k, n(e.lineWidth * k) + ' w'); usa('J', e.lineCap, (e.lineCap === 'round' ? 1 : 0) + ' J'); usa('j', e.lineJoin, (e.lineJoin === 'round' ? 1 : 0) + ' j'); const d = e.d.map(q => n(q * k)).join(' '); usa('ds', d, `[${d}] 0 d`); o.push(cam.join('\n') + '\nS'); },
+    fill(r) { if (!cam.length) return; alfa(); usa('rg', e.fillStyle, col(e.fillStyle) + ' rg'); o.push(cam.join('\n') + (r === 'evenodd' ? '\nf*' : '\nf')); }, fillRect(x, y, w, h) { const g = cam; cam = []; c.rect(x, y, w, h); c.fill(); cam = g; }, strokeRect(x, y, w, h) { const g = cam; cam = []; c.rect(x, y, w, h); c.stroke(); cam = g; }, clearRect() {},
+    clip() { o.push(cam.join('\n') + '\nW n'); cam = []; }, save() { pila2.push([M, { ...e }, { ...puesto }]); o.push('q'); }, restore() { const q = pila2.pop(); if (q) { [M, e, puesto] = q; o.push('Q'); } },
+    transform(...m) { M = Motor.mul(M, m); }, translate(x, y) { M = Motor.mul(M, [1, 0, 0, 1, x, y]); }, rotate(a) { M = Motor.mul(M, Motor.rot(0, 0, a)); }, scale(x, y) { M = Motor.mul(M, [x, 0, 0, y, 0, 0]); }, setTransform(...m) { M = m; }, setLineDash(d) { e.d = d; }, measureText: t => ({ width: mide(t) }), fillText: (t, x, y) => texto(t, x, y, 0), strokeText: (t, x, y) => texto(t, x, y, 1),
+    drawImage(im, x, y, w, h) { alfa(); imgs.push(im); const [a, b] = P(x, y + h), k = esM(); o.push(`q ${n(w * k)} 0 0 ${n(-h * k)} ${n(a)} ${n(b)} cm /I${imgs.length} Do Q`); }
+  };
+  for (const k of ['fillStyle', 'strokeStyle', 'lineWidth', 'font', 'textAlign', 'globalAlpha', 'lineCap', 'lineJoin']) Object.defineProperty(c, k, { get: () => e[k], set: x => { e[k] = x; } });
+  const mv = c.moveTo; c.moveTo = (x, y) => { c.pu = [x, y]; mv(x, y); };
+  c.fin = async () => {
+    const W0 = wmm * S, H0 = hmm * S, plano = deBin(`q ${1 / U} 0 0 ${-1 / U} 0 ${H0.toFixed(4)} cm\n${o.join('\n')}\nQ`); let cont = plano, filtro = ''; if (typeof CompressionStream === 'function') try { cont = new Uint8Array(await new Response(new Blob([plano]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()); filtro = '/Filter/FlateDecode'; } catch { cont = plano; }
+    const ps = [], of = []; let t = 0; const pon = x => { const u = typeof x === 'string' ? deBin(x) : x; ps.push(u); t += u.length; }, ob = (i, x) => { of[i] = t; pon(`${i} 0 obj\n${x}`); }; const base = 7, IM = imgs.map(im => { const d = im.src.split(',')[1]; return [im, deBin(atob(d))]; });
+    pon('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'); ob(1, '<</Type/Catalog/Pages 2 0 R>>\nendobj\n'); ob(2, '<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+    ob(3, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W0.toFixed(3)} ${H0.toFixed(3)}]/Resources<</Font<</F1 5 0 R/F2 6 0 R>>/ExtGState<<${[...gs].map(([a, q]) => `/${q}<</ca ${a}/CA ${a}>>`).join('')}>>/XObject<<${IM.map((_, i) => `/I${i + 1} ${base + i} 0 R`).join('')}>>>>/Contents 4 0 R>>\nendobj\n`);
+    ob(4, `<<${filtro}/Length ${cont.length}>>stream\n`); pon(cont); pon('\nendstream\nendobj\n'); ob(5, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>\nendobj\n'); ob(6, '<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>\nendobj\n');
+    IM.forEach(([im, d], i) => { ob(base + i, `<</Type/XObject/Subtype/Image/Width ${im.naturalWidth}/Height ${im.naturalHeight}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${d.length}>>stream\n`); pon(d); pon('\nendstream\nendobj\n'); });
+    const x = t, N = base + IM.length; pon(`xref\n0 ${N}\n0000000000 65535 f \n` + Array.from({ length: N - 1 }, (_, i) => String(of[i + 1]).padStart(10, '0') + ' 00000 n \n').join('') + `trailer<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`); return new Blob(ps, { type: 'application/pdf' });
+  };
+  return { c, s: S * U };
+}
+async function pdfLam() {
+  if (!enModelo()) ponHoja(0); carga('Armando la lámina', .3); await new Promise(r => setTimeout(r, 40));
+  try {
+    const { x, y } = mundoLam(), G = geoLam(), { c, s } = lienzoPdf(G.w, G.h), k = uMm() * s, x0 = G.x * s, y0 = G.y * s, x1 = (G.x + G.vw) * s, y1 = (G.y + G.vh) * s, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, M = [k, 0, 0, -k, cx - x * k, cy + y * k];
+    c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); Motor.dibuja(c, H().prims, M, { W: x1, H: y1, x0, y0, claro: true, dpr: .15 * s, pesos: conf.pesos }); encima(c, x1, y1, (a, b) => [a * k + M[4], M[5] - b * k], 1.9 * s / .716 / 13, true, false); c.restore();
+    marcoLam(c, s, 0, 0, x, y, false); const f = marcoLam.faltan, b = await c.fin(); carga(null); await baja(`${nom()}-1_${lam.esc}-${lam.papel}.pdf`, b); if (f > 0) aviso(`En el cuadro no cupieron ${f} puntos. Usa un papel más grande.`, 7000);
+  } catch (e) { console.error(e); carga(null); aviso('No se pudo armar la lámina'); }
+}
+function panelLam() {
+  const g1 = () => { lam.ok = true; guardaLuego(); }, sel1 = (id, t, k, ops, tras) => h('div', {}, h('label', { htmlFor: id }, t), h('select', { id, onchange: e => { const q = e.target.value; lam[k] = typeof lam[k] === 'number' ? +q : typeof lam[k] === 'boolean' ? q === 'true' : q; g1(); tras?.(); } }, ops.map(([a, b]) => h('option', { value: String(a), selected: a === lam[k] }, b)))), tx1 = (id, t, val, fn, ph) => [h('label', { htmlFor: id }, t), h('input', { id, value: val, placeholder: ph || '', autocomplete: 'off', oninput: e => { fn(e.target.value); red(); } })], L = (id, t, k, ph) => tx1(id, t, lam[k], x => { lam[k] = x; g1(); }, ph), K = (id, t, k) => tx1(id, t, conf[k], x => { conf[k] = x; guardaConf(); }), vis = () => { vistaLam(); abre('lamina'); }, esc = ESCALAS.includes(lam.esc) ? ESCALAS : [...ESCALAS, lam.esc].sort((a, b) => a - b);
+  return [h('p', { style: 'margin-top:0' }, 'La hoja muestra lo que se imprime. Mueve el plano con el dedo para encuadrarlo.'), h('div', { className: 'dos' }, sel1('lP', 'Papel', 'papel', Object.keys(PAPEL).map(k => [k, k]), vis), sel1('lO', 'Posición', 'hor', [[true, 'Horizontal'], [false, 'Vertical']], vis), sel1('lE', 'Escala', 'esc', esc.map(e => [e, '1:' + miles(e, 0).replace(/ /g, '.')]), vis), h('div', {}, h('label', {}, 'Encuadre'), bot(lam.tabla === 'pol' ? 'Al polígono' : 'Todo el plano', ajustaLam))),
+    h('div', { className: 'fil' }, bot('Guardar PDF', pdfLam, 'pri')), h('p', {}, 'Al imprimir elige «tamaño real» o 100 %, o la escala no será exacta.'),
+    sel1('lT', 'Cuadro de coordenadas', 'tabla', [['no', 'Sin cuadro'], ['puntos', 'Puntos topográficos de la hoja'], ['pol', 'Vértices del polígono elegido']], vis), lam.tabla === 'pol' && !(polLam && ents().includes(polLam)) && h('p', {}, 'Cierra este panel, elige el polígono con el lápiz y vuelve a entrar.'), lam.tabla === 'puntos' && !puntos.length && h('p', {}, 'Este plano no tiene puntos topográficos. Puedes traerlos desde el panel Puntos.'), sw('lG', 'Cruces de coordenadas', lam.grilla, x => { lam.grilla = x; g1(); red(); }),
+    h('h3', {}, 'Viñeta'), L('l1', 'Título', 'tit', nom()), L('l2', 'Proyecto', 'obra'), L('l3', 'Ubicación', 'ubic'), L('l4', 'Mandante', 'mand'), h('div', { className: 'dos' }, h('div', {}, L('l5', 'Fecha', 'fecha')), h('div', {}, L('l6', 'Lámina', 'num'))),
+    h('h3', {}, 'Tus datos'), h('p', {}, 'Se escriben una vez y sirven para todos los planos.'), K('l7', 'Empresa', 'emp'), K('l8', 'Profesional', 'prof'), K('l9', 'Cargo', 'cargo'), h('div', { className: 'fil' }, bot(guard('logo') ? 'Cambiar logo' : 'Poner logo', () => elegirPara(ponLogo)), guard('logo') && bot('Quitar logo', () => { localStorage.removeItem(PRE + 'logo'); logoImg = null; abre('lamina'); red(); }))];
+}
+async function ponLogo(n, b) {
+  const u = URL.createObjectURL(new Blob([b], { type: /\.png$/i.test(n) ? 'image/png' : /\.svg$/i.test(n) ? 'image/svg+xml' : 'image/jpeg' })), i = new Image(); try { await new Promise((ok, no) => { i.onload = ok; i.onerror = no; i.src = u; }); const k = Math.min(1, 700 / Math.max(i.width, i.height)), c = h('canvas', { width: Math.max(1, RM(i.width * k)), height: Math.max(1, RM(i.height * k)) }), g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(i, 0, 0, c.width, c.height); guard('logo', { src: c.toDataURL('image/jpeg', .92) }); cargaLogo(); abre('lamina'); } catch { aviso('Elige una imagen PNG o JPG'); } URL.revokeObjectURL(u);
+}
+function entraLam() { // al abrir el panel
+  if (!enModelo()) ponHoja(0); if (util !== 'mano') elige('mano'); if (grupo.length === 1 && vertsDe(grupo[0]) && vertsDe(grupo[0]).v.length > 2) { polLam = grupo[0]; if (lam.tabla === 'no') lam.tabla = 'pol'; } grupo = []; barra(); if (!lam.fecha) lam.fecha = new Date().toLocaleDateString('es', { month: 'long', year: 'numeric' }).replace(' de ', ' ').toUpperCase();
+}
+
+// ---------- Guías: qué hace cada herramienta, paso a paso y sin internet
+const GUIA = {
+  mano: ['Elegir y mover', ['Toca un objeto con el lápiz para elegirlo.', 'Arrastra el lápiz para elegir varios con un cuadro: hacia la derecha toma lo que queda dentro; hacia la izquierda, todo lo que toca.', 'Abajo salen Mover, Copiar, Girar, Paralela y más.', 'Con un solo objeto elegido, arrastra sus círculos para ajustar los vértices.']],
+  linea: ['Líneas y polígonos', ['Toca el inicio y después cada vértice.', 'Para una medida justa, toca Exacto y escribe distancia y azimut.', 'Para un polígono, toca Cerrar. Si queda abierta, toca Terminar.', 'Orto deja la línea horizontal o vertical.']],
+  rect: ['Cuadro', ['Toca una esquina y arrastra hasta la contraria.', 'Arriba ves el ancho, el largo y el área.']],
+  circulo: ['Círculo', ['Toca el centro.', 'Arrastra hasta el borde, o toca Exacto y escribe el radio.']],
+  arco: ['Arco', ['Toca el inicio, un punto intermedio y el final.']],
+  etiqueta: ['Etiquetas', ['Toca una línea y pone su largo, del lado que tocaste.', 'Toca dentro de un polígono cerrado y pone su superficie.', 'Toca un punto o una curva de nivel y pone su cota.', 'En Estilo escribe la escala del plano, para que el texto salga del tamaño correcto.', '«Un lado» cambia a «Todos los lados», para anotar el polígono completo.']],
+  texto: ['Texto', ['Toca dónde va.', 'Escribe el texto, su altura y el giro.', 'Para cambiarlo después, elígelo y toca Datos.']],
+  cota: ['Cotas', ['Toca los dos extremos de lo que quieres acotar.', 'Toca dónde va la línea de cota.', 'Los decimales se cambian en Ajustes.']],
+  recortar: ['Recortar', ['Toca el tramo que sobra. Se corta en los cruces más cercanos.']],
+  extender: ['Extender', ['Toca cerca del extremo que quieres alargar. Llega hasta la primera línea que encuentre.']],
+  pluma: ['Lápiz libre', ['Raya encima del plano: notas, croquis y correcciones.', 'Abajo eliges la punta, el grosor y el color.', 'Al guardar el DXF, estas marcas van en su propia capa.']],
+  borrar: ['Borrar', ['Toca lo que quieras quitar. Con Atrás lo recuperas.']],
+  medir: ['Medir', ['Toca los puntos. Ves la distancia, el azimut y el total.', 'Si los puntos tienen cota, también el desnivel y la pendiente.']],
+  area: ['Área', ['Toca los vértices y luego Terminar.', 'Sale la superficie, el perímetro y un cuadro que puedes exportar.']],
+  punto: ['Puntos', ['Toca dónde va y escribe número, cota y código.', 'Para traer muchos, abre Puntos arriba y toca Importar: lee CSV y TXT.']],
+  perfil: ['Perfil del terreno', ['Necesitas puntos con cota, o curvas con elevación.', 'Toca el inicio del eje, sus vértices y Terminar.', 'Abajo sale el perfil. En Secciones ves los cortes transversales.', 'Con una rasante calcula corte y relleno.']],
+  curvas: ['Curvas de nivel', ['Importa puntos con cota, o abre un plano que los traiga.', 'Toca Terreno arriba y activa «Mostrar curvas de nivel».', 'Elige el intervalo. En «Lado máximo» pon un largo para no unir puntos muy lejanos.', 'Las curvas salen en el DXF, cada una con su elevación.'], 'superficie'],
+  llevar: ['Llevar a otro plano', ['Elige lo que te sirve y toca «A otro plano».', 'Toca «Plano nuevo», o «Pegar en» si ya tienes otro abierto.', 'Se pega en sus coordenadas originales.', 'Con «Punto base» eliges de dónde tomarlo, y al pegar tocas «Con punto».']],
+  iman: ['Imán y lupa', ['Mientras apoyas el lápiz, la lupa muestra el lugar exacto y qué punto agarró.', 'Cuadrado: extremo. Triángulo: punto medio. Círculo: centro. Equis: intersección. Ángulo recto: perpendicular.', 'La perpendicular aparece después de marcar el primer punto.', 'Levanta el lápiz cuando veas el que buscas. El botón Imán lo apaga.']],
+  lamina: ['PDF a escala', ['Toca Lámina arriba.', 'Elige papel y escala, o toca el botón de Encuadre para que quepa todo.', 'Mueve el plano con el dedo hasta que quede bien dentro de la hoja.', 'Llena la viñeta. Tus datos y tu logo quedan guardados.', 'Toca Guardar PDF. Imprime a tamaño real, sin ajustar a la página.'], 'lamina'],
+  guardar: ['Guardar y llevar a QGIS', ['Toca Exportar y luego Guardar DXF.', 'Elige «Guardar en Archivos» y la carpeta.', 'En QGIS arrastra el DXF y asígnale el sistema de coordenadas: EPSG:32718 si es huso 18 Sur, 32719 si es 19 Sur.'], 'exportar'],
+  respaldo: ['Respaldo', ['Toca Planos arriba y baja hasta Respaldo.', 'Toca «Guardar respaldo» y déjalo en iCloud Drive.', 'Si cambias de iPad, tráelo con «Recuperar respaldo».'], 'archivos'],
+  comandos: ['Línea de comandos', ['Toca un botón, como L o PL, o escribe el comando.', 'Puedes escribir a mano sobre la línea con el lápiz, si tienes activado Escribir a mano en los ajustes del iPad.', 'Coordenadas: 709000,5706700. Desde el último punto: @20,10. Distancia y ángulo: @20<45.', 'La flecha rosada es Enter y Esc cancela.'], 'comandos']
+};
+function pasosDe(k) { return h('ol', { className: 'pasos' }, GUIA[k][1].map(t => h('li', {}, t))); }
+function guia(k, forzada) { // la primera vez que usas una herramienta
+  const z = $('#guia'), vistas = conf.guias || {}; if (!GUIA[k] || (!forzada && (conf.guia === false || vistas[k]))) { z.hidden = true; return; }
+  conf.guias = { ...vistas, [k]: 1 }; guardaConf(); z.replaceChildren(h('b', {}, GUIA[k][0]), pasosDe(k), h('div', { className: 'fil' }, h('button', { className: 'sec', on: () => { conf.guia = false; guardaConf(); z.hidden = true; aviso('Las guías siguen en el botón Ayuda'); } }, 'No mostrar más'), h('button', { className: 'pri', on: () => { z.hidden = true; } }, 'Entendido'))); z.hidden = false;
+}
+let guiaAb = ''; const panelGuias = () => [h('p', { style: 'margin-top:0' }, 'Toca un tema para ver los pasos.'), Object.keys(GUIA).map(k => [h('button', { className: 'it', 'aria-expanded': guiaAb === k, on: () => { guiaAb = guiaAb === k ? '' : k; abre('guias'); } }, h('div', { style: 'font-weight:600' }, GUIA[k][0]), h('span', {}, guiaAb === k ? '–' : '+')), guiaAb === k && h('div', {}, pasosDe(k), GUIA[k][2] ? h('div', { className: 'fil' }, bot('Ir ahí', () => abre(GUIA[k][2]), 'pri')) : HERR.some(q => q[0] === k) && h('div', { className: 'fil' }, bot('Probar', () => { cierra(); elige(k); guia(k, true); }, 'pri')))]), sw('gP', 'Mostrar la guía la primera vez que uso algo', conf.guia !== false, x => { conf.guia = x; if (x) conf.guias = {}; guardaConf(); })];
 
 // ---------- Órdenes
 let prop = null; const propPrims = () => prop.pr ||= dib.haz(prop.l);

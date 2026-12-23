@@ -62,6 +62,9 @@ body.conpest header h1{visibility:hidden}body.limpio #pest{display:none}
 #fOrden{display:flex;gap:6px;align-items:center}#cmdP{flex:0 1 auto;max-width:56%;font-size:15px;line-height:1.2;font-weight:600;padding-left:6px}#fOrden #orden{flex:1;width:auto;min-width:90px}#fOrden button{min-width:52px;font-size:17px}
 body.concmd #barra{bottom:212px}body.concmd #aviso{bottom:215px}body.limpio #cmd{bottom:calc(10px + var(--tec,0px))}
 @media(max-width:900px){body.concmd #panel:not(.ancho){bottom:210px}}
+#guia{position:absolute;z-index:4;right:8px;top:calc(var(--arr) + 66px);width:310px;max-width:calc(100% - 100px);max-height:calc(100% - var(--arr) - 140px);overflow-y:auto;background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:14px 16px 8px}#guia b{font-size:18px}
+.pasos{margin:8px 0;padding-left:22px;font-size:15px;line-height:1.4}.pasos li{margin:6px 0;padding-left:3px}.pasos li::marker{color:var(--ac);font-weight:700}
+body.enlam #cmd,body.enlam #barra,body.limpio #guia{display:none}
 #salir{position:absolute;z-index:6;top:10px;right:10px;background:var(--bg);box-shadow:var(--som);width:48px;height:48px;border-radius:50%;padding:0}
 body.limpio header,body.limpio #rail,body.limpio .pie,body.limpio #vuelo,body.limpio #panel{display:none}
 body.limpio #barra{bottom:12px}body.limpio #dato{top:10px}
@@ -115,7 +118,7 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
   <button id="abrir" class="ic" data-i="abrir">Abrir</button><button id="bArchivos" class="ic" data-i="reloj">Planos</button>
   <button id="deshacer" class="ic" data-i="atras">Atrás</button><button id="rehacer" class="ic" data-i="alante">Rehacer</button>
   <h1 id="titulo">Visor de planos</h1>
-  <button class="ic" data-panel="puntos" data-i="punto">Puntos</button><button class="ic" data-panel="superficie" data-i="curvas">Terreno</button><button class="ic" data-panel="perfil" data-i="perfil">Perfiles</button><button class="ic" data-panel="cotejar" data-i="cotejar">Cotejar</button><button class="ic" data-panel="capas" data-i="capas">Capas</button><button class="ic" data-panel="buscar" data-i="buscar">Buscar</button><button class="ic" data-panel="exportar" data-i="salir">Exportar</button><button class="ic" data-panel="ajustes" data-i="ajustes">Ajustes</button><button class="ic" id="limpia" data-i="todo">Pantalla</button>
+  <button class="ic" data-panel="puntos" data-i="punto">Puntos</button><button class="ic" data-panel="superficie" data-i="curvas">Terreno</button><button class="ic" data-panel="perfil" data-i="perfil">Perfiles</button><button class="ic" data-panel="cotejar" data-i="cotejar">Cotejar</button><button class="ic" data-panel="capas" data-i="capas">Capas</button><button class="ic" data-panel="buscar" data-i="buscar">Buscar</button><button class="ic" data-panel="lamina" data-i="lamina">Lámina</button><button class="ic" data-panel="exportar" data-i="salir">Exportar</button><button class="ic" data-panel="ajustes" data-i="ajustes">Ajustes</button><button class="ic" id="limpia" data-i="todo">Pantalla</button>
   
   <input type="file" id="archivo" hidden>
  </header>
@@ -124,10 +127,11 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
  <div id="dato" hidden><div><b></b><span></span></div><div></div></div>
  <div id="barra" hidden></div>
  <div class="pie" id="pieI"><div id="hojas"></div><span id="coord"></span></div>
- <div class="pie" id="pieD"><button id="bOrden" data-i="orden" aria-pressed="false"><span class="tx">Orden</span></button><button id="capaAct" aria-label="Capa actual"></button><button id="dedo" data-i="dedo" aria-pressed="true"><span class="tx">Dedo</span></button><button id="orto" data-i="orto" aria-pressed="false"><span class="tx">Orto</span></button><button id="iman" data-i="iman" aria-pressed="true"><span class="tx">Imán</span></button><button id="todo" data-i="centrar" aria-label="Ver todo"></button></div>
+ <div class="pie" id="pieD"><button id="bOrden" data-i="orden" aria-pressed="false"><span class="tx">Orden</span></button><button id="capaAct" aria-label="Capa actual"></button><button id="dedo" data-i="dedo" aria-pressed="true"><span class="tx">Dedo</span></button><button id="orto" data-i="orto" aria-pressed="false"><span class="tx">Orto</span></button><button id="iman" data-i="iman" aria-pressed="true"><span class="tx">Imán</span></button><button data-panel="guias" data-i="ayuda" aria-label="Ayuda"><span class="tx">Ayuda</span></button><button id="todo" data-i="centrar" aria-label="Ver todo"></button></div>
  <section id="cmd" aria-label="Línea de comandos" hidden><div id="cmdH" title="Toca para ver el historial"></div><div id="cmdO"></div>
   <form id="fOrden"><label id="cmdP" for="orden">Command:</label><input id="orden" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button type="button" class="sec" id="cmdX" hidden>Esc</button><button class="pri" aria-label="Enter">⏎</button></form></section>
  <aside id="panel" hidden><div><h2></h2><button id="cerrar" data-i="x" aria-label="Cerrar panel"></button></div><div id="cuerpo"></div></aside>
+ <aside id="guia" aria-label="Guía" hidden></aside>
  <button id="salir" data-i="todo" aria-label="Mostrar las herramientas" hidden></button>
  <div id="aviso" role="status" hidden></div>
  <div id="carga" hidden><span></span><div><i></i></div></div>

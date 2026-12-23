@@ -395,7 +395,7 @@ const Motor = (() => {
   };
 
   // Referencias a objetos cerca de (x,y) con radio r
-  function engancha(prims, x, y, r) {
+  function engancha(prims, x, y, r, base) { // base: punto anterior, para la perpendicular
     const can = [], segs = [], pt = (px, py, t, peso) => { const d = Math.hypot(px - x, py - y); if (d <= r) can.push({ x: px, y: py, t, d: d + peso * r }); };
     for (const q of prims) {
       if (!q.l.ve || q.k === 'r' || q.k === 'f' || q.k === 't' || q.ra) continue;
@@ -404,6 +404,7 @@ const Motor = (() => {
       if (b[0] > x + r || b[2] < x - r || b[1] > y + r || b[3] < y - r) continue;
       if (q.k === 'p') pt(q.x, q.y, 'Punto', 0);
       else if (q.k === 'a') {
+        if (base) { const g = q.g, R = Math.hypot(g[2], g[3]), d = Math.hypot(base[0] - g[0], base[1] - g[1]); if (d > 1e-9 && Math.abs(R - Math.hypot(g[4], g[5])) < R * 1e-6) for (const s of [1, -1]) { const u = [s * (base[0] - g[0]) / d, s * (base[1] - g[1]) / d]; let t = Math.atan2(u[0] * g[4] + u[1] * g[5], u[0] * g[2] + u[1] * g[3]); while (t < g[6] - 1e-9) t += TAU; if (t <= g[7] + 1e-9) pt(g[0] + u[0] * R, g[1] + u[1] * R, 'Perpendicular', .12); } }
         const g = q.g, en = t => [g[0]+g[2]*Math.cos(t)+g[4]*Math.sin(t), g[1]+g[3]*Math.cos(t)+g[5]*Math.sin(t)];
         if (g[7] - g[6] < TAU - 1e-6) { pt(...en(g[6]), 'Extremo', 0); pt(...en(g[7]), 'Extremo', 0); }
         for (let i = 0; i < 8; i++) { const t = i * Math.PI / 2; if (t >= g[6] && t <= g[7]) pt(...en(t), 'Cuadrante', .15); }
@@ -414,6 +415,7 @@ const Motor = (() => {
       if (Math.min(x0, x1) > x + r || Math.max(x0, x1) < x - r || Math.min(y0, y1) > y + r || Math.max(y0, y1) < y - r) return;
       if (!arco) { pt(x0, y0, 'Extremo', 0); pt(x1, y1, 'Extremo', 0); pt((x0+x1)/2, (y0+y1)/2, 'Medio', .15); }
       const dx = x1 - x0, dy = y1 - y0, L = dx*dx + dy*dy; if (!L) return;
+      if (base && !arco) { const k = ((base[0]-x0)*dx + (base[1]-y0)*dy) / L, fx = x0 + k*dx, fy = y0 + k*dy; if (k >= -1e-9 && k <= 1 + 1e-9 && Math.hypot(fx - base[0], fy - base[1]) > r * .05) pt(fx, fy, 'Perpendicular', .12); }
       const t = Math.max(0, Math.min(1, ((x-x0)*dx + (y-y0)*dy) / L)), px = x0 + t*dx, py = y0 + t*dy;
       if (Math.hypot(px - x, py - y) <= r) { pt(px, py, 'Cercano', 1); if (segs.length < 40) segs.push([x0, y0, dx, dy]); }
     }

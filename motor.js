@@ -675,7 +675,7 @@ const Motor = (() => {
     }
     dibuja(ctx, h.prims, M, o);
   };
-  function engancha(prims, x, y, r) {
+  function engancha(prims, x, y, r, base) {
     const can = [], segs = [], pt = (px, py, t, peso) => {
       const d = Math.hypot(px - x, py - y);
       if (d <= r) can.push({ x: px, y: py, t, d: d + peso * r });
@@ -690,6 +690,15 @@ const Motor = (() => {
       if (b[0] > x + r || b[2] < x - r || b[1] > y + r || b[3] < y - r) continue;
       if (q.k === "p") pt(q.x, q.y, "Punto", 0);
       else if (q.k === "a") {
+        if (base) {
+          const g2 = q.g, R = Math.hypot(g2[2], g2[3]), d = Math.hypot(base[0] - g2[0], base[1] - g2[1]);
+          if (d > 1e-9 && Math.abs(R - Math.hypot(g2[4], g2[5])) < R * 1e-6) for (const s of [1, -1]) {
+            const u = [s * (base[0] - g2[0]) / d, s * (base[1] - g2[1]) / d];
+            let t = Math.atan2(u[0] * g2[4] + u[1] * g2[5], u[0] * g2[2] + u[1] * g2[3]);
+            while (t < g2[6] - 1e-9) t += TAU;
+            if (t <= g2[7] + 1e-9) pt(g2[0] + u[0] * R, g2[1] + u[1] * R, "Perpendicular", 0.12);
+          }
+        }
         const g = q.g, en = (t) => [g[0] + g[2] * Math.cos(t) + g[4] * Math.sin(t), g[1] + g[3] * Math.cos(t) + g[5] * Math.sin(t)];
         if (g[7] - g[6] < TAU - 1e-6) {
           pt(...en(g[6]), "Extremo", 0);
@@ -715,6 +724,10 @@ const Motor = (() => {
       }
       const dx = x1 - x0, dy = y1 - y0, L = dx * dx + dy * dy;
       if (!L) return;
+      if (base && !arco) {
+        const k = ((base[0] - x0) * dx + (base[1] - y0) * dy) / L, fx = x0 + k * dx, fy = y0 + k * dy;
+        if (k >= -1e-9 && k <= 1 + 1e-9 && Math.hypot(fx - base[0], fy - base[1]) > r * 0.05) pt(fx, fy, "Perpendicular", 0.12);
+      }
       const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / L)), px = x0 + t * dx, py = y0 + t * dy;
       if (Math.hypot(px - x, py - y) <= r) {
         pt(px, py, "Cercano", 1);
