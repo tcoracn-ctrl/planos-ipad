@@ -1,0 +1,2 @@
+Terreno usa estas librerías de código abierto:
+OpenLayers 10.11.0 (BSD-2-Clause), geotiff.js (MIT), proj4js (MIT), sql.js (MIT, incluye SQLite de dominio público), fflate (MIT).

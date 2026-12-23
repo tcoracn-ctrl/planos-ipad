@@ -1,0 +1,17 @@
+// Imágenes GeoTIFF en línea o del iPad: se leen por pedazos. Aquí se consultan cotas y perfiles
+import { fromUrl, fromBlob } from 'geotiff';
+import { getTransform } from 'ol/proj';
+export async function abreTif(f) { // f: dirección o archivo
+  const t = typeof f === 'string' ? await fromUrl(f, { allowFullFile: false }) : await fromBlob(f), n = await t.getImageCount(), im = []; for (let i = 0; i < n; i++) im.push(await t.getImage(i)); const p = im[0], W = p.getWidth(), niv = im.filter((m, i) => !i || (m.getWidth() < W && m.getSamplesPerPixel() === p.getSamplesPerPixel() && Math.abs(m.getWidth() / m.getHeight() - W / p.getHeight()) < .05)).sort((a, b) => b.getWidth() - a.getWidth());
+  const g = p.getGeoKeys() || {}, k = g.ProjectedCSTypeGeoKey || g.GeographicTypeGeoKey, b = p.getBoundingBox(), nd = p.getGDALNoData(); return { niv, b, W, H: p.getHeight(), ban: p.getSamplesPerPixel(), crs: k && k < 32767 ? 'EPSG:' + k : null, nd: Number.isFinite(nd) ? nd : null, res: (b[2] - b[0]) / W, bits: p.getBitsPerSample(), piram: niv.length > 1, tes: p.isTiled, cache: new Map() };
+}
+const malo = (T, v) => v == null || !isFinite(v) || v === T.nd || v < -9000 || v > 9000;
+async function tesela(T, n, c, f) {
+  const k = `${n}/${c}/${f}`; let q = T.cache.get(k); if (q) { T.cache.delete(k); T.cache.set(k, q); return q; } const m = T.niv[n], a = m.isTiled ? m.getTileWidth() : 256, h = m.isTiled ? m.getTileHeight() : 256, w = [c * a, f * h, Math.min(m.getWidth(), (c + 1) * a), Math.min(m.getHeight(), (f + 1) * h)]; q = m.readRasters({ window: w, samples: [0] }).then(r => ({ d: r[0], w: w[2] - w[0] })); T.cache.set(k, q); q.catch(() => T.cache.delete(k)); if (T.cache.size > 80) T.cache.delete(T.cache.keys().next().value); return q;
+}
+export async function cotas(T, pts, crs, paso = 0) { // cota en cada punto; paso: separación entre muestras, para usar una versión liviana
+  const tr = T.crs && T.crs !== crs ? getTransform(crs, T.crs) : null; let n = 0; while (n + 1 < T.niv.length && (T.b[2] - T.b[0]) / T.niv[n + 1].getWidth() <= paso) n++; const m = T.niv[n], W = m.getWidth(), H = m.getHeight(), a = m.isTiled ? m.getTileWidth() : 256, h = m.isTiled ? m.getTileHeight() : 256, [x0, y0, x1, y1] = T.b;
+  const lee = async (c, f) => { if (c < 0 || f < 0 || c >= W || f >= H) return null; const t = await tesela(T, n, Math.floor(c / a), Math.floor(f / h)), v = t.d[(f % h) * t.w + c % a]; return malo(T, v) ? null : v; };
+  return Promise.all(pts.map(async p => { const [x, y] = tr ? tr(p.slice(0, 2)) : p, u = (x - x0) / (x1 - x0) * W - .5, v = (y1 - y) / (y1 - y0) * H - .5; if (u < -.5 || v < -.5 || u > W - .5 || v > H - .5) return null; const c = Math.floor(u), f = Math.floor(v), q = await Promise.all([lee(c, f), lee(c + 1, f), lee(c, f + 1), lee(c + 1, f + 1)]), fx = u - c, fy = v - f, w = [(1 - fx) * (1 - fy), fx * (1 - fy), (1 - fx) * fy, fx * fy]; let s = 0, t = 0; q.forEach((z, i) => { if (z != null) { s += z * w[i]; t += w[i]; } }); return t > .24 ? s / t : null; }));
+}
+export async function rangoDe(T) { const m = T.niv[T.niv.length - 1], k = Math.max(1, Math.max(m.getWidth(), m.getHeight()) / 500), r = await m.readRasters({ samples: [0], width: Math.round(m.getWidth() / k), height: Math.round(m.getHeight() / k) }), v = []; for (const x of r[0]) if (!malo(T, x)) v.push(x); if (!v.length) return [0, 1]; v.sort((a, b) => a - b); return [v[Math.floor(v.length * .02)], v[Math.floor((v.length - 1) * .98)]]; }
