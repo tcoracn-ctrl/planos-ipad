@@ -18,5 +18,9 @@ function arma(t) {
     if (w[0] === '$') { const f = c => c.geo(w); f.g = w === '$geometry' ? 'geometry' : ''; return f; } if (w[0] === '@') { const f = () => null; f.g = 'geometry'; return f; } return c => c.campo(q[1]); };
   const r = niv(0); if (i < t.length) throw new Error('sobra'); return r;
 }
-export const compila = e => { let f = cache.get(e); if (f === undefined) { try { f = arma(parte(e)); } catch (x) { console.info('Expresión no reconocida:', e, x.message); f = null; } if (cache.size > 500) cache.clear(); cache.set(e, f); } return f; };
+const corrige = e => e.replace(/\$(lenght|lengh|lengt|largo|longitud)\b/gi, '$length').replace(/\$(superficie|sup)\b/gi, '$area').replace(/\$(perimetro|perímetro)/gi, '$perimeter');
+export const compila = e => { let f = cache.get(e); if (f === undefined) { try { f = arma(parte(corrige(e))); } catch (x) { console.info('Expresión no reconocida:', e, x.message); f = null; } if (cache.size > 500) cache.clear(); cache.set(e, f); } return f; };
 export const evalua = (e, campo, geo) => { const f = compila(e); if (!f) return null; const v = f({ campo, geo }); return typeof v === 'number' && !isFinite(v) ? null : v; };
+// texto libre, fórmula, o texto con fórmulas entre [% %]
+export function deTexto(t) { t = (t || '').trim(); if (!t) return null; const q = s => `'${s.replace(/'/g, "''")}'`; if (/\[%[\s\S]*?%\]/.test(t)) { const o = []; let i = 0; for (const m of t.matchAll(/\[%([\s\S]*?)%\]/g)) { if (m.index > i) o.push(q(t.slice(i, m.index))); if (!compila(m[1].trim())) return { mal: m[1].trim() }; o.push(`coalesce(to_string(${m[1].trim()}), '')`); i = m.index + m[0].length; } if (i < t.length) o.push(q(t.slice(i))); return { e: o.join(' || ') }; }
+  if (/^["']|\$[a-z]|\|\||\b(round|format_number|if|coalesce|concat|upper|lower|title|to_string|abs|sqrt|case)\s*\(|^case\b/i.test(t)) return compila(t) ? { e: t } : { mal: t }; return { e: q(t), fijo: true }; }
