@@ -8,7 +8,7 @@ const hazCmd = () => {
   const n4 = x => (+x).toFixed(4), xy = p => `X = ${n4(p[0])}   Y = ${n4(p[1])}`, rec = (k, x) => { mem[k] = x; guard('cmdmem', mem); };
   const az = () => conf.ang === 'azimut', aRad = a => az() ? (90 - a) * R : a * R, deRad = r => ((az() ? 90 - r / R : r / R) % 360 + 360) % 360, giro = a => (az() ? -a : a) * R;
   const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), va = (p, d, r) => [p[0] + d * Math.cos(r), p[1] + d * Math.sin(r)];
-  const gr = s => { const q = s.toUpperCase().replace(/D/g, ' '); return /^[+-]?[\d.\s°'"]+$/.test(q) ? angulo(q) : null; };
+  const gr = s => { const q = s.toUpperCase().replace(/D/g, '°'); return /^[+-]?[\d.\s°'"]+G?$/.test(q) ? angulo(q) : null; };
   const rumbo = s => { const q = s.toUpperCase(); if (/^[NS].*\d.*[EWO]$/.test(q)) { const a = angulo(q); return a == null ? null : (90 - a) * R; } const a = gr(s); return a == null ? null : aRad(a); };
   const nume = s => /^[+-]?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : null;
 
@@ -122,7 +122,7 @@ const hazCmd = () => {
     *MATCHPROP() { const a = yield ent('Select source object:'); if (!a) return; for (;;) { grupo = []; const b = yield ent('Select destination object(s):'); if (!b) return; grupo = [b.e]; edita(q => ({ ...q, layer: a.e.layer, colorIndex: a.e.colorIndex, color: a.e.color, ed: { ...q.ed, capa: true, col: true } })); } },
     *DIST() {
       const a = yield pt('Specify first point:'); if (!a) return; const b = yield pt('Specify second point:', { base: a.p }); if (!b) return; const A = a.p, B = b.p, r = dir(A, B), i = Topo.inverso(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null }));
-      di(`Distance = ${n4(dist(A, B))},  Angle = ${deRad(r).toFixed(4)}°,  Azimuth = ${Topo.gms(i.z)}`); di(`Delta X = ${n4(B[0] - A[0])},  Delta Y = ${n4(B[1] - A[1])}` + (i.dz == null ? '' : `,  Delta Z = ${n4(i.dz)}`)); luego = () => dato(largo(dist(A, B)), textoTramo(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null })), [['Cerrar', ayuda]]);
+      di(`Distance = ${n4(dist(A, B))},  Angle = ${cen() ? gon(deRad(r)) : deRad(r).toFixed(4) + '°'},  Azimuth = ${angT(i.z)}`); di(`Delta X = ${n4(B[0] - A[0])},  Delta Y = ${n4(B[1] - A[1])}` + (i.dz == null ? '' : `,  Delta Z = ${n4(i.dz)}`)); luego = () => dato(largo(dist(A, B)), textoTramo(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null })), [['Cerrar', ayuda]]);
     },
     *AREA() {
       const q = [], fin = (a, p) => { di(`Area = ${n4(a)},  Perimeter = ${n4(p)}`); luego = () => dato(sup2(a), `${(a * (UND[und]?.[1] || 1) ** 2 / 1e4).toFixed(4)} ha   Perímetro ${largo(p)}`, [['Cerrar', ayuda]]); };
@@ -147,7 +147,7 @@ const hazCmd = () => {
     *UNITS() { const r = yield txt(`Enter angle measurement [Autocad/Surveyor] <${az() ? 'Surveyor' : 'Autocad'}>:`, { solo: 1 }); if (r?.o) { conf.ang = r.o === 'Surveyor' ? 'azimut' : 'acad'; guardaConf(); } di(az() ? 'Angles: azimuth, 0° at North, clockwise.' : 'Angles: 0° at East, counterclockwise.'); },
     *UTM() { const r = yield txt(`Enter UTM zone and hemisphere <${huso()}>:`); if (r) { const q = r.s.toUpperCase().match(/^(\d{1,2})\s*([NS]?)$/); if (!q || +q[1] < 1 || +q[1] > 60) return di('Enter a zone from 1 to 60, for example 19S.'); ponHuso(+q[1], q[2] ? q[2] === 'S' : geoZ.s); } di(`Current zone: UTM ${huso()}, WGS84`); },
     *GEO() { const a = yield txt('Enter latitude (for example -33.4372 or 33d26\'14"S):'); if (!a) return; const b = yield txt('Enter longitude (for example -70.6506 or 70d39\'02"W):'); if (!b) return; const la = Geo.lee(a.s), lo = Geo.lee(b.s); if (la == null || lo == null || Math.abs(la) > 84 || Math.abs(lo) > 180) return di('Invalid latitude or longitude.'); const q = deGeo(la, lo), dl = Math.abs(((lo - (geoZ.h * 6 - 183) + 540) % 360) - 180); if (dl > 4) di(`Warning: that longitude is outside zone ${huso()}.`); ult = [q.E, q.N]; irA(q.E, q.N); redTodo(); di(`${xy(ult)}   (UTM ${huso()})`); luego = () => { sel = { id: 1, x: q.E, y: q.N, z: Topo.cota(terreno(), q.E, q.N) }; abre('info'); red(); }; },
-    *PROFILE() { luego = () => { elige('perfil'); }; }, *POINTS() { luego = () => abre('puntos'); }, *PROPERTIES() { if (yield* elegir()) { const o = [...grupo]; luego = () => { grupo = o; sel = dib.hojas[0].prims.find(p => p.e === o[0]); if (sel) abre('info'); barra(); }; } },
+    *LABEL() { luego = () => elige('etiqueta'); }, *PROFILE() { luego = () => { elige('perfil'); }; }, *POINTS() { luego = () => abre('puntos'); }, *PROPERTIES() { if (yield* elegir()) { const o = [...grupo]; luego = () => { grupo = o; sel = dib.hojas[0].prims.find(p => p.e === o[0]); if (sel) abre('info'); barra(); }; } },
     *NEW() { luego = planoNuevo; }, *OPEN() { luego = () => abre('archivos'); }, *SAVE() { luego = guardaDxf; }, *PLOT() { luego = () => imagen('pdf'); }, *HELP() { luego = () => abre('comandos'); }
   };
   const TRAD = { 'No cruza con nada': 'Object does not intersect an edge.', 'No hay nada hasta donde extender': 'No edge in that direction.', 'Solo se extienden líneas y polilíneas abiertas': 'Cannot extend this object.', 'Hacen falta dos cruces para recortar un círculo': 'Circle must intersect twice.', 'Hacen falta dos cruces para recortar una figura cerrada': 'Closed object must intersect twice.', 'Tiene arcos: descomponla primero desde Datos': 'Polyline has arcs. EXPLODE it first.', 'Solo se recortan líneas, polilíneas, círculos y arcos': 'Cannot trim this object.' };
@@ -158,7 +158,7 @@ const hazCmd = () => {
     ['ID', '', '', 'Coordenadas de un punto'], ['DIST', 'DI', 'DISTANCIA MEDIR', 'Distancia, ángulo y deltas'], ['AREA', 'AA', '', 'Área y perímetro'], ['LIST', 'LI LS', 'LISTA', 'Datos de un objeto'], ['PROPERTIES', 'PR PROPS', 'PROPIEDADES', 'Propiedades'],
     ['ZOOM', 'Z', 'TODO', 'Zoom: E todo, P anterior'], ['PAN', 'P', 'ENCUADRE', 'Mover la vista'], ['REGEN', 'RE', 'RG', 'Redibujar'], ['LAYER', 'LA', 'CAPA CA', 'Capa actual o lista'], ['LAYOFF', '', 'CAPADES', 'Apagar la capa de un objeto'], ['LAYISO', '', 'CAPAAISLA', 'Aislar capas'], ['LAYON', '', 'CAPAACT', 'Encender todas las capas'], ['LAYMCUR', '', '', 'Usar la capa de un objeto'],
     ['U', 'UNDO', 'DESHACER', 'Deshacer'], ['REDO', '', 'REHACER', 'Rehacer'], ['ORTHO', 'F8', 'ORTO', 'Orto sí o no'], ['OSNAP', 'OS F3', 'REFENT', 'Imán sí o no'], ['UNITS', 'UN', 'UNIDADES', 'Ángulos: AutoCAD o azimut'],
-    ['POINT', 'PO', 'PUNTO PU', 'Punto topográfico'], ['POINTS', '', 'PUNTOS', 'Lista de puntos'], ['PROFILE', '', 'PERFIL', 'Perfil del terreno'], ['UTM', '', 'HUSO', 'Huso UTM'], ['GEO', 'LATLON', '', 'Ir a una latitud y longitud'],
+    ['LABEL', 'ET', 'ETIQUETA ETIQUETAR', 'Etiqueta de largo, área o cota'], ['POINT', 'PO', 'PUNTO PU', 'Punto topográfico'], ['POINTS', '', 'PUNTOS', 'Lista de puntos'], ['PROFILE', '', 'PERFIL', 'Perfil del terreno'], ['UTM', '', 'HUSO', 'Huso UTM'], ['GEO', 'LATLON', '', 'Ir a una latitud y longitud'],
     ['NEW', '', 'NUEVO', 'Plano nuevo'], ['OPEN', '', 'ABRE ABRIR', 'Planos recientes'], ['SAVE', 'QSAVE SAVEAS DXFOUT', 'GUARDAR', 'Guardar DXF'], ['PLOT', 'PRINT', 'TRAZAR IMPRIMIR', 'PDF de la vista'], ['HELP', '?', 'AYUDA', 'Esta lista']];
   const DICC = new Map(); for (const [n, a, b] of LISTA) for (const k of [n, ...a.split(' ')]) if (k) DICC.set(k, n); for (const [n, , b] of LISTA) for (const k of b.split(' ')) if (k && !DICC.has(k)) DICC.set(k, n);
   const limpiaN = s => s.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^['_.\-]+/, '');
@@ -213,11 +213,11 @@ const hazCmd = () => {
   }
   function enter() { if (g) { if (req.k === 'sel' && !grupo.length) { di('*No selection*'); } avanza(null); } else if (ultimo) run(ultimo); return true; }
   function lectura() { // medida en directo mientras se arrastra
-    if (!op?.vivo || op.suelto) return; const p = op.vivo, b = op.p[0], q = op.ref ? op.ref + '\n' : ''; b ? dato(largo(dist(b, p)), `${q}∠ ${deRad(dir(b, p)).toFixed(3)}°   Azimut ${Topo.gms(Topo.azimut(P3(b), P3(p)))}`) : dato('', `${q}E ${f3(p[0])}   N ${f3(p[1])}`);
+    if (!op?.vivo || op.suelto) return; const p = op.vivo, b = op.p[0], q = op.ref ? op.ref + '\n' : ''; b ? dato(largo(dist(b, p)), `${q}∠ ${cen() ? gon(deRad(dir(b, p))) : deRad(dir(b, p)).toFixed(3) + '°'}   Azimut ${angT(Topo.azimut(P3(b), P3(p)))}`) : dato('', `${q}E ${fd(p[0])}   N ${fd(p[1])}`);
   }
 
   // ---- Barra
-  const RAP = ['L', 'PL', 'C', 'REC', 'ID', 'DI', 'AA', 'M', 'CO', 'O', 'TR', 'EX', 'F', 'E', 'A', 'T', 'RO', 'MI', 'LA', 'Z', 'U', '?'];
+  const RAP = ['ET', 'L', 'PL', 'C', 'REC', 'ID', 'DI', 'AA', 'M', 'CO', 'O', 'TR', 'EX', 'F', 'E', 'A', 'T', 'RO', 'MI', 'LA', 'Z', 'U', '?'];
   let abierto = false; const quita = () => $('#orden').value = '';
   function pinta() {
     if ($('#cmd').hidden) return; const L = $('#cmdH'); L.replaceChildren(...hist.slice(abierto ? -200 : -2).map(s => h('div', {}, s))); L.scrollTop = 1e6; L.classList.toggle('todo', abierto);

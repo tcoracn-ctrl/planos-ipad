@@ -1,5 +1,15 @@
 {
-  let pintaPlano2 = function(c, M, o) {
+  let revisaHuso2 = function() {
+    const b = Motor.limites(dib.hojas[0]), q = puntos.length ? [puntos[0].E, puntos[0].N] : b && [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+    if (!q) return "";
+    const cae = (h2) => enChile(Geo.aGeo(m(q[0]), m(q[1]), h2, true));
+    if (geoZ.s && cae(geoZ.h)) return "";
+    const o = [18, 19].find((h2) => h2 !== geoZ.h && cae(h2));
+    if (!o) return "";
+    if (geoZ.ok) return `Revisa el huso: con ${huso()} este plano cae fuera de Chile.`;
+    geoZ = { h: o, s: true };
+    return `Huso ${huso()}, según las coordenadas del plano.`;
+  }, pintaPlano2 = function(c, M, o) {
     if (!cot || !enModelo()) return Motor.dibujaHoja(c, dib, H(), M, o);
     const gris = o.claro ? "#c9cdca" : "#4a514d";
     Motor.dibuja(c, H().prims, M, { ...o, tinte: (q) => cot.mas.has(q.e) ? null : cot.solo ? null : gris });
@@ -404,7 +414,7 @@
       const u = op.p[op.p.length - 1];
       op.vivo = Math.abs(x - u[0]) > Math.abs(y - u[1]) ? [x, u[1]] : [u[0], y];
     }
-    if (!iman || op.t === "recortar" || op.t === "extender" || op.t === "xparalela" || op.suelto) return;
+    if (!iman || op.t === "recortar" || op.t === "extender" || op.t === "xparalela" || op.t === "etiqueta" || op.suelto) return;
     let mejor = null, md = r;
     if (enModelo()) for (const q of puntos) {
       const d = Math.hypot(q.E - x, q.N - y);
@@ -435,9 +445,9 @@
     }
   }, textoTramo2 = function(a, b) {
     const r = Topo.inverso(a, b);
-    let s = `Azimut ${Topo.gms(r.z)}   Rumbo ${Topo.rumbo(r.z)}`;
+    let s = `Azimut ${angT(r.z)}   Rumbo ${rumT(r.z)}`;
     if (r.dz != null) s += `
-Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(2) + " %"}`;
+Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(2) + " %"}`;
     return s;
   }, vivo2 = function() {
     if (op?.t === "cmd") return Cmd.lectura();
@@ -457,6 +467,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       red();
     }], ref = op.vivo && op.ref ? op.ref + "\n" : "", ex = ["Exacto", exacto2];
     if (op.x) sal[1] = () => elige2("mano");
+    if (t === "etiqueta") return ayudaEt2();
     if (t === "recortar" || t === "extender") return dato2("", AYUDA[t], [["Salir", () => elige2("mano")]]);
     if (t === "xparalela") return dato2("", "Toca hacia qué lado va la paralela", [sal]);
     if (t === "asa") return;
@@ -464,9 +475,9 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     if (t === "xgirar" && op.p.length === 1) return dato2("", "Toca una dirección de referencia", [sal, ex]);
     if (t === "xgirar") {
       const M = Mop2();
-      return dato2(M ? (Math.atan2(M[1], M[0]) * 180 / Math.PI).toFixed(2) + "°" : "", "Toca la dirección nueva", [sal, ex]);
+      return dato2(M ? ((q) => cen() ? (q / 0.9).toFixed(3) + "g" : q.toFixed(2) + "°")(Math.atan2(M[1], M[0]) * 180 / Math.PI) : "", "Toca la dirección nueva", [sal, ex]);
     }
-    if (n < 2) return dato2("", op.vivo ? ref + `N ${p[0][1].toFixed(3)}   E ${p[0][0].toFixed(3)}` + (pts[0]?.Z != null ? `   Z ${f3(pts[0].Z)}` : "") : AYUDA[t] || "Toca el destino", [sal, ...["rect", "arco", "perfil"].includes(t) ? [] : [ex]]);
+    if (n < 2) return dato2("", op.vivo ? ref + `N ${fd(p[0][1])}   E ${fd(p[0][0])}` + (pts[0]?.Z != null ? `   Z ${fd(pts[0].Z)}` : "") : AYUDA[t] || "Toca el destino", [sal, ...["rect", "arco", "perfil"].includes(t) ? [] : [ex]]);
     let tot = 0;
     for (let i = 1; i < n; i++) tot += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     if (t === "area") {
@@ -488,6 +499,11 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       const f = op.hace;
       elige2("mano");
       return f(p);
+    }
+    if (t === "etiqueta") {
+      op = null;
+      etiqueta2(...p);
+      return red();
     }
     if (t === "punto") {
       op = null;
@@ -656,8 +672,11 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     botones();
     guardaLuego();
   }, pon2 = function(db, a, t) {
+    $("#aviso").hidden = true;
     Cmd.cancela(true);
-    geoZ = t?.geo || conf.geo || { h: 19, s: true };
+    geoZ = t?.geo?.ok ? t.geo : { ...conf.geo || HUSO0, ok: 0 };
+    undOk = !!t?.undOk;
+    etH = t?.etH || null;
     cierra2();
     cot = prop = null;
     grupo = [];
@@ -678,6 +697,8 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     ejeS = null;
     cotasD = null;
     und = t?.und || (UND[db.cab.INSUNITS] ? db.cab.INSUNITS : 6);
+    const pulg = !undOk && (und === 1 || und === 2);
+    if (pulg) und = 6;
     const ed = t?.eds;
     if (ed) {
       ed.capas.forEach((c) => dib.nuevaCapa(...c));
@@ -704,6 +725,8 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const NOM = { "3DSOLID": "sólidos 3D", REGION: "regiones", IMAGE: "imágenes", OLE2FRAME: "objetos incrustados" }, fal = Object.entries(dib.faltan);
     if (dib.cortado) aviso("El plano es enorme: se muestra una parte");
     else if (fal.length) aviso("No se muestran: " + fal.map(([k, n]) => `${n} ${NOM[k] || k}`).join(", "));
+    const nota = [pulg && "El archivo dice pulgadas, pero lo leo en metros. Se cambia en Ajustes.", revisaHuso2()].filter(Boolean).join(" ");
+    if (nota) setTimeout(() => aviso(nota, 7e3), dib.cortado || fal.length ? 4e3 : 0);
   }, ponHoja2 = function(i) {
     hoja = i;
     op = null;
@@ -930,7 +953,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const inv = g > Math.PI / 2 + 1e-9 || g <= -Math.PI / 2 + 1e-9;
     if (inv) g += Math.PI;
     const m2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = q(m2, d + (inv ? -1 : 1) * h2 * 0.5);
-    return [poli([q(a, sg * h2 * 0.4), q(a, d + sg * h2 * 0.5)]), poli([q(b, sg * h2 * 0.4), q(b, d + sg * h2 * 0.5)]), poli([q(a, d), q(b, d)]), ...[a, b].map((p) => poli([q(p, d - h2 * 0.35, -h2 * 0.35), q(p, d + h2 * 0.35, h2 * 0.35)])), { ...textoEnt(t, (L * (UND[und]?.[1] || 1)).toFixed(2), h2, g), halign: 1 }];
+    return [poli([q(a, sg * h2 * 0.4), q(a, d + sg * h2 * 0.5)]), poli([q(b, sg * h2 * 0.4), q(b, d + sg * h2 * 0.5)]), poli([q(a, d), q(b, d)]), ...[a, b].map((p) => poli([q(p, d - h2 * 0.35, -h2 * 0.35), q(p, d + h2 * 0.35, h2 * 0.35)])), { ...textoEnt(t, m2(L).toFixed(conf.decE), h2, g), halign: 1 }];
   }, recorta2 = function(e, x, y) {
     if (e.type === "CIRCLE" || e.type === "ARC") {
       const c = e.center, r = e.radius, T = 2 * Math.PI, an = [], esC = e.type === "CIRCLE", a0 = esC ? 0 : e.startAngle, a1 = esC ? T : a0 + (((e.endAngle - a0) % T + T) % T || T);
@@ -1047,12 +1070,149 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     const cer = c.length > 3 && ig(c[0], c[c.length - 1]);
     return conP(l[0], cer ? c.slice(0, -1) : c, cer);
+  }, tramo2 = function(a, b) {
+    const x0 = a.x, y0 = a.y, dx = b.x - x0, dy = b.y - y0, c = Math.hypot(dx, dy), k = a.bulge || 0;
+    if (!c) return null;
+    if (Math.abs(k) < 1e-9) return { L: c, med: [x0 + dx / 2, y0 + dy / 2], g: Math.atan2(dy, dx), p: [[x0, y0], [b.x, b.y]], s: 0 };
+    const T = 4 * Math.atan(k), r = c / 2 / Math.sin(Math.abs(T) / 2), h2 = (1 - k * k) / (4 * k), cx = x0 + dx / 2 - dy * h2, cy = y0 + dy / 2 + dx * h2, a0 = Math.atan2(y0 - cy, x0 - cx), n = 32;
+    return { L: r * Math.abs(T), med: [x0 + dx / 2 + dy * k / 2, y0 + dy / 2 - dx * k / 2], g: Math.atan2(dy, dx), p: Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(a0 + T * i / n), cy + r * Math.sin(a0 + T * i / n)]), s: r * r * (T - Math.sin(T)) / 2 };
+  }, centroDe2 = function(p) {
+    const xs = p.map((q) => q[0]), ys = p.map((q) => q[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, a = Math.max(...ys) - y0;
+    let m2 = null, md = -1, cx = 0, cy = 0, s = 0;
+    const ve = (x, y, f = 1) => {
+      if (!adentro(x, y, p)) return;
+      let d = Infinity;
+      for (let i = 0; i < p.length; i++) d = Math.min(d, aSeg(x, y, p[i], p[(i + 1) % p.length]));
+      if (d * f > md) {
+        md = d * f;
+        m2 = [x, y];
+      }
+    };
+    for (let i = 0; i < p.length; i++) {
+      const q = p[i], r = p[(i + 1) % p.length], k = (q[0] - x0) * (r[1] - y0) - (r[0] - x0) * (q[1] - y0);
+      s += k;
+      cx += (q[0] + r[0] - 2 * x0) * k;
+      cy += (q[1] + r[1] - 2 * y0) * k;
+    }
+    if (s) ve(x0 + cx / 3 / s, y0 + cy / 3 / s, 1.3);
+    const n = p.length > 300 ? 12 : 24;
+    for (let i = 1; i < n; i++) for (let j = 1; j < n; j++) ve(x0 + w * i / n, y0 + a * j / n);
+    return m2;
+  }, nivelDe2 = function(e, R) {
+    if (e.elevation && (!R.cer || R.v.length > 12)) return e.elevation;
+    const z = R.v[0].z;
+    if (!z || R.v.some((q) => Math.abs((q.z || 0) - z) > 1e-6)) return null;
+    return /curva|topo|contour|nivel/i.test(e.layer) || R.v.length > 12 ? z : null;
+  }, sobreTramo2 = function(t, x, y, s) {
+    if (t.s) {
+      const a = t.p[0], b = t.p[t.p.length - 1];
+      x = 2 * t.med[0] - (a[0] + b[0]) / 2;
+      y = 2 * t.med[1] - (a[1] + b[1]) / 2;
+    }
+    const g = derecho(t.g), h2 = etAlto(), n = [-Math.sin(g), Math.cos(g)], lado = (x - t.med[0]) * n[0] + (y - t.med[1]) * n[1] >= 0 ? 0.5 * h2 : -1.5 * h2;
+    return textoC([t.med[0] + n[0] * lado, t.med[1] + n[1] * lado], s, g);
+  }, ponEtiquetas2 = function(l) {
+    const ya = ents().filter((e) => e.type === "TEXT" && e.layer === ETC), h2 = etAlto(), n = l.filter((q) => !ya.some((e) => e.text === q.text && Math.hypot((e.halign ? e.endPoint : e.startPoint).x - q.startPoint.x, (e.halign ? e.endPoint : e.startPoint).y - q.startPoint.y) < h2 * 0.5));
+    if (!n.some((q) => q.type === "TEXT")) return aviso("Eso ya está etiquetado");
+    const c = dib.capas.find((c2) => c2.nombre === ETC);
+    if (!c) dib.nuevaCapa(ETC, 3);
+    else c.ve = true;
+    cambia2();
+    ponEnts2([...ents(), ...n.map((q) => ({ ...nueva(q), layer: ETC }))]);
+    if (panelAct === "capas") abre2("capas");
+  }, etiqueta2 = function(x, y) {
+    const r = 17 * DPR / v().k, h2 = etAlto();
+    let pt = null, md = r;
+    for (const p of puntos) {
+      const d = Math.hypot(p.E - x, p.N - y);
+      if (d < md) {
+        md = d;
+        pt = p;
+      }
+    }
+    if (pt) return ponEtiquetas2([textoEnt([pt.E + h2 * 0.8, pt.N + h2 * (pt.Z == null ? 1.2 : 2.6)], pt.n + (pt.c ? " " + pt.c : ""), h2), ...pt.Z == null ? [] : [textoEnt([pt.E + h2 * 0.8, pt.N + h2 * 1.2], conf.etZ + num2(m(pt.Z)), h2)]]);
+    const sinT = H().prims.filter((q) => (q.k === "l" || q.k === "a") && q.b[0] <= x + r && q.b[2] >= x - r && q.b[1] <= y + r && q.b[3] >= y - r && (/^(CIRCLE|ARC)$/.test(q.e?.type) || vertsDe(q.e || {}))), pr = Motor.toca(sinT, x, y, r), e = pr?.e, R = e && vertsDe(e);
+    if (R) {
+      const T = tramosDe(R), t = T.reduce((a, b) => !a || aTramo(x, y, b) < aTramo(x, y, a) ? b : a, null);
+      if (!t) return aviso("Esa línea no tiene largo");
+      const niv = nivelDe2(e, R);
+      if (niv != null) {
+        const a = t.p[0], b = t.p[1];
+        return ponEtiquetas2([textoC([x, y], num2(m(niv)), derecho(Math.atan2(b[1] - a[1], b[0] - a[0])))]);
+      }
+      if (!conf.etLados || T.length < 2) return ponEtiquetas2([sobreTramo2(t, x, y, conf.etL + num2(m(t.L)) + " m")]);
+      if (T.length > 200) return aviso("Tiene demasiados lados. Etiqueta uno por uno.");
+      const P = T.flatMap((q) => q.p.slice(0, -1)), dentro = R.cer && adentro(x, y, P);
+      return ponEtiquetas2(T.map((q) => {
+        let u = [-Math.sin(q.g), Math.cos(q.g)], k = h2 * 0.01;
+        if (R.cer) {
+          if (adentro(q.med[0] + u[0] * k, q.med[1] + u[1] * k, P) !== dentro) u = [-u[0], -u[1]];
+        } else if ((x - t.med[0]) * -Math.sin(t.g) + (y - t.med[1]) * Math.cos(t.g) < 0) u = [-u[0], -u[1]];
+        return sobreTramo2(q, q.med[0] + u[0], q.med[1] + u[1], conf.etL + num2(m(q.L)) + " m");
+      }));
+    }
+    if (e && (e.type === "CIRCLE" || e.type === "ARC")) {
+      const c = e.center, a = Math.atan2(y - c.y, x - c.x), k = e.radius + h2 * 0.6;
+      return ponEtiquetas2([textoEnt([c.x + k * Math.cos(a), c.y + k * Math.sin(a)], "R=" + num2(m(e.radius)) + " m", h2)]);
+    }
+    let mejor = null;
+    const ve = new Map(dib.capas.map((c) => [c.nombre, c.ve])), f = (UND[und]?.[1] || 1) ** 2;
+    for (const q of ents()) {
+      if (ve.get(q.layer) === false) continue;
+      if (q.type === "CIRCLE") {
+        const A2 = Math.PI * q.radius ** 2;
+        if (Math.hypot(x - q.center.x, y - q.center.y) < q.radius && (!mejor || A2 < mejor.A)) mejor = { A: A2, c: [q.center.x, q.center.y] };
+        continue;
+      }
+      const V = vertsDe(q);
+      if (!V || V.v.length < (V.v.some((k) => k.bulge) ? 2 : 3)) continue;
+      const a = V.v[0], z2 = V.v[V.v.length - 1];
+      if (!V.cer && !(V.v.length > 3 && Math.hypot(a.x - z2.x, a.y - z2.y) < 1e-3)) continue;
+      const P = tramosDe(V).flatMap((t) => t.p.slice(0, -1));
+      if (!adentro(x, y, P)) continue;
+      const A = areaDe(V);
+      if (A > 0 && (!mejor || A < mejor.A)) mejor = { A, P };
+    }
+    if (mejor) {
+      const c = mejor.c || centroDe2(mejor.P) || [x, y];
+      return ponEtiquetas2([textoC([c[0], c[1] - h2 / 2], conf.etA + num2(mejor.A * f) + " m2")]);
+    }
+    const z = Topo.cota(terreno(), x, y);
+    if (z != null) return ponEtiquetas2([poli([[x - h2 * 0.3, y], [x + h2 * 0.3, y]]), poli([[x, y - h2 * 0.3], [x, y + h2 * 0.3]]), textoEnt([x + h2 * 0.6, y - h2 / 2], conf.etZ + num2(m(z)), h2)]);
+    aviso(/^(INSERT|DIMENSION)$/.test(Motor.toca(H().prims, x, y, r)?.e?.type) ? "Eso es un bloque o una cota: no se puede etiquetar" : "Toca una línea, el interior de un polígono cerrado o un punto");
+  }, ayudaEt2 = function() {
+    dato2("", "Toca una línea, dentro de un polígono o un punto", [[conf.etLados ? "Todos los lados" : "Un lado", () => {
+      conf.etLados = !conf.etLados;
+      guardaConf();
+      ayudaEt2();
+    }], ["Estilo", estiloEt2], ["Salir", () => elige2("mano")]]);
+  }, estiloEt2 = function() {
+    const u = UND[und]?.[1] || 1;
+    dialogo2("Estilo de las etiquetas", [["e", "Escala del plano 1:", guard("etEsc") || "", "decimal"], ["mm", "Altura del texto impreso (mm)", guard("etMm") || "2", "decimal"], ["l", "Largo", conf.etL, "select", [["", "16.44 m"], ["L=", "L=16.44 m"]]], ["a", "Área", conf.etA, "select", [["SUP=", "SUP=200.00 m2"], ["A=", "A=200.00 m2"], ["", "200.00 m2"]]], ["z", "Cota", conf.etZ, "select", [["CT: ", "CT: 113.91"], ["NPT: ", "NPT: 113.91"], ["EL. ", "EL. 113.91"], ["", "113.91"]]]], "Guardar", (r) => {
+      const e = numero(r.e), k = numero(r.mm);
+      if (r.e.trim() && !(e > 0 && k > 0)) {
+        aviso("Revisa la escala y la altura");
+        return false;
+      }
+      if (e > 0) {
+        etH = +(k / 1e3 * e / u).toPrecision(6);
+        guard("etEsc", String(e));
+        guard("etMm", String(k));
+      } else etH = null;
+      conf.etL = r.l;
+      conf.etA = r.a;
+      conf.etZ = r.z;
+      guardaConf();
+      guardaLuego();
+      ayuda();
+    }, h("p", {}, `Sin escala, la altura se elige según el zoom de la primera etiqueta${etH ? ` (ahora ${+etH.toPrecision(3)})` : ""}. Los decimales se cambian en Ajustes.`));
   }, asas2 = function(e) {
     if (!e || e.M) return [];
     if (e.type === "LINE") return [[e.startPoint.x, e.startPoint.y], [e.endPoint.x, e.endPoint.y]];
     if (e.extrusionDirection?.z < -0.5) return [];
     if (e.type === "LWPOLYLINE") return e.vertices.length < 200 ? e.vertices.map((q) => [q.x, q.y]) : [];
     if (e.type === "CIRCLE") return [[e.center.x, e.center.y], [e.center.x + e.radius, e.center.y]];
+    if (e.type === "TEXT" && !e.valign && e.halign === 1 && e.endPoint) return [[e.endPoint.x, e.endPoint.y]];
     if (e.type === "TEXT" && !e.halign && !e.valign) return [[e.startPoint.x, e.startPoint.y]];
     return [];
   }, conAsa2 = function(e, i, q) {
@@ -1447,13 +1607,13 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   }, exacto2 = function() {
     if (!op) return;
     const ult2 = op.p[op.p.length - 1];
-    if (op.t === "xgirar" && ult2) return dialogo2("Girar", [["a", "Ángulo en grados (positivo hacia la izquierda)", "", "decimal"]], "Girar", (r) => {
+    if (op.t === "xgirar" && ult2) return dialogo2("Girar", [["a", cen() ? "Ángulo en grados de 400 (positivo hacia la izquierda)" : "Ángulo en grados (positivo hacia la izquierda)", "", "decimal"]], "Girar", (r) => {
       const a = angulo(r.a), c = op.p[0];
       if (a == null) return false;
       elige2("mano");
       aplicaM(sobre(c, a * Math.PI / 180));
     });
-    const L = { P: ["Distancia (m)", "Azimut o rumbo (45 30 15 o N 45 30 E)"], D: ["Hacia el este", "Hacia el norte"], C: ["Este", "Norte"] }, ops = ult2 ? [["P", "Distancia y azimut"], ["D", "Desplazamiento"], ["C", "Coordenadas"]] : [["C", "Coordenadas"]], O = op;
+    const L = { P: ["Distancia (m)", cen() ? "Azimut o rumbo de 400 (50.5 o N 50.5 E)" : "Azimut o rumbo (45 30 15 o N 45 30 E)"], D: ["Hacia el este", "Hacia el norte"], C: ["Este", "Norte"] }, ops = ult2 ? [["P", "Distancia y azimut"], ["D", "Desplazamiento"], ["C", "Coordenadas"]] : [["C", "Coordenadas"]], O = op;
     dialogo2("Dato exacto", [["m", "Cómo lo das", ops[0][0], "select", ops], ["a", L[ops[0][0]][0], "", "decimal"], ["b", L[ops[0][0]][1], "", "decimal"]], "Aplicar", (r) => {
       const a = numero(r.a), b = r.m === "P" ? angulo(r.b) : numero(r.b);
       if (a == null || b == null) {
@@ -1544,7 +1704,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     red();
   };
-  var pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
+  var revisaHuso = revisaHuso2, pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, tramo = tramo2, centroDe = centroDe2, nivelDe = nivelDe2, sobreTramo = sobreTramo2, ponEtiquetas = ponEtiquetas2, etiqueta = etiqueta2, ayudaEt = ayudaEt2, estiloEt = estiloEt2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
   const $ = (s) => document.querySelector(s), RM = Math.round, DPR = Math.min(2, devicePixelRatio || 1);
   const h = (t, a = {}, ...c) => {
     const e = document.createElement(t);
@@ -1557,6 +1717,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     reloj: "M12 3a9 9 0 1 0 .01 0M12 7v5l3.5 2",
     atras: "M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3",
     alante: "m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3",
+    etiqueta: "M3 12V4h8l10 10-8 8zM7.500 6.800a1.200 1.200 0 1 0 .01 0",
     punto: "M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 7.5a2.5 2.5 0 1 0 .01 0",
     curvas: "M2 18c4-9 6-12 10-12s6 3 10 12M6.5 18c2-5 3.500-7 5.500-7s3.500 2 5.500 7M10.500 18c.5-1.500 1-2 1.500-2s1 .5 1.500 2",
     capas: "m12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5",
@@ -1607,15 +1768,16 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   };
   document.querySelectorAll("[data-i]").forEach((b) => b.prepend(icono(b.dataset.i)));
   const UND = { 1: ["Pulgadas", 0.0254], 2: ["Pies", 0.3048], 4: ["Milímetros", 1e-3], 5: ["Centímetros", 0.01], 6: ["Metros", 1] };
+  const PRE = window.__prueba ? "prueba." : "visor.";
   const guard = (k, v2) => {
     try {
-      if (v2 === void 0) return JSON.parse(localStorage.getItem("visor." + k));
-      localStorage.setItem("visor." + k, JSON.stringify(v2));
+      if (v2 === void 0) return JSON.parse(localStorage.getItem(PRE + k));
+      localStorage.setItem(PRE + k, JSON.stringify(v2));
     } catch {
       return null;
     }
   };
-  const conf = { fondo: "oscuro", pesos: false, color: "#ff3b30", num: true, cota: true, cod: true, letra: 13, pincel: "lapiz", grosor: 3, dedo: true, xTopo: true, xMarcas: true, cmd: true, ang: "acad", ...guard("conf") };
+  const conf = { fondo: "oscuro", pesos: false, color: "#ff3b30", num: true, cota: true, cod: true, letra: 13, pincel: "lapiz", grosor: 3, dedo: true, xTopo: true, xMarcas: true, cmd: true, ang: "acad", grad: "sex", dec: 3, decE: 2, etL: "", etA: "SUP=", etZ: "CT: ", etLados: false, ...guard("conf") };
   const hazCmd = () => {
     let g = null, req = null, nom2 = "", ultimo = "", ult2 = [0, 0], fija = null, previa = [], luego = null, vistaAnt = null;
     const mem = { radio: 1, desfase: 1, empalme: 0, chaflan: 0, lados: 4, altura: 0, ...guard("cmdmem") }, hist = [], R = Math.PI / 180;
@@ -1631,8 +1793,8 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const az = () => conf.ang === "azimut", aRad = (a) => az() ? (90 - a) * R : a * R, deRad = (r) => ((az() ? 90 - r / R : r / R) % 360 + 360) % 360, giro = (a) => (az() ? -a : a) * R;
     const dir = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]), dist = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]), va = (p, d, r) => [p[0] + d * Math.cos(r), p[1] + d * Math.sin(r)];
     const gr = (s) => {
-      const q = s.toUpperCase().replace(/D/g, " ");
-      return /^[+-]?[\d.\s°'"]+$/.test(q) ? angulo(q) : null;
+      const q = s.toUpperCase().replace(/D/g, "°");
+      return /^[+-]?[\d.\s°'"]+G?$/.test(q) ? angulo(q) : null;
     };
     const rumbo = (s) => {
       const q = s.toUpperCase();
@@ -2193,7 +2355,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
         const b = yield pt("Specify second point:", { base: a.p });
         if (!b) return;
         const A = a.p, B = b.p, r = dir(A, B), i = Topo.inverso(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null }));
-        di(`Distance = ${n4(dist(A, B))},  Angle = ${deRad(r).toFixed(4)}°,  Azimuth = ${Topo.gms(i.z)}`);
+        di(`Distance = ${n4(dist(A, B))},  Angle = ${cen() ? gon(deRad(r)) : deRad(r).toFixed(4) + "°"},  Azimuth = ${angT(i.z)}`);
         di(`Delta X = ${n4(B[0] - A[0])},  Delta Y = ${n4(B[1] - A[1])}` + (i.dz == null ? "" : `,  Delta Z = ${n4(i.dz)}`));
         luego = () => dato2(largo(dist(A, B)), textoTramo2(P3(A, { Z: a.z ?? null }), P3(B, { Z: b.z ?? null })), [["Cerrar", ayuda]]);
       },
@@ -2401,6 +2563,9 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
           red();
         };
       },
+      *LABEL() {
+        luego = () => elige2("etiqueta");
+      },
       *PROFILE() {
         luego = () => {
           elige2("perfil");
@@ -2479,6 +2644,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       ["ORTHO", "F8", "ORTO", "Orto sí o no"],
       ["OSNAP", "OS F3", "REFENT", "Imán sí o no"],
       ["UNITS", "UN", "UNIDADES", "Ángulos: AutoCAD o azimut"],
+      ["LABEL", "ET", "ETIQUETA ETIQUETAR", "Etiqueta de largo, área o cota"],
       ["POINT", "PO", "PUNTO PU", "Punto topográfico"],
       ["POINTS", "", "PUNTOS", "Lista de puntos"],
       ["PROFILE", "", "PERFIL", "Perfil del terreno"],
@@ -2739,9 +2905,9 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     function lectura() {
       if (!op?.vivo || op.suelto) return;
       const p = op.vivo, b = op.p[0], q = op.ref ? op.ref + "\n" : "";
-      b ? dato2(largo(dist(b, p)), `${q}∠ ${deRad(dir(b, p)).toFixed(3)}°   Azimut ${Topo.gms(Topo.azimut(P3(b), P3(p)))}`) : dato2("", `${q}E ${f3(p[0])}   N ${f3(p[1])}`);
+      b ? dato2(largo(dist(b, p)), `${q}∠ ${cen() ? gon(deRad(dir(b, p))) : deRad(dir(b, p)).toFixed(3) + "°"}   Azimut ${angT(Topo.azimut(P3(b), P3(p)))}`) : dato2("", `${q}E ${fd(p[0])}   N ${fd(p[1])}`);
     }
-    const RAP = ["L", "PL", "C", "REC", "ID", "DI", "AA", "M", "CO", "O", "TR", "EX", "F", "E", "A", "T", "RO", "MI", "LA", "Z", "U", "?"];
+    const RAP = ["ET", "L", "PL", "C", "REC", "ID", "DI", "AA", "M", "CO", "O", "TR", "EX", "F", "E", "A", "T", "RO", "MI", "LA", "Z", "U", "?"];
     let abierto = false;
     const quita = () => $("#orden").value = "";
     function pinta3() {
@@ -2798,12 +2964,13 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   const guardaConf = () => guard("conf", conf), tema = () => document.documentElement.classList.toggle("claro", conf.fondo === "claro");
   let dib = null, hoja = 0, vistas = [], arch = null, puntos = [], marcas = [], sup = { on: false, paso: 1, lado: 0 }, und = 6, malla = null, cur = [];
   let op = null, util = "mano", iman = true, sel = null, pila = [], rehace = [], panelAct = null, eje = null, resalta = null, grupo = [], capaAct = "0", orto = false, cot = null, asaG = null, ejeS = null;
-  let geoZ = conf.geo || { h: 19, s: true };
+  const HUSO0 = { h: 18, s: true };
+  let geoZ = conf.geo || HUSO0, undOk = false, etH = null;
   const huso = () => geoZ.h + (geoZ.s ? "S" : "N"), geoDe = (E, N) => Geo.aGeo(m(E), m(N), geoZ.h, geoZ.s), deGeo = (la, lo) => {
     const q = Geo.aUtm(la, lo, geoZ.h, geoZ.s), k = UND[und]?.[1] || 1;
     return { E: q.E / k, N: q.N / k };
   }, ponHuso = (h2, s) => {
-    geoZ = { h: h2, s };
+    geoZ = { h: h2, s, ok: 1 };
     conf.geo = geoZ;
     guardaConf();
     guardaLuego();
@@ -2811,21 +2978,32 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   const v = () => vistas[hoja], H = () => dib.hojas[hoja], enModelo = () => hoja === 0;
   const claro = () => conf.fondo === "claro", f3 = (x, n = 3) => x == null ? "" : x.toFixed(n), m = (x) => x * (UND[und]?.[1] || 1);
   const miles = (q, n) => q.toFixed(n).replace(/^-?\d+/, (x) => x.replace(/\B(?=(\d{3})+$)/g, " "));
-  const largo = (d) => {
-    const q = m(d);
-    return q >= 1e3 ? (q / 1e3).toFixed(3) + " km" : q.toFixed(3) + " m";
+  const fd = (x) => x == null ? "" : x.toFixed(conf.dec), largo = (d) => miles(m(d), conf.dec) + " m";
+  const cen = () => conf.grad === "cen", gon = (z, n = 4) => {
+    const q = (z / 0.9).toFixed(n);
+    return (+q >= 400 ? 0 .toFixed(n) : q) + "g";
+  }, angT = (z) => cen() ? gon(z) : Topo.gms(z);
+  const rumT = (z) => {
+    if (!cen()) return Topo.rumbo(z);
+    const [q, a, b] = z <= 90 ? [z, "N", "E"] : z <= 180 ? [180 - z, "S", "E"] : z <= 270 ? [z - 180, "S", "W"] : [360 - z, "N", "W"];
+    return `${a} ${gon(q)} ${b}`;
+  };
+  const enChile = (g) => {
+    if (!g || g.lat > -17 || g.lat < -56.5 || g.lon < (g.lat > -40 ? -73.9 : -76)) return false;
+    const t = [[-24, -66.9], [-28, -68.2], [-36, -69.6], [-40, -70.7], [-50, -71], [-57, -66.3]];
+    return g.lon < t.find((q) => g.lat >= q[0])[1];
   };
   const sup2 = (a) => {
     const q = a * (UND[und]?.[1] || 1) ** 2;
     return miles(q, 2) + " m²";
   };
   let tAv;
-  const aviso = (t) => {
+  const aviso = (t, ms = 3800) => {
     const a = $("#aviso");
     a.textContent = t;
     a.hidden = false;
     clearTimeout(tAv);
-    tAv = setTimeout(() => a.hidden = true, 3800);
+    tAv = setTimeout(() => a.hidden = true, ms);
   };
   const base = $("#base"), capa = $("#capa"), cb = base.getContext("2d", { alpha: false }), cc = capa.getContext("2d"), copia = document.createElement("canvas"), ck = copia.getContext("2d", { alpha: false });
   let W = 1, HH = 1, vb = null, tRed = 0, coste = 0, pend = false;
@@ -2884,8 +3062,8 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const r = capa.getBoundingClientRect();
     return [e.clientX - r.left, e.clientY - r.top];
   };
-  const HERR = [["mano", "Elegir", "elegir"], ["linea", "Línea", "linea", "Dibujar"], ["rect", "Cuadro", "rect"], ["circulo", "Círculo", "circulo"], ["arco", "Arco", "arco"], ["texto", "Texto", "texto"], ["cota", "Cota", "cota"], ["recortar", "Recortar", "recortar", "Corregir"], ["extender", "Extender", "extender"], ["pluma", "Lápiz", "lapiz"], ["borrar", "Borrar", "borrar"], ["medir", "Medir", "medir", "Topografía"], ["area", "Área", "area"], ["id", "Coord. ID", "mira"], ["punto", "Punto", "punto"], ["perfil", "Perfil", "perfil"]], SOLOM = /* @__PURE__ */ new Set(["punto", "perfil", "linea", "rect", "circulo", "arco", "texto", "cota", "recortar", "extender"]);
-  const GRUPOS = [["mano"], ["pluma"], ["linea"], ["rect", "circulo", "arco"], ["texto", "cota"], ["recortar", "extender"], ["borrar"], ["medir", "area", "id"], ["punto"], ["perfil"]], ult = GRUPOS.map((g) => g[0]);
+  const HERR = [["mano", "Elegir", "elegir"], ["linea", "Línea", "linea", "Dibujar"], ["rect", "Cuadro", "rect"], ["circulo", "Círculo", "circulo"], ["arco", "Arco", "arco"], ["texto", "Texto", "texto"], ["cota", "Cota", "cota"], ["etiqueta", "Etiqueta", "etiqueta"], ["recortar", "Recortar", "recortar", "Corregir"], ["extender", "Extender", "extender"], ["pluma", "Lápiz", "lapiz"], ["borrar", "Borrar", "borrar"], ["medir", "Medir", "medir", "Topografía"], ["area", "Área", "area"], ["id", "Coord. ID", "mira"], ["punto", "Punto", "punto"], ["perfil", "Perfil", "perfil"]], SOLOM = /* @__PURE__ */ new Set(["punto", "perfil", "linea", "rect", "circulo", "arco", "texto", "cota", "etiqueta", "recortar", "extender"]);
+  const GRUPOS = [["mano"], ["pluma"], ["linea"], ["rect", "circulo", "arco"], ["etiqueta"], ["texto", "cota"], ["recortar", "extender"], ["borrar"], ["medir", "area", "id"], ["punto"], ["perfil"]], ult = GRUPOS.map((g) => g[0]);
   const infoH = (id) => HERR.find((q) => q[0] === id), botH = (id, fn, mas) => {
     const [, t, ic] = infoH(id), b = h("button", { className: "ic" + (mas ? " mas" : ""), id: (mas === void 0 ? "v-" : "h-") + id, on: fn }, t);
     b.prepend(icono(ic));
@@ -2895,6 +3073,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   const AYUDA = { medir: "Toca los puntos a medir", area: "Toca los vértices del área", punto: "Toca dónde va el punto", perfil: "Traza el eje del perfil sobre el terreno", linea: "Toca el inicio y los vértices, o escribe una orden", arco: "Toca inicio, un punto intermedio y el final", cota: "Toca los dos extremos y dónde va la cota", recortar: "Toca el tramo que sobra", extender: "Toca cerca del extremo que quieres alargar", rect: "Toca dos esquinas", circulo: "Toca el centro y luego el borde", texto: "Toca dónde va el texto", borrar: "Toca un objeto, una marca o un punto para borrarlo", pluma: "" };
   const ayuda = () => {
     if (util === "mano" || util === "accion" || util === "pluma" || util === "cmd") $("#dato").hidden = true;
+    else if (util === "etiqueta") ayudaEt2();
     else dato2("", AYUDA[util], [["Salir", () => elige2("mano")]]);
   };
   capa.addEventListener("pointerdown", (e) => {
@@ -3159,7 +3338,7 @@ Desnivel ${f3(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
   for (const t of ["gesturestart", "gesturechange", "dblclick"]) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
   const coord = (p) => {
     const [x, y] = op?.vivo || aMundo(p[0] * DPR, p[1] * DPR), g = enModelo() && geoDe(x, y);
-    $("#coord").textContent = `E ${x.toFixed(3)}   N ${y.toFixed(3)}` + (g ? `
+    $("#coord").textContent = `E ${fd(x)}   N ${fd(y)}` + (g ? `
 ${huso()}   ${Geo.texto(g)}` : "");
   };
   const P3 = (p, pt) => ({ E: p[0], N: p[1], Z: pt ? pt.Z : null });
@@ -3228,7 +3407,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
   });
   let bdp;
   const bd = () => bdp ||= new Promise((ok, no) => {
-    const r = indexedDB.open("visor-planos", 1);
+    const r = indexedDB.open(window.__prueba ? "prueba-planos" : "visor-planos", 1);
     r.onupgradeneeded = () => ["lista", "bytes", "trabajo"].forEach((s) => r.result.createObjectStore(s));
     r.onsuccess = () => ok(r.result);
     r.onerror = () => no(r.error);
@@ -3254,7 +3433,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
     clearTimeout(tGu);
     if (!arch) return;
     try {
-      await tx("trabajo", "readwrite", (s) => s.put({ geo: geoZ, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter((c) => !c.ve).map((c) => c.nombre), eds: edsG() }, arch.id));
+      await tx("trabajo", "readwrite", (s) => s.put({ geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter((c) => !c.ve).map((c) => c.nombre), eds: edsG() }, arch.id));
     } catch {
       if (!guardaYa.av) aviso("Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.");
       guardaYa.av = 1;
@@ -3348,6 +3527,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
     }, [h("p", {}, a), h("p", { style: "color:var(--sua);font-size:14px" }, "Detalle: " + d)]);
   };
   async function abreBytes(nombre, buf, id, guarda = true) {
+    if (Respaldo.es(buf)) return leeRespaldo(buf);
     const { cab, dwg, dxf } = tipoDe(nombre, buf);
     if (!dwg && !dxf) {
       if (/\.(csv|txt|pnt|xyz|asc|pts|dat)$/i.test(nombre) || !/[\x00-\x08]/.test(cab)) return importa2(new TextDecoder().decode(buf), nombre);
@@ -3454,6 +3634,113 @@ ${huso()}   ${Geo.texto(g)}` : "");
     const f = e.dataTransfer.files[0];
     if (f) abreBytes(f.name, await f.arrayBuffer());
   });
+  const Respaldo = {
+    M: "PLANOS-RESPALDO-1\n",
+    es: (b) => b.byteLength > 30 && new TextDecoder().decode(new Uint8Array(b, 0, 18)) === Respaldo.M,
+    suma(u) {
+      let a = 1, b = 0;
+      for (let i = 0; i < u.length; ) {
+        const n = Math.min(i + 3800, u.length);
+        for (; i < n; i++) {
+          a += u[i];
+          b += a;
+        }
+        a %= 65521;
+        b %= 65521;
+      }
+      return b * 65536 + a >>> 0;
+    },
+    // Adler-32
+    arma(cab, partes) {
+      const E = new TextEncoder(), j = E.encode(JSON.stringify(cab)), t = new Uint8Array(12);
+      new DataView(t.buffer).setUint32(0, j.length);
+      new DataView(t.buffer).setUint32(4, Respaldo.suma(j));
+      return new Blob([Respaldo.M, t, j, ...partes]);
+    },
+    abre(b) {
+      const D = new DataView(b), n = D.getUint32(18), s = D.getUint32(22);
+      if (30 + n > b.byteLength) throw new Error("corto");
+      const j = new Uint8Array(b, 30, n);
+      if (Respaldo.suma(j) !== s) throw new Error("dañado");
+      const c = JSON.parse(new TextDecoder().decode(j));
+      let p = 30 + n;
+      for (const q of c.planos) if (q.largo != null) {
+        if (p + q.largo > b.byteLength) throw new Error("corto");
+        q.bytes = b.slice(p, p + q.largo);
+        if (Respaldo.suma(new Uint8Array(q.bytes)) !== q.suma) throw new Error("dañado");
+        p += q.largo;
+      }
+      return c;
+    }
+  };
+  async function guardaRespaldo() {
+    try {
+      await guardaYa();
+      carga("Armando el respaldo", 0.1);
+      const l = await recientes(), planos = [], partes = [];
+      for (const [i, a] of l.entries()) {
+        carga("Armando el respaldo", 0.1 + 0.85 * i / l.length);
+        const b = a.solo ? null : await tx("bytes", "readonly", (s) => s.get(a.id)), t = await tx("trabajo", "readonly", (s) => s.get(a.id));
+        planos.push({ ficha: a, trabajo: t || null, ...b ? { largo: b.byteLength, suma: Respaldo.suma(new Uint8Array(b)) } : {} });
+        if (b) partes.push(new Blob([b]));
+      }
+      carga(null);
+      if (!planos.length) return aviso("Todavía no hay planos que respaldar");
+      const f = /* @__PURE__ */ new Date(), d = (n) => String(n).padStart(2, "0"), sin = planos.filter((p) => p.largo == null && !p.ficha.solo).length;
+      await baja(`Respaldo Planos ${f.getFullYear()}-${d(f.getMonth() + 1)}-${d(f.getDate())} ${d(f.getHours())}${d(f.getMinutes())}.planos`, Respaldo.arma({ v: 1, fecha: Date.now(), conf, planos }, partes));
+      guard("respaldo", Date.now());
+      if (panelAct === "archivos") abre2("archivos");
+      if (sin) aviso(`${sin} planos antiguos van sin su archivo original, solo con tus puntos y cambios`, 6e3);
+    } catch (e) {
+      console.error(e);
+      carga(null);
+      aviso("No se pudo armar el respaldo");
+    }
+  }
+  async function leeRespaldo(b) {
+    let c;
+    try {
+      if (!Respaldo.es(b)) return aviso("Ese archivo no es un respaldo de Planos");
+      c = Respaldo.abre(b);
+    } catch (e) {
+      console.error(e);
+      return aviso("El respaldo está incompleto o dañado. No cambié nada.", 6e3);
+    }
+    const hay = new Set((await recientes()).map((a) => a.id)), rep = c.planos.filter((p) => hay.has(p.ficha.id)).length;
+    dialogo2(
+      "Recuperar respaldo",
+      rep ? [["m", `${rep} de estos planos ya están en el iPad`, "n", "select", [["n", "Dejar los del iPad"], ["s", "Cambiarlos por los del respaldo"]]]] : [],
+      "Recuperar",
+      (r) => {
+        (async () => {
+          try {
+            await guardaYa();
+            clearTimeout(tGu);
+            let n = 0;
+            for (const p of c.planos) {
+              const id = p.ficha.id;
+              if (hay.has(id) && r.m !== "s") continue;
+              if (p.trabajo) await tx("trabajo", "readwrite", (s) => s.put(p.trabajo, id));
+              if (p.bytes) await tx("bytes", "readwrite", (s) => s.put(p.bytes, id));
+              await tx("lista", "readwrite", (s) => s.put(p.ficha, id));
+              if (arch?.id === id) arch = null;
+              n++;
+            }
+            if (!arch) {
+              const a = (await recientes())[0];
+              if (a) await reabre(a);
+            }
+            abre2("archivos");
+            aviso(n === 1 ? "1 plano recuperado" : `${n} planos recuperados`);
+          } catch (e) {
+            console.error(e);
+            aviso("No cupo todo el respaldo en el iPad. Lo que ya tenías sigue ahí.", 6e3);
+          }
+        })();
+      },
+      h("p", {}, `Trae ${c.planos.length} planos, guardados el ${new Date(c.fecha).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" })}.`)
+    );
+  }
   const numero = (s) => {
     const x = parseFloat(String(s).trim().replace(",", "."));
     return isNaN(x) ? null : x;
@@ -3469,6 +3756,12 @@ ${huso()}   ${Geo.texto(g)}` : "");
     }
     return malla;
   };
+  const DECS = [[3, "Milímetro"], [2, "Centímetro"], [1, "Decímetro"], [0, "Metro"]], elegirC = (id, t, k, ops) => h("div", {}, h("label", { htmlFor: id }, t), h("select", { id, onchange: (e) => {
+    conf[k] = typeof ops[0][0] === "number" ? +e.target.value : e.target.value;
+    guardaConf();
+    ayuda();
+    red();
+  } }, ops.map(([x, q]) => h("option", { value: x, selected: x === conf[k] }, q))));
   const TIT = { comandos: "Comandos", cotejar: "Cotejar", puntos: "Puntos", superficie: "Terreno", capas: "Capas", buscar: "Buscar texto", exportar: "Exportar", ajustes: "Ajustes", info: "Detalle", archivos: "Recientes", perfil: "Perfiles y secciones", replanteo: "Replanteo" };
   $("#cerrar").onclick = cierra2;
   document.querySelectorAll("[data-panel]").forEach((b) => b.onclick = () => panelAct === b.dataset.panel ? cierra2() : abre2(b.dataset.panel));
@@ -3613,14 +3906,14 @@ ${huso()}   ${Geo.texto(g)}` : "");
       } }, v0 && h("option", { value: "" }, v0), ns.map((p) => h("option", { value: p.n, selected: p.n === val }, p.n + " " + p.c)));
       const z0 = A ? Topo.azimut(E, A) : 0, fs = puntos.filter((p) => p !== E && p !== A).map((p) => {
         const r = Topo.inverso(E, p);
-        return [p.n, Topo.gms((r.z - z0 + 360) % 360), f3(m(r.d)), r.dz == null ? "" : f3(m(r.dz)), p.c];
+        return [p.n, angT((r.z - z0 + 360) % 360), f3(m(r.d)), r.dz == null ? "" : f3(m(r.dz)), p.c];
       });
       return [
         h("label", { htmlFor: "rE" }, "Estación"),
         selec("rE", E.n, (x) => est = x),
         h("label", { htmlFor: "rA" }, "Vista atrás"),
         selec("rA", A?.n, (x) => atr = x, "Sin vista atrás (azimut desde el norte)"),
-        h("p", {}, A ? `Ángulo a la derecha desde ${A.n}. Azimut de la vista atrás: ${Topo.gms(z0)}` : "Ángulo: azimut desde el norte."),
+        h("p", {}, A ? `Ángulo a la derecha desde ${A.n}. Azimut de la vista atrás: ${angT(z0)}` : "Ángulo: azimut desde el norte."),
         bot("Exportar CSV", () => baja("replanteo.csv", `Punto,Angulo,Distancia,Desnivel,Codigo
 ` + fs.map((f) => f.map((x) => /[",]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x).join(",")).join("\n"))),
         h("div", { className: "scroll" }, tabla(["Punto", "Ángulo", "Dist.", "Desnivel"], fs.slice(0, 200).map((f) => f.slice(0, 4))))
@@ -3698,6 +3991,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
       h("label", { htmlFor: "aU" }, "Unidad del dibujo"),
       h("select", { id: "aU", onchange: (e) => {
         und = +e.target.value;
+        undOk = true;
         guardaLuego();
         red();
       } }, Object.entries(UND).map(([k, x]) => h("option", { value: k, selected: +k === und }, x[0]))),
@@ -3705,7 +3999,9 @@ ${huso()}   ${Geo.texto(g)}` : "");
       h("h3", {}, "Coordenadas y ángulos"),
       h("div", { className: "dos" }, h("div", {}, h("label", { htmlFor: "aH" }, "Huso UTM"), h("select", { id: "aH", onchange: (e) => ponHuso(+e.target.value, geoZ.s) }, Array.from({ length: 60 }, (_, i) => h("option", { value: i + 1, selected: i + 1 === geoZ.h }, String(i + 1))))), h("div", {}, h("label", { htmlFor: "aS" }, "Hemisferio"), h("select", { id: "aS", onchange: (e) => ponHuso(geoZ.h, e.target.value === "S") }, [["S", "Sur"], ["N", "Norte"]].map(([k, t]) => h("option", { value: k, selected: k === "S" === geoZ.s }, t))))),
       h("p", {}, "Datum WGS84, que coincide con SIRGAS para este uso. Los planos en PSAD56 o SAD69 darán latitud y longitud corridas."),
-      h("label", { htmlFor: "aA" }, "Ángulos en la línea de comandos"),
+      h("div", { className: "dos" }, elegirC("aG", "Ángulos", "grad", [["sex", "360° (° ′ ″)"], ["cen", "400 (centesimal)"]]), elegirC("aD", "Decimales en pantalla", "dec", DECS), elegirC("aE", "En cotas y etiquetas", "decE", DECS)),
+      h("p", {}, "Los decimales solo cambian lo que se muestra: el dibujo y los archivos guardan todo."),
+      h("label", { htmlFor: "aA" }, "Origen de los ángulos en la línea de comandos"),
       h("select", { id: "aA", onchange: (e) => {
         conf.ang = e.target.value;
         guardaConf();
@@ -3754,7 +4050,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
         }
         Promise.all(["lista", "bytes", "trabajo"].map((s) => tx(s, "readwrite", (k) => k.delete(a.id)))).then(() => abre2("archivos"));
       }, h("p", {}, "También se borran sus puntos y marcas guardados en este iPad.")) }, icono("x")))), r.length ? "" : h("p", {}, "Aquí aparecerán los planos que abras.")));
-      return [h("div", { className: "fil" }, bot("Plano nuevo", planoNuevo, "pri")), L, bot("Ver el lote de ejemplo", async () => {
+      return [h("div", { className: "fil" }, bot("Plano nuevo", planoNuevo, "pri")), L, h("h3", {}, "Respaldo"), h("p", {}, guard("respaldo") ? "Último respaldo: " + new Date(guard("respaldo")).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" }) : "Todavía no has guardado ningún respaldo."), h("div", { className: "fil" }, bot("Guardar respaldo", guardaRespaldo), bot("Recuperar respaldo", () => elegirPara((n, b) => leeRespaldo(b)))), h("p", {}, "Un solo archivo con todos tus planos, puntos y cambios. Guárdalo en iCloud Drive."), bot("Ver el lote de ejemplo", async () => {
         await guardaYa();
         ejemplo();
       })];
@@ -3812,7 +4108,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
         const fs = s.p.map((p, i) => {
           const j = (i + 1) % s.p.length, r = Topo.inverso({ E: p[0], N: p[1] }, { E: s.p[j][0], N: s.p[j][1] });
           per += r.d;
-          return [`${no(i)}–${no(j)}`, Topo.rumbo(r.z), f3(m(r.d)), f3(p[1]), f3(p[0])];
+          return [`${no(i)}–${no(j)}`, rumT(r.z), f3(m(r.d)), f3(p[1]), f3(p[0])];
         });
         return [h("p", { className: "gran" }, sup2(Topo.area(s.p))), lista({ Hectáreas: (Topo.area(s.p) * (UND[und]?.[1] || 1) ** 2 / 1e4).toFixed(4), Perímetro: largo(per) }), h("h3", {}, "Cuadro de construcción"), h("div", { className: "scroll" }, tabla(["Lado", "Rumbo", "Distancia", "Norte", "Este"], fs)), h("div", { className: "fil" }, bot("Exportar CSV", () => baja("cuadro.csv", "Lado,Rumbo,Distancia,Norte,Este\n" + fs.map((f) => f.map((x) => `"${x.replace(/"/g, '""')}"`).join(",")).join("\n")), "pri"), bor)];
       }
@@ -3830,8 +4126,8 @@ ${huso()}   ${Geo.texto(g)}` : "");
         }
         if (e.type === "LINE") {
           const r = Topo.inverso({ E: p[0], N: p[1] }, { E: p[2], N: p[3] });
-          o.Azimut = Topo.gms(r.z);
-          o.Rumbo = Topo.rumbo(r.z);
+          o.Azimut = angT(r.z);
+          o.Rumbo = rumT(r.z);
         }
         if (e.elevation) o.Elevación = f3(e.elevation);
       }
@@ -3840,7 +4136,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
         if (e.type === "CIRCLE") o.Área = sup2(Math.PI * e.radius ** 2);
         else o.Longitud = largo(e.radius * ((e.endAngle - e.startAngle + 4 * Math.PI) % (2 * Math.PI)));
       }
-      if (e.measurement) o.Medida = e.dimensionType % 32 === 2 || e.dimensionType % 32 === 5 ? Topo.gms(e.measurement * 180 / Math.PI) : largo(e.measurement);
+      if (e.measurement) o.Medida = e.dimensionType % 32 === 2 || e.dimensionType % 32 === 5 ? angT(e.measurement * 180 / Math.PI) : largo(e.measurement);
       const q = e.position || e.insertionPoint;
       if (q && /POINT|INSERT/.test(e.type)) {
         o.Norte = f3(q.y);
@@ -3964,6 +4260,44 @@ ${huso()}   ${Geo.texto(g)}` : "");
     }
     return o;
   };
+  const ETC = "ETIQUETAS", etAlto = () => etH || (etH = altoTexto());
+  const vertsDe = (e) => e.extrusionDirection?.z < -0.5 || e.M ? null : e.type === "LINE" ? { v: [e.startPoint, e.endPoint], cer: false } : /^(LWPOLYLINE|POLYLINE2D|POLYLINE3D)$/.test(e.type) && e.vertices ? { v: e.vertices.filter((q) => e.type === "LWPOLYLINE" || !(q.flag & 16)), cer: !!(e.flag & (e.type === "LWPOLYLINE" ? 512 : 1)) } : null;
+  const tramosDe = (R) => {
+    const o = [], n = R.v.length;
+    for (let i = 0; i < (R.cer ? n : n - 1); i++) {
+      const t = tramo2(R.v[i], R.v[(i + 1) % n]);
+      if (t) o.push(t);
+    }
+    return o;
+  };
+  const areaDe = (R) => {
+    let s = 0;
+    const v2 = R.v, n = v2.length;
+    for (let i = 0; i < n; i++) {
+      const a = v2[i], b = v2[(i + 1) % n];
+      s += ((a.x - v2[0].x) * (b.y - v2[0].y) - (b.x - v2[0].x) * (a.y - v2[0].y)) / 2 + (tramo2(a, b)?.s || 0);
+    }
+    return Math.abs(s);
+  };
+  const aSeg = (x, y, a, b) => {
+    const u = b[0] - a[0], w = b[1] - a[1], L = u * u + w * w, t = L ? Math.max(0, Math.min(1, ((x - a[0]) * u + (y - a[1]) * w) / L)) : 0;
+    return Math.hypot(a[0] + t * u - x, a[1] + t * w - y);
+  };
+  const aTramo = (x, y, t) => {
+    let d = Infinity;
+    for (let i = 1; i < t.p.length; i++) d = Math.min(d, aSeg(x, y, t.p[i - 1], t.p[i]));
+    return d;
+  };
+  const adentro = (x, y, p) => {
+    let s = false;
+    for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) s = !s;
+    return s;
+  };
+  const derecho = (g) => {
+    g = Math.atan2(Math.sin(g), Math.cos(g));
+    return g > Math.PI / 2 + 1e-6 ? g - Math.PI : g <= -Math.PI / 2 + 1e-6 ? g + Math.PI : g;
+  };
+  const textoC = (p, s, g = 0) => ({ ...textoEnt(p, s, etAlto(), g), halign: 1 }), num2 = (x) => x.toFixed(conf.decE);
   const aplicaM = (M, copia2) => {
     if (copia2) {
       const l = grupo.map((e) => copiaDe(e, M));
@@ -4054,6 +4388,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
     const q = String(s).toUpperCase().replace(/,/g, ".").trim(), r = q.match(/^([NS])\s*(.+?)\s*([EWO])$/), n = (r ? r[2] : q).match(/\d+(\.\d+)?/g);
     if (!n) return null;
     let g = +n[0] + (+n[1] || 0) / 60 + (+n[2] || 0) / 3600;
+    if (n.length === 1 && (/G/.test(q) || cen() && !/°/.test(q))) g *= 0.9;
     if (/^-/.test(q)) g = -g;
     if (r) g = r[1] === "N" ? r[3] === "E" ? g : 360 - g : r[3] === "E" ? 180 - g : 180 + g;
     return g;
@@ -4329,6 +4664,8 @@ ${x}
       d.onclose?.();
     };
   }
+  navigator.storage?.persist?.().catch(() => {
+  });
   tema();
   marcaH2();
   ponDedo(conf.dedo);
