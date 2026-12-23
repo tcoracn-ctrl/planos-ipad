@@ -144,7 +144,7 @@ function lupa() {
   const an = W / DPR; L.style.left = Math.max(4, Math.min(an - 144, x - 70)) + 'px'; L.style.top = (y > 190 ? y - 190 : y + 60) + 'px';
 }
 const oro = new ResizeObserver(() => { const r = $('#lienzo').getBoundingClientRect(); W = Math.max(1, RM(r.width * DPR)); HH = Math.max(1, RM(r.height * DPR)); [base, capa, copia].forEach(c => { c.width = W; c.height = HH; }); vb = null; pinta(); });
-const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => 54 * DPR, ABA = () => $('#cmd').hidden || panelAct === 'perfil' ? ARR() : (62 + $('#cmd').offsetHeight + 6) * DPR;
+const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => (pest.length ? 96 : 54) * DPR, ABA = () => $('#cmd').hidden || panelAct === 'perfil' ? ARR() : (62 + $('#cmd').offsetHeight + 6) * DPR;
 function encaja(b, mar = .08) { if (!b) return; const w = Math.max(b[2] - b[0], 1e-6), a = Math.max(b[3] - b[1], 1e-6); Object.assign(v(), { x: (b[0] + b[2]) / 2, y: (b[1] + b[3]) / 2, k: Math.min((W - IZQ()) / w, (HH - ARR() - ABA()) / a) * (1 - 2 * mar) }); v().x -= IZQ() / 2 / v().k; v().y -= (ABA() - ARR()) / 2 / v().k; if (panelAct === 'perfil') { const f = (HH * .44 - ARR()) / (HH - ARR() * 2); v().k *= f; v().y -= (HH * .25) / v().k; } red(); }
 function verTodo() {
   let b = Motor.limites(H()); if (enModelo() && puntos.length) for (const p of puntos) b = b ? [Math.min(b[0], p.E), Math.min(b[1], p.N), Math.max(b[2], p.E), Math.max(b[3], p.N)] : [p.E, p.N, p.E, p.N];
@@ -299,10 +299,36 @@ addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tag
 
 let bdp; const bd = () => bdp ||= new Promise((ok, no) => { const r = indexedDB.open(window.__prueba ? 'prueba-planos' : 'visor-planos', 1); r.onupgradeneeded = () => ['lista', 'bytes', 'trabajo'].forEach(s => r.result.createObjectStore(s)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const tx = async (s, modo, f) => { const b = await bd(); return new Promise((ok, no) => { const t = b.transaction(s, modo), r = f(t.objectStore(s)); t.oncomplete = () => ok(r?.result); t.onerror = t.onabort = () => no(t.error); }); };
-const edsG = () => { const l = ents(), S = new Set(l.map(e => e.handle)); return { bor: dib.orig.filter(e => !S.has(e.handle)).map(e => e.handle), cam: l.filter(e => e.ed && !e.ed.nueva), nue: l.filter(e => e.ed?.nueva), capas: dib.capas.filter(c => c.nueva).map(c => [c.nombre, c.aci]), capaAct }; };
+const edsG = () => { const l = ents(), S = new Set(l.map(e => e.handle)); return { bor: dib.orig.filter(e => !S.has(e.handle)).map(e => e.handle), cam: l.filter(e => e.ed && !e.ed.nueva), nue: l.filter(e => e.ed?.nueva), capas: dib.capas.filter(c => c.nueva).map(c => [c.nombre, c.aci, c.rgb]), capaAct }; };
 let tGu; const guardaLuego = () => { clearTimeout(tGu); tGu = setTimeout(guardaYa, 500); };
-async function guardaYa() { clearTimeout(tGu); if (!arch) return; try { await tx('trabajo', 'readwrite', s => s.put({ geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter(c => !c.ve).map(c => c.nombre), eds: edsG() }, arch.id)); } catch { if (!guardaYa.av) aviso('Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.'); guardaYa.av = 1; } }
+async function guardaYa() { clearTimeout(tGu); if (!arch) return; try { await tx('trabajo', 'readwrite', s => s.put({ vista: { hoja, vs: vistas }, geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter(c => !c.ve).map(c => c.nombre), eds: edsG() }, arch.id)); } catch { if (!guardaYa.av) aviso('Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.'); guardaYa.av = 1; } }
 addEventListener('visibilitychange', () => { if (document.hidden) guardaYa(); });
+
+// ---------- Pestañas: varios planos a mano. En memoria quedan solo los livianos; los pesados se vuelven a cargar al tocarlos
+let pest = guard('pest') || [], previo = null, saltando = false; const vivos = new Map(), TOPEV = 6e6;
+const pesoDe = a => !a || a.solo ? 0 : (a.tam || 0) / (a.dxf ? 5 : 1);
+function podaVivos(mas = 0) { const l = [...vivos].filter(([, q]) => pesoDe(q.arch)); let t = pesoDe(arch) + mas + l.reduce((s, [, q]) => s + pesoDe(q.arch), 0), n = l.length + (pesoDe(arch) ? 1 : 0) + (mas ? 1 : 0); for (const [id, q] of l) { if (t <= TOPEV || n < 2) break; vivos.delete(id); t -= pesoDe(q.arch); n--; } }
+function guardaVivo(id) { if (dib && arch && arch.id !== id) { vivos.delete(arch.id); vivos.set(arch.id, { dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace, capaAct }); previo = arch.id; } }
+function pintaPest() {
+  if (arch) guard('ult', arch.id);
+  const z = $('#pest'); document.body.classList.toggle('conpest', pest.length > 0); z.hidden = !pest.length;
+  z.replaceChildren(...pest.map(p => { const si = arch?.id === p.id, b = h('button', { className: 'pt', title: p.nombre, 'aria-pressed': si, on: () => activa(p.id) }, h('span', {}, p.nombre)); return h('div', { className: 'pes' + (si ? ' si' : '') }, b, si && pest.length > 1 && h('button', { className: 'px', 'aria-label': 'Cerrar la pestaña ' + p.nombre, on: () => cierraPest(p.id) }, icono('x'))); }), h('button', { className: 'pmas', 'aria-label': 'Abrir otro plano o crear uno', on: () => abre('archivos') }, '+'));
+  z.querySelector('.si')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+}
+function sumaPest(a) { if (a) { const q = pest.find(p => p.id === a.id); if (q) q.nombre = a.nombre; else pest = [...pest, { id: a.id, nombre: a.nombre }].slice(-8); guard('pest', pest); } pintaPest(); }
+function quitaPest(id) { pest = pest.filter(p => p.id !== id); vivos.delete(id); if (previo === id) previo = null; guard('pest', pest); pintaPest(); }
+async function cierraPest(id) { const i = pest.findIndex(p => p.id === id), o = pest[i + 1] || pest[i - 1]; if (!o) return; if (arch?.id === id) { await activa(o.id); if (arch?.id === id) return; } quitaPest(id); }
+async function activa(id, tras) {
+  if (saltando) return; if (arch?.id === id) return void tras?.(); saltando = true;
+  try {
+    Cmd.cancela(true); await guardaYa(); const q = vivos.get(id);
+    if (q) {
+      cierra(); guardaVivo(id); vivos.delete(id); $('#aviso').hidden = true; cot = prop = null; grupo = []; op = sel = null; ({ dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace } = q); ejeS = null; cotasD = null; vb = null; podaVivos();
+      $('#titulo').textContent = arch.nombre; $('#hojas').replaceChildren(...dib.hojas.map((k, i) => h('button', { on: () => ponHoja(i) }, k.nombre))); const hj = hoja; elige('mano'); ponHoja(hj); nuevosPuntos(); botones(); ponCapa(q.capaAct); pintaPest(); redTodo();
+    } else { const a = (await recientes()).find(k => k.id === id); if (!a) { quitaPest(id); return aviso('Ese plano ya no está en Recientes'); } await reabre(a); }
+  } finally { saltando = false; }
+  if (arch?.id === id) tras?.();
+}
 
 // ---------- Abrir
 const carga = (t, f) => { const c = $('#carga'); c.hidden = !t; c.firstElementChild.textContent = t || ''; if (f != null) c.querySelector('i').style.width = f * 100 + '%'; };
@@ -335,13 +361,14 @@ async function lee(datos, dxf, aDxf) {
 }
 const VACIO = { capas: [], bloques: [], tipos: [], hojas: [], entidades: [], cab: { INSUNITS: 6, LTSCALE: 1 } };
 function pon(db, a, t) {
-  $('#aviso').hidden = true; Cmd.cancela(true); geoZ = t?.geo?.ok ? t.geo : { ...(conf.geo || HUSO0), ok: 0 }; undOk = !!t?.undOk; etH = t?.etH || null; cierra(); cot = prop = null; grupo = []; dib = Motor.construye(db); dib.orig = dib.hojas[0].ents; arch = a; hoja = 0; vb = null; pila = []; rehace = []; sel = eje = op = null; vistas = dib.hojas.map(() => ({ x: 0, y: 0, k: 1 }));
+  $('#aviso').hidden = true; Cmd.cancela(true); guardaVivo(a?.id); vivos.delete(a?.id); geoZ = t?.geo?.ok ? t.geo : { ...(conf.geo || HUSO0), ok: 0 }; undOk = !!t?.undOk; etH = t?.etH || null; cierra(); cot = prop = null; grupo = []; dib = Motor.construye(db); dib.orig = dib.hojas[0].ents; arch = a; hoja = 0; vb = null; pila = []; rehace = []; sel = eje = op = null; vistas = dib.hojas.map(() => ({ x: 0, y: 0, k: 1 }));
   puntos = t?.puntos || []; marcas = t?.marcas || []; sup = { on: false, paso: 1, lado: 0, ...t?.sup }; eje = t?.eje || null; pf = { ...PF, ...t?.pf }; ejeS = null; cotasD = null; und = t?.und || (UND[db.cab.INSUNITS] ? db.cab.INSUNITS : 6); const pulg = !undOk && (und === 1 || und === 2); if (pulg) und = 6; // la plantilla de AutoCAD dice pulgadas aunque se dibuje en metros
   const ed = t?.eds; if (ed) { ed.capas.forEach(c => dib.nuevaCapa(...c)); const B = new Set(ed.bor), C = new Map(ed.cam.map(e => [e.handle, e])); ponEnts([...dib.orig.filter(e => !B.has(e.handle)).map(e => C.get(e.handle) || e), ...ed.nue]); }
   if (t?.ocultas) dib.capas.forEach(c => c.ve = !t.ocultas.includes(c.nombre));
   dib.hojas.forEach((_, i) => { hoja = i; const s = puntos; if (i) puntos = []; verTodo(); puntos = s; }); hoja = 0; $('#titulo').textContent = a?.nombre || 'Lote de ejemplo';
   $('#hojas').replaceChildren(...dib.hojas.map((q, i) => h('button', { on: () => ponHoja(i) }, q.nombre))); ponHoja(0); nuevosPuntos(); elige('mano'); botones(); ponCapa(ed && dib.capas.some(c => c.nombre === ed.capaAct) ? ed.capaAct : db === VACIO ? '0' : dib.capas[0]?.nombre && dib.capas.some(c => c.nombre === '0') ? '0' : dib.capas[0]?.nombre || '0');
-  document.body.classList.remove('vacio');
+  if (t?.vista?.vs?.length === vistas.length) { vistas = t.vista.vs.map(q => ({ ...q })); ponHoja(t.vista.hoja || 0); }
+  document.body.classList.remove('vacio'); podaVivos(); sumaPest(a);
   const NOM = { '3DSOLID': 'sólidos 3D', REGION: 'regiones', IMAGE: 'imágenes', OLE2FRAME: 'objetos incrustados' }, fal = Object.entries(dib.faltan); 
   if (dib.cortado) aviso('El plano es enorme: se muestra una parte'); else if (fal.length) aviso('No se muestran: ' + fal.map(([k, n]) => `${n} ${NOM[k] || k}`).join(', '));
   const nota = [pulg && 'El archivo dice pulgadas, pero lo leo en metros. Se cambia en Ajustes.', revisaHuso()].filter(Boolean).join(' '); if (nota) setTimeout(() => aviso(nota, 7000), dib.cortado || fal.length ? 4000 : 0);
@@ -350,6 +377,10 @@ function ponHoja(i) { hoja = i; op = null; sel = null; grupo = []; if (util === 
 const tipoDe = (nombre, buf) => { const cab = new TextDecoder('latin1').decode(buf.slice(0, 2048)), dwg = /^AC1\d|^AC\d\./.test(cab), dxf = !dwg && (/\.dxf$/i.test(nombre) || /^\s*0\s+SECTION/.test(cab) || cab.startsWith('AutoCAD Binary DXF')); return { cab, dwg, dxf }; };
 const conIds = buf => { const c = new TextDecoder('latin1').decode(buf.slice(0, 4096)); if (c.startsWith('AutoCAD Binary') || /AC10(1[2-9]|[2-9]\d)/.test(c)) return buf; const t = Dxf.conIds(aBin(buf)); return t ? deBin(t).buffer : buf; };
 const avisoLargo = (t, a, d) => { dialogo(t, [], 'Entendido', () => {}, [h('p', {}, a), h('p', { style: 'color:var(--sua);font-size:14px' }, 'Detalle: ' + d)]); };
+function ponColores(db, C) { // colores reales de un DXF (los de QGIS), que el lector no trae
+  const pinta = e => { const c = C.obj.get(String(e.handle).toUpperCase()); if (c != null) { e.color = c; e.colorIndex = Motor.aciDe(c); } };
+  db.entidades.forEach(pinta); db.bloques.forEach(b => (b.entities || []).forEach(pinta)); for (const l of db.capas) { const c = C.capa.get(l.name.toUpperCase()); if (c != null) { l.color = c; l.colorIndex = Motor.aciDe(c) * (l.colorIndex < 0 ? -1 : 1); } }
+}
 async function abreBytes(nombre, buf, id, guarda = true) {
   if (Respaldo.es(buf)) return leeRespaldo(buf);
   const { cab, dwg, dxf } = tipoDe(nombre, buf);
@@ -359,9 +390,9 @@ async function abreBytes(nombre, buf, id, guarda = true) {
   }
   await guardaYa(); if (dxf) { id ||= nombre + '|' + buf.byteLength; buf = conIds(buf); } carga('Abriendo ' + nombre, .05); guard('abriendo', nombre);
   try {
-    const t0 = performance.now(), copiaB = guarda ? buf.slice(0) : null, db = await lee(buf, dxf); if (!db.capas.length && !db.entidades.length) throw new Error('El archivo no contiene un dibujo legible'); carga('Dibujando', .95); await new Promise(r => setTimeout(r, 30));
+    podaVivos(buf.byteLength / (dxf ? 5 : 1)); const cols = dxf ? Dxf.colores(buf) : null, t0 = performance.now(), copiaB = guarda ? buf.slice(0) : null, db = await lee(buf, dxf); if (cols) ponColores(db, cols); if (!db.capas.length && !db.entidades.length) throw new Error('El archivo no contiene un dibujo legible'); carga('Dibujando', .95); await new Promise(r => setTimeout(r, 30));
     id ||= nombre + '|' + buf.byteLength; let t = null; try { t = await tx('trabajo', 'readonly', s => s.get(id)); } catch {}
-    pon(db, { id, nombre, dxf, buf: copiaB && copiaB.byteLength < 3e6 ? copiaB : null }, t);
+    pon(db, { id, nombre, dxf, tam: buf.byteLength, buf: copiaB && copiaB.byteLength < 3e6 ? copiaB : null }, t);
     if (copiaB) try { await tx('bytes', 'readwrite', s => s.put(copiaB, id)); await tx('lista', 'readwrite', s => s.put({ id, nombre, tam: copiaB.byteLength, fecha: Date.now() }, id)); await poda(); } catch { arch.buf = copiaB; aviso('El plano se abrió, pero no cabe en Recientes'); }
     else tx('lista', 'readwrite', s => s.put({ id, nombre, tam: buf.byteLength, fecha: Date.now() }, id)).catch(() => {});
   } catch (e) { console.error(e); avisoLargo('No se pudo abrir ' + nombre, /memory/i.test(e.message) ? 'El plano no cabe en la memoria del iPad. Límpialo con PURGE o divídelo.' : 'Prueba a guardarlo como DWG 2013 o como DXF de texto.', (e.message || e) + ', ' + (buf.byteLength / 1048576).toFixed(1) + ' MB'); }
@@ -396,7 +427,7 @@ async function leeRespaldo(b) {
   let c; try { if (!Respaldo.es(b)) return aviso('Ese archivo no es un respaldo de Planos'); c = Respaldo.abre(b); } catch (e) { console.error(e); return aviso('El respaldo está incompleto o dañado. No cambié nada.', 6000); }
   const hay = new Set((await recientes()).map(a => a.id)), rep = c.planos.filter(p => hay.has(p.ficha.id)).length;
   dialogo('Recuperar respaldo', rep ? [['m', `${rep} de estos planos ya están en el iPad`, 'n', 'select', [['n', 'Dejar los del iPad'], ['s', 'Cambiarlos por los del respaldo']]]] : [], 'Recuperar', r => { (async () => {
-    try { await guardaYa(); clearTimeout(tGu); let n = 0; for (const p of c.planos) { const id = p.ficha.id; if (hay.has(id) && r.m !== 's') continue; if (p.trabajo) await tx('trabajo', 'readwrite', s => s.put(p.trabajo, id)); if (p.bytes) await tx('bytes', 'readwrite', s => s.put(p.bytes, id)); await tx('lista', 'readwrite', s => s.put(p.ficha, id)); if (arch?.id === id) arch = null; n++; }
+    try { await guardaYa(); clearTimeout(tGu); vivos.clear(); let n = 0; for (const p of c.planos) { const id = p.ficha.id; if (hay.has(id) && r.m !== 's') continue; if (p.trabajo) await tx('trabajo', 'readwrite', s => s.put(p.trabajo, id)); if (p.bytes) await tx('bytes', 'readwrite', s => s.put(p.bytes, id)); await tx('lista', 'readwrite', s => s.put(p.ficha, id)); if (arch?.id === id) arch = null; n++; }
       if (!arch) { const a = (await recientes())[0]; if (a) await reabre(a); } abre('archivos'); aviso(n === 1 ? '1 plano recuperado' : `${n} planos recuperados`);
     } catch (e) { console.error(e); aviso('No cupo todo el respaldo en el iPad. Lo que ya tenías sigue ahí.', 6000); } })(); },
     h('p', {}, `Trae ${c.planos.length} planos, guardados el ${new Date(c.fecha).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' })}.`));
@@ -481,7 +512,7 @@ const PAN = {
   cotejar() {
     const G = bs => bs.length ? bs : null, ir = p => { if (!enModelo()) ponHoja(0); irA((p.b[0] + p.b[2]) / 2, (p.b[1] + p.b[3]) / 2, Math.max(p.b[2] - p.b[0], p.b[3] - p.b[1], 1 / (UND[und]?.[1] || 1)) * 4); }, col = (c, t) => h('div', { className: 'it' }, h('i', { style: 'background:' + c }), h('div', {}, t)), difs = (S, pr, t) => { const o = []; for (const p of pr) if (p.k !== 'r' && S.has(p.e) && !o.some(q => q.e === p.e)) { o.push(p); if (o.length > 59) break; } return o.map(p => h('button', { className: 'it', on: () => ir(p) }, h('div', {}, NOMT[p.e?.type] || p.e?.type, h('small', {}, `${t}, capa ${p.l.nombre}`)))); };
     const P = [h('h3', { style: 'margin-top:4px' }, 'Con otra versión del plano')];
-    if (!cot) P.push(h('p', {}, 'Abre otro DWG o DXF y verás en color lo que cambió respecto al que tienes delante.'), bot('Elegir el otro plano', () => elegirPara(async (n, b) => { const t = tipoDe(n, b); if (!t.dwg && !t.dxf) return aviso('Elige un plano DWG o DXF'); carga('Abriendo ' + n, .05); try { const o = Motor.construye(await lee(b, t.dxf)); if (!enModelo()) ponHoja(0); cot = { nombre: n, prims: o.hojas[0].prims, solo: false }; coteja(); redTodo(); abre('cotejar'); } catch (e) { console.error(e); aviso('No se pudo abrir ' + n); } carga(null); }), 'pri'));
+    if (!cot) P.push(h('p', {}, 'Abre otro DWG o DXF y verás en color lo que cambió respecto al que tienes delante.'), bot('Elegir el otro plano', () => elegirPara(async (n, b) => { const t = tipoDe(n, b); if (!t.dwg && !t.dxf) return aviso('Elige un plano DWG o DXF'); carga('Abriendo ' + n, .05); try { const cols = t.dxf ? Dxf.colores(b) : null, db = await lee(b, t.dxf); if (cols) ponColores(db, cols); const o = Motor.construye(db); if (!enModelo()) ponHoja(0); cot = { nombre: n, prims: o.hojas[0].prims, solo: false }; coteja(); redTodo(); abre('cotejar'); } catch (e) { console.error(e); aviso('No se pudo abrir ' + n); } carga(null); }), 'pri'));
     else P.push(col('#2f9fe8', `${cot.mas.size} solo en este plano`), col('#ee5a3d', `${cot.menos.size} solo en ${cot.nombre}`), col('#8b938e', `${cot.igual} iguales en los dos`), sw('cS', 'Ver solo las diferencias', cot.solo, x => { cot.solo = x; redTodo(); }), h('div', { className: 'fil' }, bot('Terminar', () => { cot = null; redTodo(); abre('cotejar'); })), !cot.igual && h('p', {}, 'No coincide ningún objeto. Comprueba que los dos usan las mismas coordenadas.'), difs(cot.mas, dib.hojas[0].prims, 'Solo aquí'), difs(cot.menos, cot.pm, 'Solo en el otro'));
     P.push(h('h3', {}, 'Puntos de campo contra proyecto'));
     if (!puntos.length) P.push(h('p', {}, 'Carga primero los puntos de proyecto en el panel Puntos.'));
@@ -519,7 +550,7 @@ const PAN = {
     h('h3', {}, 'Lápiz y dedos'), h('p', {}, 'El lápiz dibuja, elige y arrastra. Con «Dedo» apagado, el dedo solo mueve el plano y la palma no molesta.'), lista({ 'Dos dedos, un toque': 'Deshacer', 'Tres dedos, un toque': 'Rehacer', 'Cuatro dedos, un toque': 'Pantalla limpia' }),
     h('h3', {}, 'Ponerlo en la pantalla de inicio'), h('p', {}, 'En Safari, toca Compartir y después «Añadir a pantalla de inicio».'), h('p', {}, 'Tus planos se quedan en este iPad. ' + (window.claude ? 'Solo si le pides algo a Claude en la barra de órdenes se le envían la petición, las capas, los objetos elegidos y los puntos.' : '')), h('p', {}, 'Lectura de DWG con LibreDWG (licencia GPL v3): ', h('a', { href: 'https://github.com/mlightcad/libredwg-web' }, 'código fuente'))],
   archivos() {
-    const L = h('div', {}, h('p', {}, 'Buscando…')); recientes().then(r => L.replaceChildren(...r.map(a => h('div', { className: 'it' }, h('button', { className: 'it', style: 'border:0;flex:1', on: () => { cierra(); reabre(a); } }, h('div', {}, a.nombre, h('small', {}, new Date(a.fecha).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) + (a.tam ? ', ' + (a.tam / 1048576).toFixed(1) + ' MB' : '')))), h('button', { 'aria-label': 'Quitar ' + a.nombre, on: () => dialogo('¿Quitar ' + a.nombre + '?', [], 'Quitar', () => { if (arch?.id === a.id) { clearTimeout(tGu); arch = null; } Promise.all(['lista', 'bytes', 'trabajo'].map(s => tx(s, 'readwrite', k => k.delete(a.id)))).then(() => abre('archivos')); }, h('p', {}, 'También se borran sus puntos y marcas guardados en este iPad.')) }, icono('x')))), r.length ? '' : h('p', {}, 'Aquí aparecerán los planos que abras.')));
+    const L = h('div', {}, h('p', {}, 'Buscando…')); recientes().then(r => L.replaceChildren(...r.map(a => h('div', { className: 'it' }, h('button', { className: 'it', style: 'border:0;flex:1', on: () => { cierra(); reabre(a); } }, h('div', {}, a.nombre, h('small', {}, new Date(a.fecha).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) + (a.tam ? ', ' + (a.tam / 1048576).toFixed(1) + ' MB' : '')))), h('button', { 'aria-label': 'Quitar ' + a.nombre, on: () => dialogo('¿Quitar ' + a.nombre + '?', [], 'Quitar', () => { if (arch?.id === a.id) { clearTimeout(tGu); arch = null; } quitaPest(a.id); Promise.all(['lista', 'bytes', 'trabajo'].map(s => tx(s, 'readwrite', k => k.delete(a.id)))).then(() => abre('archivos')); }, h('p', {}, 'También se borran sus puntos y marcas guardados en este iPad.')) }, icono('x')))), r.length ? '' : h('p', {}, 'Aquí aparecerán los planos que abras.')));
     return [h('div', { className: 'fil' }, bot('Plano nuevo', planoNuevo, 'pri')), L, h('h3', {}, 'Respaldo'), h('p', {}, guard('respaldo') ? 'Último respaldo: ' + new Date(guard('respaldo')).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' }) : 'Todavía no has guardado ningún respaldo.'), h('div', { className: 'fil' }, bot('Guardar respaldo', guardaRespaldo), bot('Recuperar respaldo', () => elegirPara((n, b) => leeRespaldo(b)))), h('p', {}, 'Un solo archivo con todos tus planos, puntos y cambios. Guárdalo en iCloud Drive.'), bot('Ver el lote de ejemplo', async () => { await guardaYa(); ejemplo(); })];
   },
   info() {
@@ -585,16 +616,16 @@ function cotaEnts(a, b, c, alto = altoTexto()) { // cota alineada: líneas, tope
 // ---------- Portapapeles entre planos: copia con punto base y pega con coordenadas originales
 let clip = null; const CLIP = '#portapapeles';
 function suelto(e) { // un objeto que vale en cualquier plano; lo que depende del plano (bloques, cotas, sombreados) pasa a líneas y textos
-  const { handle, ed, color, ownerBlockRecordSoftId, M, ...r } = e, ci = e.colorIndex === 0 ? 7 : e.colorIndex > 0 && e.colorIndex < 256 ? e.colorIndex : 256; r.colorIndex = ci;
+  const { handle, ed, color, ownerBlockRecordSoftId, M, ...r } = e, real = c => c > 255 && c !== 0xffffff ? { color: c } : {}, ci = e.colorIndex === 0 ? 7 : e.colorIndex > 0 && e.colorIndex < 256 ? e.colorIndex : 256; r.colorIndex = ci; const cr = ci < 256 && e.colorIndex ? real(color) : {}; Object.assign(r, cr);
   if (Dxf.SIMPLES.has(e.type)) return [r];
   if (/^POLYLINE[23]D$/.test(e.type) && e.vertices && !(e.flag & 80) && !(e.extrusionDirection?.z < -.5)) {
     const v = e.vertices.filter(q => !(q.flag & 16)).map(q => { const [x, y] = M ? Motor.ap(M, q.x, q.y) : [q.x, q.y]; return { x, y, z: q.z || 0, bulge: q.bulge || 0 }; }), cer = !!(e.flag & 1); if (v.length < 2) return [];
-    const b = { layer: e.layer, colorIndex: ci, lineType: e.lineType }, z0 = e.type === 'POLYLINE2D' ? e.elevation || v[0].z : v[0].z; if (e.type === 'POLYLINE2D' || v.every(q => Math.abs(q.z - z0) < 1e-6)) return [{ ...b, type: 'LWPOLYLINE', flag: cer ? 512 : 0, elevation: z0, vertices: v.map(({ x, y, bulge }) => ({ x, y, bulge })) }];
+    const b = { layer: e.layer, colorIndex: ci, lineType: e.lineType, ...cr }, z0 = e.type === 'POLYLINE2D' ? e.elevation || v[0].z : v[0].z; if (e.type === 'POLYLINE2D' || v.every(q => Math.abs(q.z - z0) < 1e-6)) return [{ ...b, type: 'LWPOLYLINE', flag: cer ? 512 : 0, elevation: z0, vertices: v.map(({ x, y, bulge }) => ({ x, y, bulge })) }];
     return [{ ...b, type: 'POLYLINE3D', flag: 8 | (cer ? 1 : 0), vertices: v.map(({ x, y, z }) => ({ x, y, z })) }];
   }
   const o = [], de = e.type === 'HATCH' ? { ...e, solidFill: 1, definitionLines: null } : e;
   for (const p of dib.haz([de])) {
-    const b = { layer: p.l.nombre, colorIndex: p.c === p.l.color ? 256 : Motor.aciDe(p.c) }, L = (q, cer) => { const n = []; for (let i = 0; i < q.length; i += 2) if (!n.length || Math.hypot(q[i] - n[n.length - 1][0], q[i + 1] - n[n.length - 1][1]) > 1e-9) n.push([q[i], q[i + 1]]); if (n.length > 2 && Math.hypot(n[0][0] - n[n.length - 1][0], n[0][1] - n[n.length - 1][1]) < 1e-9) { n.pop(); cer = true; } if (n.length > 1) o.push({ ...b, ...poli(n, cer && n.length > 2) }); };
+    const b = { layer: p.l.nombre, colorIndex: p.c === p.l.color ? 256 : Motor.aciDe(p.c), ...(p.c === p.l.color ? {} : real(p.c)) }, L = (q, cer) => { const n = []; for (let i = 0; i < q.length; i += 2) if (!n.length || Math.hypot(q[i] - n[n.length - 1][0], q[i + 1] - n[n.length - 1][1]) > 1e-9) n.push([q[i], q[i + 1]]); if (n.length > 2 && Math.hypot(n[0][0] - n[n.length - 1][0], n[0][1] - n[n.length - 1][1]) < 1e-9) { n.pop(); cer = true; } if (n.length > 1) o.push({ ...b, ...poli(n, cer && n.length > 2) }); };
     if (p.k === 'l') L(p.p, p.cer); else if (p.k === 'f') p.p.forEach(q => L(q, true)); else if (p.k === 'p') e.type !== 'DIMENSION' && o.push({ ...b, type: 'POINT', position: { x: p.x, y: p.y, z: (e.position || e.insertionPoint || {}).z || 0 } });
     else if (p.k === 'a') {
       const [cx, cy, ux, uy, vx, vy, a, z] = p.g, R = Math.hypot(ux, uy), S = Math.hypot(vx, vy); if (Math.abs(R - S) > R * 1e-6 || Math.abs(ux * vx + uy * vy) > R * S * 1e-6) { L(Motor.arcoPts(...p.g, Math.max(12, Math.ceil((z - a) / .08)))); continue; }
@@ -609,12 +640,15 @@ function suelto(e) { // un objeto que vale en cualquier plano; lo que depende de
 function copiaClip(l, base) {
   const n0 = dib.capas.map(c => [c, c.n]), S = new Set(l), es = l.flatMap(suelto); n0.forEach(([c, n]) => c.n = n); if (!es.length) { aviso('Esos objetos no se pueden llevar a otro plano'); return 0; }
   const b = dib.hojas[0].prims.reduce((r, p) => S.has(p.e) && p.k !== 'r' ? [Math.min(r[0], p.b[0]), Math.min(r[1], p.b[1]), Math.max(r[2], p.b[2]), Math.max(r[3], p.b[3])] : r, [Infinity, Infinity, -Infinity, -Infinity]), capas = {};
-  for (const e of es) if (!capas[e.layer]) { const c = dib.capas.find(c => c.nombre === e.layer); capas[e.layer] = c ? c.nueva ? c.aci : Motor.aciDe(c.color) : 7; }
-  clip = { n: l.length, de: arch?.nombre || 'Lote de ejemplo', id: arch?.id, u: UND[und]?.[1] || 1, geo: { ...geoZ }, base: base || [b[0], b[1]], b, capas, ents: es, pts: puntos.filter(p => p.E >= b[0] && p.E <= b[2] && p.N >= b[1] && p.N <= b[3]), con: false };
+  for (const e of es) if (!capas[e.layer]) { const c = dib.capas.find(c => c.nombre === e.layer); capas[e.layer] = c ? [c.nueva ? c.aci : Motor.aciDe(c.color), c.color > 255 && c.color !== 0xffffff ? c.color : null] : [7, null]; }
+  clip = { fijo: !!base, n: l.length, de: arch?.nombre || 'Lote de ejemplo', id: arch?.id, u: UND[und]?.[1] || 1, geo: { ...geoZ }, base: base || [b[0], b[1]], b, capas, ents: es, pts: puntos.filter(p => p.E >= b[0] && p.E <= b[2] && p.N >= b[1] && p.N <= b[3]), con: false };
   tx('trabajo', 'readwrite', s => s.put(clip, CLIP)).catch(() => {}); marcaH(); return l.length;
 }
 const nObj = n => n === 1 ? '1 objeto' : n + ' objetos';
-function trasCopiar() { if (!clip) return; dato(nObj(clip.n) + (clip.n === 1 ? ' copiado' : ' copiados'), 'Ahora abre el otro plano y toca Pegar', [['Listo', ayuda], ['Punto base', () => { if (!grupo.length) { const s = trasCopiar.g; if (s) grupo = s.filter(e => ents().includes(e)); } Cmd.run('COPYBASE'); }], ['Abrir otro', () => { ayuda(); abre('archivos'); }], ['Plano nuevo', () => planoNuevo(() => pega()), 1]]); }
+function trasCopiar() { // al otro plano se va y se pega de una vez
+  if (!clip) return; const o = pest.find(p => p.id === previo && p.id !== arch?.id) || pest.findLast(p => p.id !== arch?.id), pb = ['Punto base', () => { if (!grupo.length && trasCopiar.g) grupo = trasCopiar.g.filter(e => ents().includes(e)); Cmd.run('COPYBASE'); }], nu = ['Plano nuevo', () => planoNuevo(() => pega())], nom = o && (o.nombre.length > 18 ? o.nombre.slice(0, 17) + '…' : o.nombre);
+  dato(nObj(clip.n) + (clip.n === 1 ? ' copiado' : ' copiados'), clip.fijo ? 'Con punto base' : 'Conserva sus coordenadas', [['Listo', ayuda], ...(clip.fijo ? [] : [pb]), ...(o ? [nu, ['Pegar en ' + nom, () => activa(o.id, () => clip.fijo ? pidePega() : pega()), 1]] : [['Abrir otro', () => { ayuda(); abre('archivos'); }], [...nu, 1]])]);
+}
 function llevar() { const g = [...grupo]; if (!copiaClip(g, null)) return; trasCopiar.g = g; grupo = []; barra(); red(); trasCopiar(); }
 const pasaClip = M => { const k = Math.hypot(M[0], M[1]), z = q => q && k !== 1 && q.z ? { ...q, z: q.z * k } : q; return clip.ents.map(e => {
   if (e.type === 'POLYLINE3D') return { ...e, vertices: e.vertices.map(q => { const [x, y] = Motor.ap(M, q.x, q.y); return { x, y, z: q.z * k }; }) };
@@ -624,7 +658,7 @@ const sombraClip = p => { if (!p) return []; const M = matClip(p), [a, b, c, d] 
 function pega(p) { // sin punto: coordenadas originales
   if (!clip) return aviso('No hay nada copiado'); if (!enModelo()) ponHoja(0); const vacio = !ents().length && !puntos.length, M = matClip(p), notas = [];
   if (!p && !(geoZ.h === clip.geo.h && geoZ.s === clip.geo.s)) { if (vacio) { geoZ = { ...clip.geo }; } else if (geoDe(...Motor.ap(M, clip.b[0], clip.b[1]))) notas.push(`Ojo: lo copiado está en huso ${clip.geo.h}${clip.geo.s ? 'S' : 'N'} y este plano en ${huso()}.`); }
-  for (const [n, a] of Object.entries(clip.capas)) { const c = dib.capas.find(c => c.nombre === n); c ? c.ve = true : dib.nuevaCapa(n, a); }
+  for (const [n, a] of Object.entries(clip.capas)) { const c = dib.capas.find(c => c.nombre === n); c ? c.ve = true : dib.nuevaCapa(n, ...[].concat(a)); }
   cambia(); const l = pasaClip(M).map(nueva); let np = 0; if (clip.con) { const ya = new Set(puntos.map(q => q.n + '|' + q.E.toFixed(3) + '|' + q.N.toFixed(3))), k = Math.hypot(M[0], M[1]), q = clip.pts.map(q => { const [E, N] = Motor.ap(M, q.E, q.N); return { ...q, E, N, Z: q.Z == null ? null : q.Z * k }; }).filter(q => !ya.has(q.n + '|' + q.E.toFixed(3) + '|' + q.N.toFixed(3))); np = q.length; puntos = [...puntos, ...q]; nuevosPuntos(); }
   ponEnts([...ents(), ...l]); elige('mano'); grupo = []; const [x0, y0] = Motor.ap(M, clip.b[0], clip.b[1]), [x1, y1] = Motor.ap(M, clip.b[2], clip.b[3]); encaja([x0, y0, x1, y1], .12); barra(); redTodo(); if (panelAct === 'capas') abre('capas');
   aviso([`${nObj(clip.n)}${np ? ` y ${np} puntos` : ''} ${p ? 'en el punto elegido' : 'en sus coordenadas originales'}.`, ...notas].join(' '), notas.length ? 8000 : 4500);
@@ -951,6 +985,6 @@ const ejemplo = () => pon(Ejemplo.db, null, { puntos: [...Ejemplo.puntos], sup: 
 { const r = $('#lienzo').getBoundingClientRect(); W = Math.max(1, RM(r.width * DPR)); HH = Math.max(1, RM(r.height * DPR)); [base, capa, copia].forEach(c => { c.width = W; c.height = HH; }); }
 Cmd.muestra(conf.cmd); ejemplo(); oro.observe($('#lienzo')); document.fonts?.ready.then(redTodo);
 tx('trabajo', 'readonly', s => s.get(CLIP)).then(c => { if (c && !clip) { clip = c; marcaH(); } }).catch(() => {});
-(async () => { const fallo = guard('abriendo'); guard('abriendo', ''); if (fallo) return aviso(`${fallo} cerró la página la última vez. Quizá sea demasiado grande.`); const r = await recientes(); if (r[0] && !arch && !pila.length) reabre(r[0]); })();
+(async () => { const fallo = guard('abriendo'); guard('abriendo', ''); if (fallo) return aviso(`${fallo} cerró la página la última vez. Quizá sea demasiado grande.`); const r = await recientes(), u = guard('ult'), a = r.find(k => k.id === u) || r[0]; if (a && !arch && !pila.length) reabre(a); })();
 window.__listo = true; window.aviso = aviso;
 }

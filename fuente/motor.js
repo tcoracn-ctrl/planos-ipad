@@ -297,7 +297,7 @@ const Motor = (() => {
     const orden = l => l.sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
     const R = { capas: orden([...capas.values()]), hojas, faltan, cortado: total > TOPE };
     R.haz = es => { prims = []; lista(es, ID, null, 0, null); return prims; }; // primitivas de unos pocos objetos
-    R.nuevaCapa = (nombre, ac) => { const c = capa(nombre); Object.assign(c, { aci: ac, color: aci(ac), nueva: true }); if (!R.capas.includes(c)) { R.capas.push(c); orden(R.capas); } return c; };
+    R.nuevaCapa = (nombre, ac, rgb) => { const c = capa(nombre); Object.assign(c, { aci: ac, color: rgb || aci(ac), rgb: rgb || null, nueva: true }); if (!R.capas.includes(c)) { R.capas.push(c); orden(R.capas); } return c; };
     return R;
   }
 

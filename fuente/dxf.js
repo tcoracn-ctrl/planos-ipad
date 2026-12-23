@@ -34,6 +34,14 @@ const Dxf = (() => {
   const nz = g => { const z = val(g, 230); return z != null && parseFloat(z) < -.5; };
   const sinGrupos = g => { const o = []; let d = 0; for (const t of g) { if (t[0] === 102) { if (t[1].trim().startsWith('{')) { d++; continue; } if (t[1].trim() === '}') { d--; continue; } } if (!d) o.push(t); } return o; };
 
+  function colores(buf) { // colores reales (código 420) por objeto y por capa, leídos sin cargar todo el archivo como etiquetas
+    const u = new Uint8Array(buf), obj = new Map(), capa = new Map(), dec = new TextDecoder(); if (dec.decode(u.subarray(0, 14)) === 'AutoCAD Binary') return null;
+    let i = 0, tipo = '', id = '', nom = '', rgb = null; const fin = () => { if (rgb != null) { if (tipo === 'LAYER') capa.set(Motor.simbolos(nom).toUpperCase(), rgb); else if (id) obj.set(id, rgb); } id = nom = ''; rgb = null; };
+    const linea = () => { const a = i; while (i < u.length && u[i] !== 10) i++; const b = i > a && u[i - 1] === 13 ? i - 1 : i; i++; return [a, b]; }, entero = ([a, b]) => { let n = 0, s = 1; for (; a < b; a++) { const c = u[a]; if (c === 45) s = -1; else if (c > 47 && c < 58) n = n * 10 + c - 48; } return n * s; }, texto = ([a, b]) => dec.decode(u.subarray(a, b)).trim();
+    while (i < u.length) { const c = entero(linea()), v = linea(); if (c === 0) { fin(); tipo = texto(v); } else if (c === 5) id = texto(v).toUpperCase(); else if (c === 2 && tipo === 'LAYER') nom = texto(v); else if (c === 420) rgb = entero(v) & 0xffffff; } fin();
+    return obj.size || capa.size ? { obj, capa } : null;
+  }
+
   function transforma(g, M) { // g: etiquetas de una sola entidad
     const tipo = g[0][1].trim(), r = R[tipo]; if (!r) return g;
     if (OCS.has(tipo) && nz(g)) M = mul(mul(ESP, M), ESP);
@@ -105,7 +113,7 @@ const Dxf = (() => {
     const capaR = n => cruda.get('#' + porNombre.get(n)?.id) || cruda.get(n.toUpperCase());
     for (const c of capas) if ((c.nueva || usadas.has(c.nombre)) && !capaR(c.nombre)) {
       let g = cero ? sinGrupos(cero).filter(t => t[0] !== 420 && t[0] !== 430) : [[0, 'LAYER'], [2, '0'], [70, '0'], [62, '7'], [6, 'CONTINUOUS']]; const n = esc(c.nombre);
-      g = g.map(t => t[0] === 5 ? [5, nh()] : t[0] === 2 ? [2, n] : t[0] === 62 ? [62, String(c.aci || 7)] : t[0] === 70 ? [70, '0'] : t[0] === 6 ? [6, 'Continuous'] : t); nuevas.push(g); cruda.set(c.nombre.toUpperCase(), n);
+      g = g.map(t => t[0] === 5 ? [5, nh()] : t[0] === 2 ? [2, n] : t[0] === 62 ? [62, String(c.aci || 7)] : t[0] === 70 ? [70, '0'] : t[0] === 6 ? [6, 'Continuous'] : t); if (c.rgb && ver >= 'AC1015') g.splice(g.findIndex(t => t[0] === 62) + 1, 0, [420, String(c.rgb)]); nuevas.push(g); cruda.set(c.nombre.toUpperCase(), n);
     }
     if (nuevas.length && fin >= 0) { tab[cabCapas] = tab[cabCapas].map(t => t[0] === 70 ? [70, String(parseInt(t[1]) + nuevas.length)] : t); tab = [...tab.slice(0, fin), ...nuevas, ...tab.slice(fin)]; }
     // cambios
@@ -132,6 +140,7 @@ const Dxf = (() => {
     };
     const original = junta(grupos('ENTITIES')), idx = new Map(original.map(l => [val(l[0], 5)?.trim(), l])), sal = [];
     for (const l of original) { const h = val(l[0], 5)?.trim(); if (borradas.has(h)) continue; sal.push(...(vivos.has(h) ? cambia(l, vivos.get(h)) : l)); }
+    const real = e => ver >= 'AC1015' && e.color > 255 && e.color !== 0xffffff ? [[420, String(e.color)]] : [];
     const duenio = r12 ? [] : [[330, modelo]];
     for (const e of ents) if (nuevoTodo || e.ed?.nueva) {
       if (e.ed?.copia && idx.has(e.ed.copia)) { // copia fiel de un objeto original
@@ -140,13 +149,13 @@ const Dxf = (() => {
         sal.push(...cambia(c, e)); continue;
       }
       if (e.type === 'POLYLINE3D') { // conserva la cota de cada vértice
-        const cp = [[8, capaR(e.layer) || esc(e.layer)], ...(e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)]] : [])], id = nh(), c = (...n) => r12 ? [] : n.map(x => [100, x]), du = r12 ? [] : [[330, id]];
+        const cp = [[8, capaR(e.layer) || esc(e.layer)], ...(e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)], ...real(e)] : [])], id = nh(), c = (...n) => r12 ? [] : n.map(x => [100, x]), du = r12 ? [] : [[330, id]];
         sal.push([[0, 'POLYLINE'], [5, id], ...duenio, ...c('AcDbEntity'), ...cp, ...c('AcDb3dPolyline'), [66, '1'], [10, '0.0'], [20, '0.0'], [30, '0.0'], [70, String(8 | (e.flag & 1))]]);
         for (const q of e.vertices) { const [x, y] = e.M ? Motor.ap(e.M, q.x, q.y) : [q.x, q.y]; sal.push([[0, 'VERTEX'], [5, nh()], ...du, ...c('AcDbEntity'), ...cp, ...c('AcDbVertex', 'AcDb3dPolylineVertex'), [10, num(x)], [20, num(y)], [30, num(q.z || 0)], [70, '32']]); }
         sal.push([[0, 'SEQEND'], [5, nh()], ...du, ...c('AcDbEntity'), ...cp]); continue;
       }
       if (!SIMPLES.has(e.type)) continue;
-      const com = [[8, capaR(e.layer) || esc(e.layer)], ...(e.lineType && tls.has(e.lineType.toUpperCase()) ? [[6, tls.get(e.lineType.toUpperCase())]] : []), ...(e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)]] : [])];
+      const com = [[8, capaR(e.layer) || esc(e.layer)], ...(e.lineType && tls.has(e.lineType.toUpperCase()) ? [[6, tls.get(e.lineType.toUpperCase())]] : []), ...(e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)], ...real(e)] : [])];
       if (!r12) sal.push([[0, e.type], [5, nh()], ...duenio, [100, 'AcDbEntity'], ...com, ...geo(e)]);
       else if (e.type !== 'LWPOLYLINE') sal.push([[0, e.type], [5, nh()], ...com, ...geo(e).filter(t => t[0] !== 100)]);
       else sal.push([[0, 'POLYLINE'], [5, nh()], ...com, [66, '1'], [10, '0.0'], [20, '0.0'], [30, num(e.elevation || 0)], [70, e.flag & 512 ? '1' : '0']], ...e.vertices.map(q => [[0, 'VERTEX'], [5, nh()], [8, com[0][1]], [10, num(q.x)], [20, num(q.y)], [30, num(e.elevation || 0)], ...(q.bulge ? [[42, num(q.bulge)]] : [])]), [[0, 'SEQEND'], [5, nh()], [8, com[0][1]]]);
@@ -167,6 +176,6 @@ const Dxf = (() => {
     const o = []; for (let i = 0; i < T.length; i++) { const x = T[i]; o.push(x); if (x[0] === 0 && x[1].trim() === 'SECTION') sec = T[i + 1]?.[1].trim(); if (x[0] === 0 && (sec === 'ENTITIES' || sec === 'BLOCKS') && !/^(SECTION|ENDSEC|EOF)$/.test(x[1].trim())) { let j = i + 1, hay = false; while (j < T.length && T[j][0] !== 0) { if (T[j][0] === 5) { hay = true; break; } j++; } if (!hay) { o.push([5, (++max).toString(16).toUpperCase()]); faltan++; } } }
     return faltan ? o.map(x => String(x[0]).padStart(3) + '\r\n' + x[1]).join('\r\n') + '\r\n' : null;
   }
-  return { mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee };
+  return { mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee, colores };
 })();
 if (typeof module !== 'undefined') module.exports = Dxf;

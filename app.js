@@ -674,9 +674,50 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     rehace = [];
     botones();
     guardaLuego();
+  }, podaVivos2 = function(mas = 0) {
+    const l = [...vivos].filter(([, q]) => pesoDe(q.arch));
+    let t = pesoDe(arch) + mas + l.reduce((s, [, q]) => s + pesoDe(q.arch), 0), n = l.length + (pesoDe(arch) ? 1 : 0) + (mas ? 1 : 0);
+    for (const [id, q] of l) {
+      if (t <= TOPEV || n < 2) break;
+      vivos.delete(id);
+      t -= pesoDe(q.arch);
+      n--;
+    }
+  }, guardaVivo2 = function(id) {
+    if (dib && arch && arch.id !== id) {
+      vivos.delete(arch.id);
+      vivos.set(arch.id, { dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace, capaAct });
+      previo = arch.id;
+    }
+  }, pintaPest2 = function() {
+    if (arch) guard("ult", arch.id);
+    const z = $("#pest");
+    document.body.classList.toggle("conpest", pest.length > 0);
+    z.hidden = !pest.length;
+    z.replaceChildren(...pest.map((p) => {
+      const si = arch?.id === p.id, b = h("button", { className: "pt", title: p.nombre, "aria-pressed": si, on: () => activa(p.id) }, h("span", {}, p.nombre));
+      return h("div", { className: "pes" + (si ? " si" : "") }, b, si && pest.length > 1 && h("button", { className: "px", "aria-label": "Cerrar la pestaña " + p.nombre, on: () => cierraPest(p.id) }, icono("x")));
+    }), h("button", { className: "pmas", "aria-label": "Abrir otro plano o crear uno", on: () => abre2("archivos") }, "+"));
+    z.querySelector(".si")?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, sumaPest2 = function(a) {
+    if (a) {
+      const q = pest.find((p) => p.id === a.id);
+      if (q) q.nombre = a.nombre;
+      else pest = [...pest, { id: a.id, nombre: a.nombre }].slice(-8);
+      guard("pest", pest);
+    }
+    pintaPest2();
+  }, quitaPest2 = function(id) {
+    pest = pest.filter((p) => p.id !== id);
+    vivos.delete(id);
+    if (previo === id) previo = null;
+    guard("pest", pest);
+    pintaPest2();
   }, pon2 = function(db, a, t) {
     $("#aviso").hidden = true;
     Cmd.cancela(true);
+    guardaVivo2(a?.id);
+    vivos.delete(a?.id);
     geoZ = t?.geo?.ok ? t.geo : { ...conf.geo || HUSO0, ok: 0 };
     undOk = !!t?.undOk;
     etH = t?.etH || null;
@@ -724,7 +765,13 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     elige2("mano");
     botones();
     ponCapa2(ed && dib.capas.some((c) => c.nombre === ed.capaAct) ? ed.capaAct : db === VACIO ? "0" : dib.capas[0]?.nombre && dib.capas.some((c) => c.nombre === "0") ? "0" : dib.capas[0]?.nombre || "0");
+    if (t?.vista?.vs?.length === vistas.length) {
+      vistas = t.vista.vs.map((q) => ({ ...q }));
+      ponHoja2(t.vista.hoja || 0);
+    }
     document.body.classList.remove("vacio");
+    podaVivos2();
+    sumaPest2(a);
     const NOM = { "3DSOLID": "sólidos 3D", REGION: "regiones", IMAGE: "imágenes", OLE2FRAME: "objetos incrustados" }, fal = Object.entries(dib.faltan);
     if (dib.cortado) aviso("El plano es enorme: se muestra una parte");
     else if (fal.length) aviso("No se muestran: " + fal.map(([k, n]) => `${n} ${NOM[k] || k}`).join(", "));
@@ -740,6 +787,23 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     [...$("#hojas").children].forEach((b, j) => b.setAttribute("aria-pressed", i === j));
     if (util !== "mano") ayuda();
     redTodo();
+  }, ponColores2 = function(db, C) {
+    const pinta3 = (e) => {
+      const c = C.obj.get(String(e.handle).toUpperCase());
+      if (c != null) {
+        e.color = c;
+        e.colorIndex = Motor.aciDe(c);
+      }
+    };
+    db.entidades.forEach(pinta3);
+    db.bloques.forEach((b) => (b.entities || []).forEach(pinta3));
+    for (const l of db.capas) {
+      const c = C.capa.get(l.name.toUpperCase());
+      if (c != null) {
+        l.color = c;
+        l.colorIndex = Motor.aciDe(c) * (l.colorIndex < 0 ? -1 : 1);
+      }
+    }
   }, teclas2 = function() {
     let i = null;
     const T = h("div", { className: "teclas" }), hay = () => i && i.isConnected ? i : document.activeElement?.dataset?.n ? document.activeElement : $("#dlg [data-n]"), pon3 = (t) => {
@@ -958,8 +1022,10 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const m2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = q(m2, d + (inv ? -1 : 1) * h2 * 0.5);
     return [poli([q(a, sg * h2 * 0.4), q(a, d + sg * h2 * 0.5)]), poli([q(b, sg * h2 * 0.4), q(b, d + sg * h2 * 0.5)]), poli([q(a, d), q(b, d)]), ...[a, b].map((p) => poli([q(p, d - h2 * 0.35, -h2 * 0.35), q(p, d + h2 * 0.35, h2 * 0.35)])), { ...textoEnt(t, m2(L).toFixed(conf.decE), h2, g), halign: 1 }];
   }, suelto2 = function(e) {
-    const { handle, ed, color, ownerBlockRecordSoftId, M, ...r } = e, ci = e.colorIndex === 0 ? 7 : e.colorIndex > 0 && e.colorIndex < 256 ? e.colorIndex : 256;
+    const { handle, ed, color, ownerBlockRecordSoftId, M, ...r } = e, real = (c) => c > 255 && c !== 16777215 ? { color: c } : {}, ci = e.colorIndex === 0 ? 7 : e.colorIndex > 0 && e.colorIndex < 256 ? e.colorIndex : 256;
     r.colorIndex = ci;
+    const cr = ci < 256 && e.colorIndex ? real(color) : {};
+    Object.assign(r, cr);
     if (Dxf.SIMPLES.has(e.type)) return [r];
     if (/^POLYLINE[23]D$/.test(e.type) && e.vertices && !(e.flag & 80) && !(e.extrusionDirection?.z < -0.5)) {
       const v2 = e.vertices.filter((q) => !(q.flag & 16)).map((q) => {
@@ -967,13 +1033,13 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
         return { x, y, z: q.z || 0, bulge: q.bulge || 0 };
       }), cer = !!(e.flag & 1);
       if (v2.length < 2) return [];
-      const b = { layer: e.layer, colorIndex: ci, lineType: e.lineType }, z0 = e.type === "POLYLINE2D" ? e.elevation || v2[0].z : v2[0].z;
+      const b = { layer: e.layer, colorIndex: ci, lineType: e.lineType, ...cr }, z0 = e.type === "POLYLINE2D" ? e.elevation || v2[0].z : v2[0].z;
       if (e.type === "POLYLINE2D" || v2.every((q) => Math.abs(q.z - z0) < 1e-6)) return [{ ...b, type: "LWPOLYLINE", flag: cer ? 512 : 0, elevation: z0, vertices: v2.map(({ x, y, bulge }) => ({ x, y, bulge })) }];
       return [{ ...b, type: "POLYLINE3D", flag: 8 | (cer ? 1 : 0), vertices: v2.map(({ x, y, z }) => ({ x, y, z })) }];
     }
     const o = [], de = e.type === "HATCH" ? { ...e, solidFill: 1, definitionLines: null } : e;
     for (const p of dib.haz([de])) {
-      const b = { layer: p.l.nombre, colorIndex: p.c === p.l.color ? 256 : Motor.aciDe(p.c) }, L = (q, cer) => {
+      const b = { layer: p.l.nombre, colorIndex: p.c === p.l.color ? 256 : Motor.aciDe(p.c), ...p.c === p.l.color ? {} : real(p.c) }, L = (q, cer) => {
         const n = [];
         for (let i = 0; i < q.length; i += 2) if (!n.length || Math.hypot(q[i] - n[n.length - 1][0], q[i + 1] - n[n.length - 1][1]) > 1e-9) n.push([q[i], q[i + 1]]);
         if (n.length > 2 && Math.hypot(n[0][0] - n[n.length - 1][0], n[0][1] - n[n.length - 1][1]) < 1e-9) {
@@ -1015,25 +1081,23 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     const b = dib.hojas[0].prims.reduce((r, p) => S.has(p.e) && p.k !== "r" ? [Math.min(r[0], p.b[0]), Math.min(r[1], p.b[1]), Math.max(r[2], p.b[2]), Math.max(r[3], p.b[3])] : r, [Infinity, Infinity, -Infinity, -Infinity]), capas = {};
     for (const e of es) if (!capas[e.layer]) {
       const c = dib.capas.find((c2) => c2.nombre === e.layer);
-      capas[e.layer] = c ? c.nueva ? c.aci : Motor.aciDe(c.color) : 7;
+      capas[e.layer] = c ? [c.nueva ? c.aci : Motor.aciDe(c.color), c.color > 255 && c.color !== 16777215 ? c.color : null] : [7, null];
     }
-    clip = { n: l.length, de: arch?.nombre || "Lote de ejemplo", id: arch?.id, u: UND[und]?.[1] || 1, geo: { ...geoZ }, base: base2 || [b[0], b[1]], b, capas, ents: es, pts: puntos.filter((p) => p.E >= b[0] && p.E <= b[2] && p.N >= b[1] && p.N <= b[3]), con: false };
+    clip = { fijo: !!base2, n: l.length, de: arch?.nombre || "Lote de ejemplo", id: arch?.id, u: UND[und]?.[1] || 1, geo: { ...geoZ }, base: base2 || [b[0], b[1]], b, capas, ents: es, pts: puntos.filter((p) => p.E >= b[0] && p.E <= b[2] && p.N >= b[1] && p.N <= b[3]), con: false };
     tx("trabajo", "readwrite", (s) => s.put(clip, CLIP)).catch(() => {
     });
     marcaH2();
     return l.length;
   }, trasCopiar2 = function() {
     if (!clip) return;
-    dato2(nObj(clip.n) + (clip.n === 1 ? " copiado" : " copiados"), "Ahora abre el otro plano y toca Pegar", [["Listo", ayuda], ["Punto base", () => {
-      if (!grupo.length) {
-        const s = trasCopiar2.g;
-        if (s) grupo = s.filter((e) => ents().includes(e));
-      }
+    const o = pest.find((p) => p.id === previo && p.id !== arch?.id) || pest.findLast((p) => p.id !== arch?.id), pb = ["Punto base", () => {
+      if (!grupo.length && trasCopiar2.g) grupo = trasCopiar2.g.filter((e) => ents().includes(e));
       Cmd.run("COPYBASE");
-    }], ["Abrir otro", () => {
+    }], nu = ["Plano nuevo", () => planoNuevo(() => pega2())], nom2 = o && (o.nombre.length > 18 ? o.nombre.slice(0, 17) + "…" : o.nombre);
+    dato2(nObj(clip.n) + (clip.n === 1 ? " copiado" : " copiados"), clip.fijo ? "Con punto base" : "Conserva sus coordenadas", [["Listo", ayuda], ...clip.fijo ? [] : [pb], ...o ? [nu, ["Pegar en " + nom2, () => activa(o.id, () => clip.fijo ? pidePega2() : pega2()), 1]] : [["Abrir otro", () => {
       ayuda();
       abre2("archivos");
-    }], ["Plano nuevo", () => planoNuevo(() => pega2()), 1]]);
+    }], [...nu, 1]]]);
   }, llevar2 = function() {
     const g = [...grupo];
     if (!copiaClip2(g, null)) return;
@@ -1053,7 +1117,7 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     for (const [n, a] of Object.entries(clip.capas)) {
       const c = dib.capas.find((c2) => c2.nombre === n);
-      c ? c.ve = true : dib.nuevaCapa(n, a);
+      c ? c.ve = true : dib.nuevaCapa(n, ...[].concat(a));
     }
     cambia2();
     const l = pasaClip(M).map(nueva);
@@ -1840,7 +1904,7 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     red();
   };
-  var revisaHuso = revisaHuso2, pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, suelto = suelto2, copiaClip = copiaClip2, trasCopiar = trasCopiar2, llevar = llevar2, pega = pega2, pidePega = pidePega2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, tramo = tramo2, centroDe = centroDe2, nivelDe = nivelDe2, sobreTramo = sobreTramo2, ponEtiquetas = ponEtiquetas2, etiqueta = etiqueta2, ayudaEt = ayudaEt2, estiloEt = estiloEt2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
+  var revisaHuso = revisaHuso2, pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, podaVivos = podaVivos2, guardaVivo = guardaVivo2, pintaPest = pintaPest2, sumaPest = sumaPest2, quitaPest = quitaPest2, pon = pon2, ponHoja = ponHoja2, ponColores = ponColores2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, suelto = suelto2, copiaClip = copiaClip2, trasCopiar = trasCopiar2, llevar = llevar2, pega = pega2, pidePega = pidePega2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, tramo = tramo2, centroDe = centroDe2, nivelDe = nivelDe2, sobreTramo = sobreTramo2, ponEtiquetas = ponEtiquetas2, etiqueta = etiqueta2, ayudaEt = ayudaEt2, estiloEt = estiloEt2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
   const $ = (s) => document.querySelector(s), RM = Math.round, DPR = Math.min(2, devicePixelRatio || 1);
   const h = (t, a = {}, ...c) => {
     const e = document.createElement(t);
@@ -3212,7 +3276,7 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     vb = null;
     pinta2();
   });
-  const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => 54 * DPR, ABA = () => $("#cmd").hidden || panelAct === "perfil" ? ARR() : (62 + $("#cmd").offsetHeight + 6) * DPR;
+  const IZQ = () => W / DPR > 600 ? 74 * DPR : 0, ARR = () => (pest.length ? 96 : 54) * DPR, ABA = () => $("#cmd").hidden || panelAct === "perfil" ? ARR() : (62 + $("#cmd").offsetHeight + 6) * DPR;
   const irA = (x, y, an) => {
     v().y = y;
     if (an) v().k = Math.min(W, HH) / an;
@@ -3605,7 +3669,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
   };
   const edsG = () => {
     const l = ents(), S = new Set(l.map((e) => e.handle));
-    return { bor: dib.orig.filter((e) => !S.has(e.handle)).map((e) => e.handle), cam: l.filter((e) => e.ed && !e.ed.nueva), nue: l.filter((e) => e.ed?.nueva), capas: dib.capas.filter((c) => c.nueva).map((c) => [c.nombre, c.aci]), capaAct };
+    return { bor: dib.orig.filter((e) => !S.has(e.handle)).map((e) => e.handle), cam: l.filter((e) => e.ed && !e.ed.nueva), nue: l.filter((e) => e.ed?.nueva), capas: dib.capas.filter((c) => c.nueva).map((c) => [c.nombre, c.aci, c.rgb]), capaAct };
   };
   let tGu;
   const guardaLuego = () => {
@@ -3616,7 +3680,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
     clearTimeout(tGu);
     if (!arch) return;
     try {
-      await tx("trabajo", "readwrite", (s) => s.put({ geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter((c) => !c.ve).map((c) => c.nombre), eds: edsG() }, arch.id));
+      await tx("trabajo", "readwrite", (s) => s.put({ vista: { hoja, vs: vistas }, geo: geoZ, undOk, etH, puntos, marcas, sup, und, eje, pf, ocultas: dib.capas.filter((c) => !c.ve).map((c) => c.nombre), eds: edsG() }, arch.id));
     } catch {
       if (!guardaYa.av) aviso("Este navegador no deja guardar aquí. Exporta tus puntos antes de salir.");
       guardaYa.av = 1;
@@ -3625,6 +3689,62 @@ ${huso()}   ${Geo.texto(g)}` : "");
   addEventListener("visibilitychange", () => {
     if (document.hidden) guardaYa();
   });
+  let pest = guard("pest") || [], previo = null, saltando = false;
+  const vivos = /* @__PURE__ */ new Map(), TOPEV = 6e6;
+  const pesoDe = (a) => !a || a.solo ? 0 : (a.tam || 0) / (a.dxf ? 5 : 1);
+  async function cierraPest(id) {
+    const i = pest.findIndex((p) => p.id === id), o = pest[i + 1] || pest[i - 1];
+    if (!o) return;
+    if (arch?.id === id) {
+      await activa(o.id);
+      if (arch?.id === id) return;
+    }
+    quitaPest2(id);
+  }
+  async function activa(id, tras) {
+    if (saltando) return;
+    if (arch?.id === id) return void tras?.();
+    saltando = true;
+    try {
+      Cmd.cancela(true);
+      await guardaYa();
+      const q = vivos.get(id);
+      if (q) {
+        cierra2();
+        guardaVivo2(id);
+        vivos.delete(id);
+        $("#aviso").hidden = true;
+        cot = prop = null;
+        grupo = [];
+        op = sel = null;
+        ({ dib, hoja, vistas, arch, puntos, marcas, sup, und, geoZ, undOk, etH, eje, pf, pila, rehace } = q);
+        ejeS = null;
+        cotasD = null;
+        vb = null;
+        podaVivos2();
+        $("#titulo").textContent = arch.nombre;
+        $("#hojas").replaceChildren(...dib.hojas.map((k, i) => h("button", { on: () => ponHoja2(i) }, k.nombre)));
+        const hj = hoja;
+        elige2("mano");
+        ponHoja2(hj);
+        nuevosPuntos2();
+        botones();
+        ponCapa2(q.capaAct);
+        pintaPest2();
+        redTodo();
+      } else {
+        const a = (await recientes()).find((k) => k.id === id);
+        if (!a) {
+          quitaPest2(id);
+          return aviso("Ese plano ya no está en Recientes");
+        }
+        await reabre(a);
+      }
+    } finally {
+      saltando = false;
+    }
+    if (arch?.id === id) tras?.();
+  }
   const carga = (t, f) => {
     const c = $("#carga");
     c.hidden = !t;
@@ -3724,7 +3844,9 @@ ${huso()}   ${Geo.texto(g)}` : "");
     carga("Abriendo " + nombre, 0.05);
     guard("abriendo", nombre);
     try {
-      const t0 = performance.now(), copiaB = guarda ? buf.slice(0) : null, db = await lee(buf, dxf);
+      podaVivos2(buf.byteLength / (dxf ? 5 : 1));
+      const cols = dxf ? Dxf.colores(buf) : null, t0 = performance.now(), copiaB = guarda ? buf.slice(0) : null, db = await lee(buf, dxf);
+      if (cols) ponColores2(db, cols);
       if (!db.capas.length && !db.entidades.length) throw new Error("El archivo no contiene un dibujo legible");
       carga("Dibujando", 0.95);
       await new Promise((r) => setTimeout(r, 30));
@@ -3734,7 +3856,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
         t = await tx("trabajo", "readonly", (s) => s.get(id));
       } catch {
       }
-      pon2(db, { id, nombre, dxf, buf: copiaB && copiaB.byteLength < 3e6 ? copiaB : null }, t);
+      pon2(db, { id, nombre, dxf, tam: buf.byteLength, buf: copiaB && copiaB.byteLength < 3e6 ? copiaB : null }, t);
       if (copiaB) try {
         await tx("bytes", "readwrite", (s) => s.put(copiaB, id));
         await tx("lista", "readwrite", (s) => s.put({ id, nombre, tam: copiaB.byteLength, fecha: Date.now() }, id));
@@ -3899,6 +4021,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
           try {
             await guardaYa();
             clearTimeout(tGu);
+            vivos.clear();
             let n = 0;
             for (const p of c.planos) {
               const id = p.ficha.id;
@@ -4037,7 +4160,9 @@ ${huso()}   ${Geo.texto(g)}` : "");
         if (!t.dwg && !t.dxf) return aviso("Elige un plano DWG o DXF");
         carga("Abriendo " + n, 0.05);
         try {
-          const o = Motor.construye(await lee(b, t.dxf));
+          const cols = t.dxf ? Dxf.colores(b) : null, db = await lee(b, t.dxf);
+          if (cols) ponColores2(db, cols);
+          const o = Motor.construye(db);
           if (!enModelo()) ponHoja2(0);
           cot = { nombre: n, prims: o.hojas[0].prims, solo: false };
           coteja2();
@@ -4231,6 +4356,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
           clearTimeout(tGu);
           arch = null;
         }
+        quitaPest2(a.id);
         Promise.all(["lista", "bytes", "trabajo"].map((s) => tx(s, "readwrite", (k) => k.delete(a.id)))).then(() => abre2("archivos"));
       }, h("p", {}, "También se borran sus puntos y marcas guardados en este iPad.")) }, icono("x")))), r.length ? "" : h("p", {}, "Aquí aparecerán los planos que abras.")));
       return [h("div", { className: "fil" }, bot("Plano nuevo", planoNuevo, "pri")), L, h("h3", {}, "Respaldo"), h("p", {}, guard("respaldo") ? "Último respaldo: " + new Date(guard("respaldo")).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" }) : "Todavía no has guardado ningún respaldo."), h("div", { className: "fil" }, bot("Guardar respaldo", guardaRespaldo), bot("Recuperar respaldo", () => elegirPara((n, b) => leeRespaldo(b)))), h("p", {}, "Un solo archivo con todos tus planos, puntos y cambios. Guárdalo en iCloud Drive."), bot("Ver el lote de ejemplo", async () => {
@@ -4904,8 +5030,8 @@ ${x}
     const fallo = guard("abriendo");
     guard("abriendo", "");
     if (fallo) return aviso(`${fallo} cerró la página la última vez. Quizá sea demasiado grande.`);
-    const r = await recientes();
-    if (r[0] && !arch && !pila.length) reabre(r[0]);
+    const r = await recientes(), u = guard("ult"), a = r.find((k) => k.id === u) || r[0];
+    if (a && !arch && !pila.length) reabre(a);
   })();
   window.__listo = true;
   window.aviso = aviso;

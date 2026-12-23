@@ -478,9 +478,9 @@ const Motor = (() => {
       lista(es, ID, null, 0, null);
       return prims;
     };
-    R.nuevaCapa = (nombre, ac) => {
+    R.nuevaCapa = (nombre, ac, rgb) => {
       const c = capa(nombre);
-      Object.assign(c, { aci: ac, color: aci(ac), nueva: true });
+      Object.assign(c, { aci: ac, color: rgb || aci(ac), rgb: rgb || null, nueva: true });
       if (!R.capas.includes(c)) {
         R.capas.push(c);
         orden(R.capas);

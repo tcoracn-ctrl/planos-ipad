@@ -28,14 +28,19 @@ header{position:absolute;z-index:5;top:0;left:0;right:0;height:54px;display:flex
 header h1{font-size:16px;font-weight:600;margin:0 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header claude-header{display:flex;align-items:center}
 header button[aria-pressed=true]{color:var(--ac)}
-#rail{position:absolute;z-index:4;left:8px;top:62px;width:66px;max-height:calc(100% - 128px);overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:4px;display:flex;flex-direction:column;gap:1px}
+body{--arr:62px}body.conpest{--arr:104px}
+#pest{position:absolute;z-index:4;top:54px;left:0;right:0;height:42px;display:flex;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--lin);overflow-x:auto;scrollbar-width:none}#pest::-webkit-scrollbar{display:none}
+.pes{display:flex;flex:0 1 auto;min-width:96px;max-width:250px;border-right:1px solid var(--lin);color:var(--sua)}.pes.si{color:var(--ink);background:var(--cam);box-shadow:inset 0 -3px var(--ac);flex-shrink:0}
+.pes button,.pmas{min-height:41px;border-radius:0}.pt{flex:1;justify-content:flex-start;font-size:15px}.pt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.si .pt{font-weight:600}.px{flex:none;width:42px;padding:0}.px svg{width:17px;height:17px}.pmas{flex:none;width:52px;font-size:24px;color:var(--ac)}
+body.conpest header h1{visibility:hidden}body.limpio #pest{display:none}
+#rail{position:absolute;z-index:4;left:8px;top:var(--arr);width:66px;max-height:calc(100% - var(--arr) - 66px);overflow-y:auto;scrollbar-width:none;background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:4px;display:flex;flex-direction:column;gap:1px}
 #rail::-webkit-scrollbar,#barra::-webkit-scrollbar,#hojas::-webkit-scrollbar{display:none}
 #rail button{position:relative;width:58px;border-radius:10px}
 #rail button[aria-pressed=true],#vuelo button[aria-pressed=true],#barra button[aria-pressed=true]{background:var(--ac);color:var(--acf)}
 #rail .mas::after{content:"";position:absolute;right:4px;top:5px;border:4px solid transparent;border-top-color:currentColor;border-right-color:currentColor}
 #vuelo{position:absolute;z-index:6;left:80px;background:var(--bg);border-radius:14px;box-shadow:var(--som);padding:4px;display:flex;gap:2px}
 #vuelo button{min-width:70px;border-radius:10px}
-#dato{position:absolute;z-index:3;top:62px;left:50%;transform:translateX(-50%);background:var(--bg);border-radius:12px;padding:8px 10px;box-shadow:var(--som);max-width:calc(100% - 180px);width:max-content;display:flex;gap:12px;align-items:center}
+#dato{position:absolute;z-index:3;top:var(--arr);left:50%;transform:translateX(-50%);background:var(--bg);border-radius:12px;padding:8px 10px;box-shadow:var(--som);max-width:calc(100% - 180px);width:max-content;display:flex;gap:12px;align-items:center}
 #dato b{font-size:23px;font-weight:700;line-height:1.1;display:block;white-space:nowrap}
 #dato span{color:var(--sua);font-size:15px;display:block;white-space:pre-line}
 #dato>div:last-child{display:flex;gap:6px;flex:none}
@@ -60,7 +65,7 @@ body.concmd #barra{bottom:212px}body.concmd #aviso{bottom:215px}body.limpio #cmd
 #salir{position:absolute;z-index:6;top:10px;right:10px;background:var(--bg);box-shadow:var(--som);width:48px;height:48px;border-radius:50%;padding:0}
 body.limpio header,body.limpio #rail,body.limpio .pie,body.limpio #vuelo,body.limpio #panel{display:none}
 body.limpio #barra{bottom:12px}body.limpio #dato{top:10px}
-#panel{position:absolute;z-index:4;right:8px;top:62px;bottom:8px;width:348px;background:var(--bg);display:flex;flex-direction:column;border-radius:14px;box-shadow:var(--som);overflow:hidden}
+#panel{position:absolute;z-index:4;right:8px;top:var(--arr);bottom:8px;width:348px;background:var(--bg);display:flex;flex-direction:column;border-radius:14px;box-shadow:var(--som);overflow:hidden}
 #panel>div:first-child{display:flex;align-items:center;padding:2px 4px 2px 16px;border-bottom:1px solid var(--lin);flex:none}
 #panel h2{font-size:18px;margin:0;flex:1;font-weight:700}
 #panel.ancho{left:82px;width:auto;top:auto;height:min(400px,56%)}
@@ -91,7 +96,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}dialog h2{margin:0 0 8px;font-size:21
 #carga div{width:min(300px,70%);height:6px;border-radius:3px;background:rgba(255,255,255,.2);overflow:hidden}#carga i{display:block;height:100%;width:0;background:#ff5cab}
 #aviso{position:absolute;bottom:130px;z-index:7;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);box-shadow:var(--som);padding:10px 16px;border-radius:10px;max-width:calc(100% - 32px);width:max-content;pointer-events:none}
 #fallo{position:absolute;z-index:99;top:0;left:0;right:0;padding:16px 20px;background:#7a1020;color:#fff;font:16px/1.4 Arial,sans-serif;-webkit-user-select:text;user-select:text}
-@media(max-width:900px){#pieI{bottom:auto;top:62px;left:82px;max-width:calc(100% - 90px)}#pieI #coord{font-size:13px}body:has(#dato:not([hidden])) #pieI,body:has(#panel:not([hidden])) #pieI{display:none}header .ic{min-width:52px;font-size:13px}header h1{margin:0 6px}#panel.ancho{left:8px;height:56%}#lado{width:264px}}
+@media(max-width:900px){#pieI{bottom:auto;top:var(--arr);left:82px;max-width:calc(100% - 90px)}#pieI #coord{font-size:13px}body:has(#dato:not([hidden])) #pieI,body:has(#panel:not([hidden])) #pieI{display:none}header .ic{min-width:52px;font-size:13px}header h1{margin:0 6px}#panel.ancho{left:8px;height:56%}#lado{width:264px}}
 @media(max-width:600px){
  header{overflow-x:auto;scrollbar-width:none}header h1{display:none}.pie .tx{display:none}#dato{left:80px;right:8px;transform:none;max-width:none;width:auto;flex-wrap:wrap}
  #panel{left:8px;width:auto;top:auto;height:58%}#panel.ancho{height:74%}#panel.ancho #cuerpo{flex-direction:column}#gra{flex:0 0 46%}#lado{width:auto;flex:1;border-left:0;border-top:1px solid var(--lin)}
@@ -114,6 +119,7 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
   
   <input type="file" id="archivo" hidden>
  </header>
+ <nav id="pest" aria-label="Planos abiertos" hidden></nav>
  <nav id="rail" aria-label="Herramientas"></nav><div id="vuelo" hidden></div>
  <div id="dato" hidden><div><b></b><span></span></div><div></div></div>
  <div id="barra" hidden></div>

@@ -87,6 +87,45 @@ const Dxf = (() => {
     }
     return o;
   };
+  function colores(buf) {
+    const u = new Uint8Array(buf), obj = /* @__PURE__ */ new Map(), capa = /* @__PURE__ */ new Map(), dec = new TextDecoder();
+    if (dec.decode(u.subarray(0, 14)) === "AutoCAD Binary") return null;
+    let i = 0, tipo = "", id = "", nom = "", rgb = null;
+    const fin = () => {
+      if (rgb != null) {
+        if (tipo === "LAYER") capa.set(Motor.simbolos(nom).toUpperCase(), rgb);
+        else if (id) obj.set(id, rgb);
+      }
+      id = nom = "";
+      rgb = null;
+    };
+    const linea = () => {
+      const a = i;
+      while (i < u.length && u[i] !== 10) i++;
+      const b = i > a && u[i - 1] === 13 ? i - 1 : i;
+      i++;
+      return [a, b];
+    }, entero = ([a, b]) => {
+      let n = 0, s = 1;
+      for (; a < b; a++) {
+        const c = u[a];
+        if (c === 45) s = -1;
+        else if (c > 47 && c < 58) n = n * 10 + c - 48;
+      }
+      return n * s;
+    }, texto = ([a, b]) => dec.decode(u.subarray(a, b)).trim();
+    while (i < u.length) {
+      const c = entero(linea()), v = linea();
+      if (c === 0) {
+        fin();
+        tipo = texto(v);
+      } else if (c === 5) id = texto(v).toUpperCase();
+      else if (c === 2 && tipo === "LAYER") nom = texto(v);
+      else if (c === 420) rgb = entero(v) & 16777215;
+    }
+    fin();
+    return obj.size || capa.size ? { obj, capa } : null;
+  }
   function transforma(g, M) {
     const tipo = g[0][1].trim(), r = R[tipo];
     if (!r) return g;
@@ -263,6 +302,7 @@ const Dxf = (() => {
       let g = cero ? sinGrupos(cero).filter((t) => t[0] !== 420 && t[0] !== 430) : [[0, "LAYER"], [2, "0"], [70, "0"], [62, "7"], [6, "CONTINUOUS"]];
       const n = esc(c.nombre);
       g = g.map((t) => t[0] === 5 ? [5, nh()] : t[0] === 2 ? [2, n] : t[0] === 62 ? [62, String(c.aci || 7)] : t[0] === 70 ? [70, "0"] : t[0] === 6 ? [6, "Continuous"] : t);
+      if (c.rgb && ver >= "AC1015") g.splice(g.findIndex((t) => t[0] === 62) + 1, 0, [420, String(c.rgb)]);
       nuevas.push(g);
       cruda.set(c.nombre.toUpperCase(), n);
     }
@@ -338,6 +378,7 @@ const Dxf = (() => {
       if (borradas.has(h)) continue;
       sal.push(...vivos.has(h) ? cambia(l, vivos.get(h)) : l);
     }
+    const real = (e) => ver >= "AC1015" && e.color > 255 && e.color !== 16777215 ? [[420, String(e.color)]] : [];
     const duenio = r12 ? [] : [[330, modelo]];
     for (const e of ents) if (nuevoTodo || e.ed?.nueva) {
       if (e.ed?.copia && idx.has(e.ed.copia)) {
@@ -347,7 +388,7 @@ const Dxf = (() => {
         continue;
       }
       if (e.type === "POLYLINE3D") {
-        const cp = [[8, capaR(e.layer) || esc(e.layer)], ...e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)]] : []], id = nh(), c = (...n) => r12 ? [] : n.map((x) => [100, x]), du = r12 ? [] : [[330, id]];
+        const cp = [[8, capaR(e.layer) || esc(e.layer)], ...e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)], ...real(e)] : []], id = nh(), c = (...n) => r12 ? [] : n.map((x) => [100, x]), du = r12 ? [] : [[330, id]];
         sal.push([[0, "POLYLINE"], [5, id], ...duenio, ...c("AcDbEntity"), ...cp, ...c("AcDb3dPolyline"), [66, "1"], [10, "0.0"], [20, "0.0"], [30, "0.0"], [70, String(8 | e.flag & 1)]]);
         for (const q of e.vertices) {
           const [x, y] = e.M ? Motor.ap(e.M, q.x, q.y) : [q.x, q.y];
@@ -357,7 +398,7 @@ const Dxf = (() => {
         continue;
       }
       if (!SIMPLES.has(e.type)) continue;
-      const com = [[8, capaR(e.layer) || esc(e.layer)], ...e.lineType && tls.has(e.lineType.toUpperCase()) ? [[6, tls.get(e.lineType.toUpperCase())]] : [], ...e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)]] : []];
+      const com = [[8, capaR(e.layer) || esc(e.layer)], ...e.lineType && tls.has(e.lineType.toUpperCase()) ? [[6, tls.get(e.lineType.toUpperCase())]] : [], ...e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)], ...real(e)] : []];
       if (!r12) sal.push([[0, e.type], [5, nh()], ...duenio, [100, "AcDbEntity"], ...com, ...geo(e)]);
       else if (e.type !== "LWPOLYLINE") sal.push([[0, e.type], [5, nh()], ...com, ...geo(e).filter((t) => t[0] !== 100)]);
       else sal.push([[0, "POLYLINE"], [5, nh()], ...com, [66, "1"], [10, "0.0"], [20, "0.0"], [30, num(e.elevation || 0)], [70, e.flag & 512 ? "1" : "0"]], ...e.vertices.map((q) => [[0, "VERTEX"], [5, nh()], [8, com[0][1]], [10, num(q.x)], [20, num(q.y)], [30, num(e.elevation || 0)], ...q.bulge ? [[42, num(q.bulge)]] : []]), [[0, "SEQEND"], [5, nh()], [8, com[0][1]]]);
@@ -435,6 +476,6 @@ const Dxf = (() => {
     }
     return faltan ? o.map((x) => String(x[0]).padStart(3) + "\r\n" + x[1]).join("\r\n") + "\r\n" : null;
   }
-  return { mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee };
+  return { mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee, colores };
 })();
 if (typeof module !== "undefined") module.exports = Dxf;
