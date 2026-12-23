@@ -158,6 +158,9 @@ body:has(#panel:not([hidden])) #colores{left:66px;transform:none}
 body.grande #rail{width:62px}body.grande #rail button{width:56px;min-height:54px}body.grande #rail svg{width:27px;height:27px}body.grande #nomb{left:78px}body.grande.nombres #rail{width:72px}body.grande.nombres #rail button{width:66px;font-size:13px}body.grande header{height:54px}body.grande{--arr:62px}body.grande header svg,body.grande .pie svg{width:25px;height:25px}body.grande #dato button,body.grande .pie button{min-height:48px;font-size:16px}
 body.zurdo #rail{left:auto;right:8px}body.zurdo #nomb{left:auto;right:66px}body.zurdo.grande #nomb{right:78px}body.zurdo #panel{right:auto;left:8px}body.zurdo #tabla,body.zurdo #perfil{left:8px;right:66px}body.zurdo:has(#panel:not([hidden])) #dato,body.zurdo:has(#panel:not([hidden])) #pluma,body.zurdo:has(#panel:not([hidden])) #colores{left:auto;right:66px}body.zurdo:has(#panel:not([hidden])) #pieI{display:none}body.zurdo:has(#panel:not([hidden])) #pieD{right:8px}body.zurdo.grande:has(#panel:not([hidden])) #dato,body.zurdo.grande:has(#panel:not([hidden])) #pluma{right:78px}body.zurdo.grande #tabla,body.zurdo.grande #perfil{right:78px}body.grande:not(.zurdo) #tabla,body.grande:not(.zurdo) #perfil{left:78px}body.zurdo .ol-attribution{right:66px}
 @media(max-width:1000px){header .ic[data-panel=prefs],header .ic[data-panel=ayuda]{font-size:0;gap:0}}
+#edita{position:absolute;z-index:4;bottom:114px;left:50%;transform:translateX(-50%);display:flex;background:var(--bg);border-radius:12px;box-shadow:var(--som);padding:3px;gap:1px;max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}#edita button{min-width:58px;min-height:48px;font-size:12px;padding:3px 5px;border-radius:9px;flex:none}#edita [aria-pressed=true]{background:var(--ac);color:var(--acf)}
+body:has(#pluma[hidden]) #edita{bottom:60px}body:has(#edita:not([hidden])) #aviso{bottom:180px}body:has(#panel:not([hidden])) #edita{left:66px;transform:none;max-width:calc(100% - 398px)}body.limpio #edita{bottom:64px}body:has(#tabla:not([hidden])) #edita,body:has(#perfil:not([hidden])) #edita{display:none}body.zurdo:has(#panel:not([hidden])) #edita{left:auto;right:66px}
+body:has(#panel:not([hidden])) #dato{flex-wrap:wrap;row-gap:2px}body:has(#panel:not([hidden])) #dato>div:last-child{flex:0 1 auto;flex-wrap:wrap}
 @media(prefers-reduced-motion:no-preference){#colores:not([hidden]){animation:sale .12s ease-out}@keyframes sale{from{opacity:0}}}
 </style>
 <script>
@@ -173,6 +176,7 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
   <input type="file" id="archivo" multiple hidden>
  </header>
  <nav id="rail" aria-label="Herramientas"></nav><div id="nomb" aria-hidden="true" hidden></div>
+ <div id="edita" role="toolbar" aria-label="Editar lo elegido" hidden></div>
  <div id="pluma" role="toolbar" aria-label="Color y trazo" hidden></div><div id="colores" role="group" aria-label="Colores" hidden></div>
  <button id="salir" data-i="x" aria-label="Mostrar las herramientas" hidden></button>
  <div id="dato" hidden><div><b></b><span></span></div><div></div></div>
