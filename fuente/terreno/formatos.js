@@ -96,6 +96,7 @@ export async function leeGpkg(nombre, u) {
       for (const o of fil(`select * from "${c.t.replace(/"/g, '""')}"`)) { const b = o[c.g]; if (!b || b[0] !== 71 || b[1] !== 80) continue; const fl = b[3]; if (fl & 16) continue; const sob = [0, 32, 48, 48, 64][fl >> 1 & 7] || 0, g = F.readGeometry(b.slice(8 + sob)); if (!g) continue; const f = new Feature(g); for (const k of cs) f.set(k.n, o[k.n], true); fs.push(f); }
       const gt = c.gt && !/^GEOMETRY/i.test(c.gt) ? tipoGeo(c.gt) : null; if (gt || !fs.length) out.push({ nombre: c.t, capa: c.t, geom: gt || 'Polygon', crs, fs, campos: cs }); else out.push(...capa(c.t, fs, crs, { campos: cs }).map(q => ({ ...q, capa: c.t })));
     }
+    try { const E = fil('select f_table_name t, styleQML q, useAsDefault d from layer_styles'); for (const o of out) { const l = E.filter(e => e.t === o.capa && e.q); const e = l.find(e => +e.d) || l[0]; if (e) o.qml = typeof e.q === 'string' ? e.q : new TextDecoder().decode(e.q); } } catch {}
   } finally { db.close(); } return out;
 }
 

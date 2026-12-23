@@ -22,7 +22,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 .ic{flex-direction:column;gap:0;font-size:13px;line-height:1.15;padding:4px 3px;min-width:58px;min-height:48px;flex:none}
 main{position:absolute;top:0;left:0;right:0;bottom:0}
 #lienzo{position:absolute;top:0;left:0;right:0;bottom:0;overflow:hidden;background:#171a19}
-#lupa{position:absolute;width:140px;height:140px;border-radius:50%;border:3px solid var(--ac);overflow:hidden;pointer-events:none;z-index:3}
+
 header{position:absolute;z-index:5;top:0;left:0;right:0;height:54px;display:flex;align-items:center;padding:0 6px;background:var(--bg);border-bottom:1px solid var(--lin)}
 header h1{font-size:16px;font-weight:600;margin:0 10px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header claude-header{display:flex;align-items:center}
@@ -121,6 +121,9 @@ input[type=color]{width:100%;height:44px;border:1px solid var(--lin);border-radi
 .gra{flex:1;position:relative;overflow:hidden;touch-action:none}.gra svg{position:absolute;inset:0;width:100%;height:100%;stroke-width:1}
 #carga{gap:10px}body:has(#tabla:not([hidden])) .pie,body:has(#perfil:not([hidden])) .pie{display:none}
 #aviso{z-index:7}
+.simb{width:30px;height:20px;flex:none;background:#3b423f;border-radius:4px}.ley{display:flex;align-items:center;gap:10px;padding:5px 0 5px 44px;font-size:15px;color:var(--sua);overflow-wrap:anywhere}.it.grp{background:var(--cam);border-radius:8px;padding:0 6px;margin-top:10px;border:0}.it.grp .nom{font-weight:600}
+#dato span{white-space:pre-line}#dato button[aria-pressed=true]{color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}.teclas{grid-template-columns:repeat(4,1fr)}
+#lupa{position:absolute;z-index:8;width:156px;height:156px;pointer-events:none}#lupa[hidden]{display:none}#lupa canvas{width:156px;height:156px;border-radius:50%;border:3px solid var(--ac);box-sizing:border-box;box-shadow:0 6px 22px rgba(0,0,0,.5);display:block}#lupa span{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);background:var(--ac);color:#171a19;font-size:14px;font-weight:700;border-radius:8px;padding:2px 9px;white-space:nowrap}#lupa span[hidden]{display:none}#iman[aria-pressed=false]{opacity:.45}
 @media(max-width:600px){body:has(#panel:not([hidden])) #dato{max-width:calc(100% - 90px)}body:has(#panel:not([hidden])) .pie{display:none}#tabla,#perfil{left:8px;height:54%}#rail{width:60px}#coord{display:none}}
 </style>
 <script>
@@ -130,7 +133,7 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
 <main>
  <section id="mapa" aria-label="Mapa"></section>
  <header>
-  <button id="bAbrir" class="ic" data-i="abrir">Abrir</button><button class="ic" data-panel="proyectos" data-i="reloj">Proyectos</button><button id="deshacer" class="ic" data-i="atras">Atrás</button>
+  <button id="bAbrir" class="ic" data-i="abrir">Abrir</button><button class="ic" data-panel="proyectos" data-i="reloj">Proyectos</button><button id="deshacer" class="ic" data-i="atras">Atrás</button><button id="rehacer" class="ic" data-i="rehacer">Rehacer</button>
   <h1 id="titulo">Terreno</h1>
   <button class="ic" data-panel="capas" data-i="capas">Capas</button><button id="bTabla" class="ic" data-i="tabla">Tabla</button><button class="ic" data-panel="exportar" data-i="salir">Exportar</button><button class="ic" data-panel="ayuda" data-i="ayuda">Ayuda</button>
   <input type="file" id="archivo" multiple hidden>
@@ -138,9 +141,10 @@ window.onerror=function(m,f,l){if(window.__listo)return;var d=document.getElemen
  <nav id="rail" aria-label="Herramientas"></nav>
  <div id="dato" hidden><div><b></b><span></span></div><div></div></div>
  <div class="pie" id="pieI"><span id="escala"></span><span id="coord"></span></div>
- <div class="pie" id="pieD"><button id="activa" aria-label="Capa donde dibujas" hidden></button><button id="gps" data-i="gps" aria-pressed="false" aria-label="Mi ubicación"></button><button id="todo" data-i="todo" aria-label="Ver todo"></button></div>
+ <div class="pie" id="pieD"><button id="activa" aria-label="Capa donde dibujas" hidden></button><button id="iman" data-i="iman" aria-pressed="true" aria-label="Imán"></button><button id="gps" data-i="gps" aria-pressed="false" aria-label="Mi ubicación"></button><button id="todo" data-i="todo" aria-label="Ver todo"></button></div>
  <section id="tabla" aria-label="Tabla de atributos" hidden></section><section id="perfil" aria-label="Perfil" hidden></section>
  <aside id="panel" hidden><div><h2></h2><button id="cerrar" data-i="x" aria-label="Cerrar panel"></button></div><div id="cuerpo"></div></aside>
+ <div id="lupa" hidden><canvas></canvas><span></span></div>
  <div id="aviso" role="status" hidden></div>
  <div id="carga" hidden><span></span></div>
 </main>
