@@ -3,6 +3,7 @@ const $ = s => document.querySelector(s), RM = Math.round, DPR = Math.min(2, dev
 const h = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k === 'on' ? e.addEventListener('click', a.on) : k.startsWith('on') ? e[k] = a[k] : k in e && k !== 'list' ? e[k] = a[k] : e.setAttribute(k, a[k]); e.append(...c.flat(5).filter(x => x != null && x !== false)); return e; };
 const IC = {
   abrir: 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', reloj: 'M12 3a9 9 0 1 0 .01 0M12 7v5l3.5 2', atras: 'M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3', alante: 'm15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3',
+  pegar: 'M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4', llevar: 'M4 8V4h11v11h-4M9 9h11v11H9zM12 14.500h5M15 12l2.500 2.500L15 17',
   etiqueta: 'M3 12V4h8l10 10-8 8zM7.500 6.800a1.200 1.200 0 1 0 .01 0',
   punto: 'M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 7.5a2.5 2.5 0 1 0 .01 0', curvas: 'M2 18c4-9 6-12 10-12s6 3 10 12M6.5 18c2-5 3.500-7 5.500-7s3.500 2 5.500 7M10.500 18c.5-1.500 1-2 1.500-2s1 .5 1.500 2', capas: 'm12 3 9 5-9 5-9-5zM3 12.500l9 5 9-5M3 17l9 5 9-5',
   buscar: 'M10.500 4a6.500 6.500 0 1 0 .01 0M15.500 15.500 21 21', salir: 'M12 15V3M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7', ajustes: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.500v5M9 14.500v5', x: 'M6 6l12 12M18 6 6 18',
@@ -157,7 +158,7 @@ const pos = e => { const r = capa.getBoundingClientRect(); return [e.clientX - r
 const HERR = [['mano', 'Elegir', 'elegir'], ['linea', 'Línea', 'linea', 'Dibujar'], ['rect', 'Cuadro', 'rect'], ['circulo', 'Círculo', 'circulo'], ['arco', 'Arco', 'arco'], ['texto', 'Texto', 'texto'], ['cota', 'Cota', 'cota'], ['etiqueta', 'Etiqueta', 'etiqueta'], ['recortar', 'Recortar', 'recortar', 'Corregir'], ['extender', 'Extender', 'extender'], ['pluma', 'Lápiz', 'lapiz'], ['borrar', 'Borrar', 'borrar'], ['medir', 'Medir', 'medir', 'Topografía'], ['area', 'Área', 'area'], ['id', 'Coord. ID', 'mira'], ['punto', 'Punto', 'punto'], ['perfil', 'Perfil', 'perfil']], SOLOM = new Set(['punto', 'perfil', 'linea', 'rect', 'circulo', 'arco', 'texto', 'cota', 'etiqueta', 'recortar', 'extender']);
 const GRUPOS = [['mano'], ['pluma'], ['linea'], ['rect', 'circulo', 'arco'], ['etiqueta'], ['texto', 'cota'], ['recortar', 'extender'], ['borrar'], ['medir', 'area', 'id'], ['punto'], ['perfil']], ult = GRUPOS.map(g => g[0]);
 const infoH = id => HERR.find(q => q[0] === id), botH = (id, fn, mas) => { const [, t, ic] = infoH(id), b = h('button', { className: 'ic' + (mas ? ' mas' : ''), id: (mas === undefined ? 'v-' : 'h-') + id, on: fn }, t); b.prepend(icono(ic)); b.setAttribute('aria-pressed', util === id); return b; };
-function marcaH() { GRUPOS.forEach((g, i) => { if (g.includes(util)) ult[i] = util; }); $('#rail').replaceChildren(...GRUPOS.map((g, i) => { const b = botH(ult[i], () => { const ab = !$('#vuelo').hidden && $('#vuelo').dataset.g === String(i); elige(ult[i]); if (g.length > 1 && !ab) vuelo(i); }, g.length > 1); return b; })); }
+function marcaH() { GRUPOS.forEach((g, i) => { if (g.includes(util)) ult[i] = util; }); $('#rail').replaceChildren(...GRUPOS.map((g, i) => { const b = botH(ult[i], () => { const ab = !$('#vuelo').hidden && $('#vuelo').dataset.g === String(i); elige(ult[i]); if (g.length > 1 && !ab) vuelo(i); }, g.length > 1); return b; }), ...(clip ? [(b => (b.prepend(icono('pegar')), b))(h('button', { className: 'ic', id: 'h-pegar', on: () => { $('#vuelo').hidden = true; pidePega(); } }, 'Pegar'))] : [])); }
 function vuelo(i) { const z = $('#vuelo'), r = $('#rail').children[i].getBoundingClientRect(); z.dataset.g = i; z.replaceChildren(...GRUPOS[i].map(id => botH(id, () => { elige(id); z.hidden = true; }))); z.style.top = r.top - 4 + 'px'; z.hidden = false; }
 const AYUDA = { medir: 'Toca los puntos a medir', area: 'Toca los vértices del área', punto: 'Toca dónde va el punto', perfil: 'Traza el eje del perfil sobre el terreno', linea: 'Toca el inicio y los vértices, o escribe una orden', arco: 'Toca inicio, un punto intermedio y el final', cota: 'Toca los dos extremos y dónde va la cota', recortar: 'Toca el tramo que sobra', extender: 'Toca cerca del extremo que quieres alargar', rect: 'Toca dos esquinas', circulo: 'Toca el centro y luego el borde', texto: 'Toca dónde va el texto', borrar: 'Toca un objeto, una marca o un punto para borrarlo', pluma: '' };
 function elige(id) {
@@ -293,7 +294,7 @@ function cambia() { pila.push(foto()); if (pila.length > 80) pila.shift(); rehac
 const vuelve = (a, b) => { if (!a.length) return; b.push(foto()); const f = a.pop(); ({ puntos, marcas } = f); sel = null; if (f.ents !== ents()) ponEnts(f.ents); nuevosPuntos(); botones(); guardaLuego(); red(); };
 const botones = () => { $('#deshacer').disabled = !pila.length; $('#rehacer').disabled = !rehace.length; };
 $('#deshacer').onclick = () => Cmd.deshace ? Cmd.mete('U') : Cmd.activo ? Cmd.cancela() : op?.p.length ? (op.p.pop(), op.pts?.pop(), op.p.length ? vivo() : (op = null, ayuda()), red()) : vuelve(pila, rehace); $('#rehacer').onclick = () => vuelve(rehace, pila);
-addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vuelve(rehace, pila) : vuelve(pila, rehace); } if ((e.key === 'Delete' || e.key === 'Backspace') && grupo.length) borraGrupo(); if (!e.metaKey && !e.ctrlKey && !e.altKey && !$('#dlg').open) { if ((e.key === 'Enter' || e.key === ' ') && !(op && !op.x && e.key === 'Enter')) { e.preventDefault(); return Cmd.enter(); } if (e.key === 'F8') return $('#orto').onclick(); if (e.key.length === 1 && e.key !== ' ') { e.preventDefault(); return Cmd.muestra(true, e.key); } }
+addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? vuelve(rehace, pila) : vuelve(pila, rehace); } if ((e.metaKey || e.ctrlKey) && /^[cv]$/i.test(e.key) && dib && !$('#dlg').open) { if (e.key.toLowerCase() === 'v') { e.preventDefault(); return pidePega(); } if (grupo.length) { e.preventDefault(); return llevar(); } } if ((e.key === 'Delete' || e.key === 'Backspace') && grupo.length) borraGrupo(); if (!e.metaKey && !e.ctrlKey && !e.altKey && !$('#dlg').open) { if ((e.key === 'Enter' || e.key === ' ') && !(op && !op.x && e.key === 'Enter')) { e.preventDefault(); return Cmd.enter(); } if (e.key === 'F8') return $('#orto').onclick(); if (e.key.length === 1 && e.key !== ' ') { e.preventDefault(); return Cmd.muestra(true, e.key); } }
   if (e.key === 'Escape') Cmd.activo ? Cmd.cancela() : op && !op.x ? (op = null, ayuda(), red()) : elige('mano'); if (e.key === 'Enter' && op && !op.x && op.t !== 'cota' && op.t !== 'arco' && op.p.length > (op.t === 'area' ? 2 : 1)) termina(); });
 
 let bdp; const bd = () => bdp ||= new Promise((ok, no) => { const r = indexedDB.open(window.__prueba ? 'prueba-planos' : 'visor-planos', 1); r.onupgradeneeded = () => ['lista', 'bytes', 'trabajo'].forEach(s => r.result.createObjectStore(s)); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
@@ -373,7 +374,7 @@ $('#abrir').onclick = () => { destino = null; $('#archivo').click(); };
 let destino = null;
 $('#archivo').onchange = async e => { const f = e.target.files[0], d = destino; e.target.value = ''; destino = null; if (!f) return; const b = await f.arrayBuffer(); d ? d(f.name, b) : abreBytes(f.name, b); };
 const elegirPara = fn => { destino = fn; $('#archivo').click(); };
-const planoNuevo = () => dialogo('Plano nuevo', [['n', 'Nombre', 'Plano ' + new Date().toLocaleDateString('es')]], 'Crear', r => { const nombre = r.n.trim() || 'Plano nuevo', id = 'nuevo|' + Date.now(); (async () => { await guardaYa(); pon(VACIO, { id, nombre, solo: 1 }, { und: 6 }); Object.assign(v(), { x: 50, y: 50, k: Math.min(W, HH) / 120 }); redTodo(); tx('lista', 'readwrite', s => s.put({ id, nombre, solo: 1, fecha: Date.now() }, id)).catch(() => {}); guardaLuego(); elige('linea'); })(); });
+const planoNuevo = tras => dialogo('Plano nuevo', [['n', 'Nombre', 'Plano ' + new Date().toLocaleDateString('es')]], 'Crear', r => { const nombre = r.n.trim() || 'Plano nuevo', id = 'nuevo|' + Date.now(); (async () => { await guardaYa(); pon(VACIO, { id, nombre, solo: 1 }, { und: 6 }); Object.assign(v(), { x: 50, y: 50, k: Math.min(W, HH) / 120 }); redTodo(); tx('lista', 'readwrite', s => s.put({ id, nombre, solo: 1, fecha: Date.now() }, id)).catch(() => {}); guardaLuego(); typeof tras === 'function' ? tras() : elige('linea'); })(); });
 addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', async e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) abreBytes(f.name, await f.arrayBuffer()); });
 
 // ---------- Respaldo: un archivo con todos los planos, puntos y cambios
@@ -581,6 +582,55 @@ function cotaEnts(a, b, c, alto = altoTexto()) { // cota alineada: líneas, tope
   let g = Math.atan2(u[1], u[0]); const inv = g > Math.PI/2 + 1e-9 || g <= -Math.PI/2 + 1e-9; if (inv) g += Math.PI; const m = [(a[0]+b[0])/2, (a[1]+b[1])/2], t = q(m, d + (inv ? -1 : 1) * h * .5);
   return [poli([q(a, sg*h*.4), q(a, d+sg*h*.5)]), poli([q(b, sg*h*.4), q(b, d+sg*h*.5)]), poli([q(a, d), q(b, d)]), ...[a, b].map(p => poli([q(p, d-h*.35, -h*.35), q(p, d+h*.35, h*.35)])), { ...textoEnt(t, m(L).toFixed(conf.decE), h, g), halign: 1 }];
 }
+// ---------- Portapapeles entre planos: copia con punto base y pega con coordenadas originales
+let clip = null; const CLIP = '#portapapeles';
+function suelto(e) { // un objeto que vale en cualquier plano; lo que depende del plano (bloques, cotas, sombreados) pasa a líneas y textos
+  const { handle, ed, color, ownerBlockRecordSoftId, M, ...r } = e, ci = e.colorIndex === 0 ? 7 : e.colorIndex > 0 && e.colorIndex < 256 ? e.colorIndex : 256; r.colorIndex = ci;
+  if (Dxf.SIMPLES.has(e.type)) return [r];
+  if (/^POLYLINE[23]D$/.test(e.type) && e.vertices && !(e.flag & 80) && !(e.extrusionDirection?.z < -.5)) {
+    const v = e.vertices.filter(q => !(q.flag & 16)).map(q => { const [x, y] = M ? Motor.ap(M, q.x, q.y) : [q.x, q.y]; return { x, y, z: q.z || 0, bulge: q.bulge || 0 }; }), cer = !!(e.flag & 1); if (v.length < 2) return [];
+    const b = { layer: e.layer, colorIndex: ci, lineType: e.lineType }, z0 = e.type === 'POLYLINE2D' ? e.elevation || v[0].z : v[0].z; if (e.type === 'POLYLINE2D' || v.every(q => Math.abs(q.z - z0) < 1e-6)) return [{ ...b, type: 'LWPOLYLINE', flag: cer ? 512 : 0, elevation: z0, vertices: v.map(({ x, y, bulge }) => ({ x, y, bulge })) }];
+    return [{ ...b, type: 'POLYLINE3D', flag: 8 | (cer ? 1 : 0), vertices: v.map(({ x, y, z }) => ({ x, y, z })) }];
+  }
+  const o = [], de = e.type === 'HATCH' ? { ...e, solidFill: 1, definitionLines: null } : e;
+  for (const p of dib.haz([de])) {
+    const b = { layer: p.l.nombre, colorIndex: p.c === p.l.color ? 256 : Motor.aciDe(p.c) }, L = (q, cer) => { const n = []; for (let i = 0; i < q.length; i += 2) if (!n.length || Math.hypot(q[i] - n[n.length - 1][0], q[i + 1] - n[n.length - 1][1]) > 1e-9) n.push([q[i], q[i + 1]]); if (n.length > 2 && Math.hypot(n[0][0] - n[n.length - 1][0], n[0][1] - n[n.length - 1][1]) < 1e-9) { n.pop(); cer = true; } if (n.length > 1) o.push({ ...b, ...poli(n, cer && n.length > 2) }); };
+    if (p.k === 'l') L(p.p, p.cer); else if (p.k === 'f') p.p.forEach(q => L(q, true)); else if (p.k === 'p') e.type !== 'DIMENSION' && o.push({ ...b, type: 'POINT', position: { x: p.x, y: p.y, z: (e.position || e.insertionPoint || {}).z || 0 } });
+    else if (p.k === 'a') {
+      const [cx, cy, ux, uy, vx, vy, a, z] = p.g, R = Math.hypot(ux, uy), S = Math.hypot(vx, vy); if (Math.abs(R - S) > R * 1e-6 || Math.abs(ux * vx + uy * vy) > R * S * 1e-6) { L(Motor.arcoPts(...p.g, Math.max(12, Math.ceil((z - a) / .08)))); continue; }
+      if (z - a > 2 * Math.PI - 1e-9) { o.push({ ...b, type: 'CIRCLE', center: V2([cx, cy]), radius: R }); continue; } const g = Math.atan2(uy, ux), izq = ux * vy - uy * vx > 0; o.push({ ...b, type: 'ARC', center: V2([cx, cy]), radius: R, startAngle: izq ? g + a : g - z, endAngle: izq ? g + z : g - a });
+    } else if (p.k === 't') {
+      const m = p.m, h = Math.hypot(m[2], m[3]), g = Math.atan2(m[1], m[0]), n = p.s.length, ls = p.ls || 1.667, alto = 1 + (n - 1) * ls, y0 = p.va === 3 ? -1 : p.va === 2 ? alto / 2 - 1 : alto - 1 + (p.va === 1 && !p.multi ? .28 : 0);
+      p.s.forEach((s, i) => { if (s.trim()) o.push({ ...b, ...textoEnt(Motor.ap(m, 0, y0 - i * ls), s, h, g), halign: p.ha || 0 }); });
+    }
+  }
+  return o;
+}
+function copiaClip(l, base) {
+  const n0 = dib.capas.map(c => [c, c.n]), S = new Set(l), es = l.flatMap(suelto); n0.forEach(([c, n]) => c.n = n); if (!es.length) { aviso('Esos objetos no se pueden llevar a otro plano'); return 0; }
+  const b = dib.hojas[0].prims.reduce((r, p) => S.has(p.e) && p.k !== 'r' ? [Math.min(r[0], p.b[0]), Math.min(r[1], p.b[1]), Math.max(r[2], p.b[2]), Math.max(r[3], p.b[3])] : r, [Infinity, Infinity, -Infinity, -Infinity]), capas = {};
+  for (const e of es) if (!capas[e.layer]) { const c = dib.capas.find(c => c.nombre === e.layer); capas[e.layer] = c ? c.nueva ? c.aci : Motor.aciDe(c.color) : 7; }
+  clip = { n: l.length, de: arch?.nombre || 'Lote de ejemplo', id: arch?.id, u: UND[und]?.[1] || 1, geo: { ...geoZ }, base: base || [b[0], b[1]], b, capas, ents: es, pts: puntos.filter(p => p.E >= b[0] && p.E <= b[2] && p.N >= b[1] && p.N <= b[3]), con: false };
+  tx('trabajo', 'readwrite', s => s.put(clip, CLIP)).catch(() => {}); marcaH(); return l.length;
+}
+const nObj = n => n === 1 ? '1 objeto' : n + ' objetos';
+function trasCopiar() { if (!clip) return; dato(nObj(clip.n) + (clip.n === 1 ? ' copiado' : ' copiados'), 'Ahora abre el otro plano y toca Pegar', [['Listo', ayuda], ['Punto base', () => { if (!grupo.length) { const s = trasCopiar.g; if (s) grupo = s.filter(e => ents().includes(e)); } Cmd.run('COPYBASE'); }], ['Abrir otro', () => { ayuda(); abre('archivos'); }], ['Plano nuevo', () => planoNuevo(() => pega()), 1]]); }
+function llevar() { const g = [...grupo]; if (!copiaClip(g, null)) return; trasCopiar.g = g; grupo = []; barra(); red(); trasCopiar(); }
+const pasaClip = M => { const k = Math.hypot(M[0], M[1]), z = q => q && k !== 1 && q.z ? { ...q, z: q.z * k } : q; return clip.ents.map(e => {
+  if (e.type === 'POLYLINE3D') return { ...e, vertices: e.vertices.map(q => { const [x, y] = Motor.ap(M, q.x, q.y); return { x, y, z: q.z * k }; }) };
+  const { ed, ...o } = Dxf.mueve(e, M); if (k !== 1) { if (o.elevation) o.elevation *= k; for (const c of ['startPoint', 'endPoint', 'center', 'position']) if (o[c]) o[c] = z(o[c]); } return o; }); };
+const matClip = p => { const k = clip.u / (UND[und]?.[1] || 1); return p ? [k, 0, 0, k, p[0] - clip.base[0] * k, p[1] - clip.base[1] * k] : [k, 0, 0, k, 0, 0]; };
+const sombraClip = p => { if (!p) return []; const M = matClip(p), [a, b, c, d] = clip.b; return clip.ents.length > 300 ? [poli([[a, b], [c, b], [c, d], [a, d]].map(q => Motor.ap(M, ...q)), true)] : pasaClip(M); };
+function pega(p) { // sin punto: coordenadas originales
+  if (!clip) return aviso('No hay nada copiado'); if (!enModelo()) ponHoja(0); const vacio = !ents().length && !puntos.length, M = matClip(p), notas = [];
+  if (!p && !(geoZ.h === clip.geo.h && geoZ.s === clip.geo.s)) { if (vacio) { geoZ = { ...clip.geo }; } else if (geoDe(...Motor.ap(M, clip.b[0], clip.b[1]))) notas.push(`Ojo: lo copiado está en huso ${clip.geo.h}${clip.geo.s ? 'S' : 'N'} y este plano en ${huso()}.`); }
+  for (const [n, a] of Object.entries(clip.capas)) { const c = dib.capas.find(c => c.nombre === n); c ? c.ve = true : dib.nuevaCapa(n, a); }
+  cambia(); const l = pasaClip(M).map(nueva); let np = 0; if (clip.con) { const ya = new Set(puntos.map(q => q.n + '|' + q.E.toFixed(3) + '|' + q.N.toFixed(3))), k = Math.hypot(M[0], M[1]), q = clip.pts.map(q => { const [E, N] = Motor.ap(M, q.E, q.N); return { ...q, E, N, Z: q.Z == null ? null : q.Z * k }; }).filter(q => !ya.has(q.n + '|' + q.E.toFixed(3) + '|' + q.N.toFixed(3))); np = q.length; puntos = [...puntos, ...q]; nuevosPuntos(); }
+  ponEnts([...ents(), ...l]); elige('mano'); grupo = []; const [x0, y0] = Motor.ap(M, clip.b[0], clip.b[1]), [x1, y1] = Motor.ap(M, clip.b[2], clip.b[3]); encaja([x0, y0, x1, y1], .12); barra(); redTodo(); if (panelAct === 'capas') abre('capas');
+  aviso([`${nObj(clip.n)}${np ? ` y ${np} puntos` : ''} ${p ? 'en el punto elegido' : 'en sus coordenadas originales'}.`, ...notas].join(' '), notas.length ? 8000 : 4500);
+}
+function pidePega() { if (!clip) return aviso('No hay nada copiado'); if (!enModelo()) ponHoja(0); elige('mano'); grupo = []; barra(); red(); dato(nObj(clip.n), 'De ' + clip.de, [['Cancelar', ayuda], ...(clip.pts.length ? [[`${clip.pts.length} puntos: ${clip.con ? 'sí' : 'no'}`, () => { clip.con = !clip.con; pidePega(); }]] : []), ['Con punto', () => Cmd.run('PASTECLIP')], ['Coordenadas originales', () => { ayuda(); pega(); }, 1]]); }
+
 // Trayectorias para recortar, extender y desfasar
 const rectaP = e => e.type === 'LINE' ? { p: [[e.startPoint.x, e.startPoint.y], [e.endPoint.x, e.endPoint.y]], cer: false } : e.type === 'LWPOLYLINE' && !e.vertices.some(q => q.bulge) && !(e.extrusionDirection?.z < -.5) ? { p: e.vertices.map(q => [q.x, q.y]), cer: !!(e.flag & 512) } : null;
 const conP = (e, p, cer) => { const { type, startPoint, endPoint, vertices, flag, constantWidth, handle, ed, ...r } = e; return { ...r, ...poli(p, cer), constantWidth, handle: uid(), ed: { nueva: true } }; };
@@ -706,7 +756,7 @@ function accion(t) {
 const borraGrupo = () => { if (!grupo.length) return; cambia(); const s = new Set(grupo), n = grupo.length; grupo = []; ponEnts(ents().filter(e => !s.has(e))); aviso(n === 1 ? 'Objeto borrado' : `${n} objetos borrados`); if (panelAct === 'info') cierra(); };
 function barra() {
   const b = $('#barra'); if (util === 'pluma') return pinceles(b); if (!grupo.length || util !== 'mano' || !enModelo() || Cmd.activo) { b.hidden = true; return; } b.hidden = false; const i = (t, ic, f) => { const x = h('button', { className: 'ic', on: f }, t); x.prepend(icono(ic)); return x; };
-  b.replaceChildren(...[h('span', {}, grupo.length === 1 ? NOMT[grupo[0].type] || grupo[0].type : grupo.length + ' objetos'), i('Mover', 'mano', () => accion('xmover')), i('Copiar', 'copiar', () => accion('xcopiar')), i('Girar', 'girar', () => accion('xgirar')), i('Escalar', 'escalar', () => accion('xescalar')), i('Paralela', 'paralela', () => accion('xparalela')), rutaDe(grupo[0]) && grupo.length === 1 && terreno().t.length > 0 && i('Perfil', 'perfil', () => { eje = rutaDe(grupo[0]); pf.ras = null; pf.i = 0; guardaLuego(); grupo = []; barra(); abre('perfil'); encajaEje(); }), i('Borrar', 'papelera', borraGrupo), i('Datos', 'ajustes', () => { sel = dib.hojas[0].prims.find(p => p.e === grupo[0]); abre('info'); }), i('Soltar', 'x', () => { grupo = []; sel = null; if (panelAct === 'info') cierra(); barra(); red(); })].filter(Boolean));
+  b.replaceChildren(...[h('span', {}, grupo.length === 1 ? NOMT[grupo[0].type] || grupo[0].type : grupo.length + ' objetos'), i('Mover', 'mano', () => accion('xmover')), i('Copiar', 'copiar', () => accion('xcopiar')), i('A otro plano', 'llevar', llevar), i('Girar', 'girar', () => accion('xgirar')), i('Escalar', 'escalar', () => accion('xescalar')), i('Paralela', 'paralela', () => accion('xparalela')), rutaDe(grupo[0]) && grupo.length === 1 && terreno().t.length > 0 && i('Perfil', 'perfil', () => { eje = rutaDe(grupo[0]); pf.ras = null; pf.i = 0; guardaLuego(); grupo = []; barra(); abre('perfil'); encajaEje(); }), i('Borrar', 'papelera', borraGrupo), i('Datos', 'ajustes', () => { sel = dib.hojas[0].prims.find(p => p.e === grupo[0]); abre('info'); }), i('Soltar', 'x', () => { grupo = []; sel = null; if (panelAct === 'info') cierra(); barra(); red(); })].filter(Boolean));
 }
 const PINC = [['lapiz', 'Lápiz', 'lapiz'], ['rotulador', 'Rotulador', 'rotulador'], ['resaltador', 'Resaltar', 'resaltador']], TINTAS = [['#ff3b30', 'Rojo'], ['#ff9500', 'Naranja'], ['#ffd60a', 'Amarillo'], ['#30c050', 'Verde'], ['#0a84ff', 'Azul'], ['#bf5af2', 'Violeta'], ['#8e8e93', 'Gris']];
 function pinceles(b) {
@@ -900,6 +950,7 @@ navigator.storage?.persist?.().catch(() => {}); tema(); marcaH(); ponDedo(conf.d
 const ejemplo = () => pon(Ejemplo.db, null, { puntos: [...Ejemplo.puntos], sup: { on: true, paso: .5, lado: 60 }, und: 6 });
 { const r = $('#lienzo').getBoundingClientRect(); W = Math.max(1, RM(r.width * DPR)); HH = Math.max(1, RM(r.height * DPR)); [base, capa, copia].forEach(c => { c.width = W; c.height = HH; }); }
 Cmd.muestra(conf.cmd); ejemplo(); oro.observe($('#lienzo')); document.fonts?.ready.then(redTodo);
+tx('trabajo', 'readonly', s => s.get(CLIP)).then(c => { if (c && !clip) { clip = c; marcaH(); } }).catch(() => {});
 (async () => { const fallo = guard('abriendo'); guard('abriendo', ''); if (fallo) return aviso(`${fallo} cerró la página la última vez. Quizá sea demasiado grande.`); const r = await recientes(); if (r[0] && !arch && !pila.length) reabre(r[0]); })();
 window.__listo = true; window.aviso = aviso;
 }

@@ -23,6 +23,18 @@ const Motor = (() => {
   })();
   const FRENTE = -1;
   const aci = (i) => i === 7 || i === 0 ? FRENTE : ACI[i] ?? FRENTE;
+  const aciDe = (c) => {
+    if (c === FRENTE || c === 16777215 || c == null) return 7;
+    let m = 7, md = Infinity;
+    for (let i = 1; i < 256; i++) {
+      const q = ACI[i], d = ((q >> 16) - (c >> 16 & 255)) ** 2 + ((q >> 8 & 255) - (c >> 8 & 255)) ** 2 + ((q & 255) - (c & 255)) ** 2;
+      if (d < md) {
+        md = d;
+        m = i;
+      }
+    }
+    return m;
+  };
   const simbolos = (s) => String(s ?? "").replace(/%%[dD]/g, "°").replace(/%%[cC]/g, "Ø").replace(/%%[pP]/g, "±").replace(/%%[uUoOkK]/g, "").replace(/%%%/g, "%").replace(/\\U\+([0-9A-Fa-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
   const limpiaM = (s) => simbolos(s).replace(/\\\\/g, "").replace(/\\\{/g, "").replace(/\\\}/g, "").replace(/\\S([^;]*);/g, (_, x) => x.replace(/\s*[#^]\s*/, "/")).replace(/\\[fFHhCcQqTtWwAap][^;\\{}]*;/g, "").replace(/\\P|\r?\n/g, "\n").replace(/\\~/g, " ").replace(/\\[LlOoKkNX]/g, "").replace(/[{}]/g, "").replace(/\u0001/g, "\\").replace(/\u0002/g, "{").replace(/\u0003/g, "}");
   const parte = (txt, ancho) => {
@@ -748,6 +760,6 @@ const Motor = (() => {
     }
     return mejor;
   }
-  return { construye, limites, dibuja, dibujaHoja, arcoPts, engancha, toca, color, mul, ap, rot, limpiaM, simbolos };
+  return { construye, limites, dibuja, dibujaHoja, arcoPts, engancha, toca, color, aciDe, mul, ap, rot, limpiaM, simbolos };
 })();
 if (typeof module !== "undefined") module.exports = Motor;

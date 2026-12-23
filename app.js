@@ -358,7 +358,10 @@
         if (g.length > 1 && !ab) vuelo2(i);
       }, g.length > 1);
       return b;
-    }));
+    }), ...clip ? [((b) => (b.prepend(icono("pegar")), b))(h("button", { className: "ic", id: "h-pegar", on: () => {
+      $("#vuelo").hidden = true;
+      pidePega2();
+    } }, "Pegar"))] : []);
   }, vuelo2 = function(i) {
     const z = $("#vuelo"), r = $("#rail").children[i].getBoundingClientRect();
     z.dataset.g = i;
@@ -954,6 +957,139 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     if (inv) g += Math.PI;
     const m2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], t = q(m2, d + (inv ? -1 : 1) * h2 * 0.5);
     return [poli([q(a, sg * h2 * 0.4), q(a, d + sg * h2 * 0.5)]), poli([q(b, sg * h2 * 0.4), q(b, d + sg * h2 * 0.5)]), poli([q(a, d), q(b, d)]), ...[a, b].map((p) => poli([q(p, d - h2 * 0.35, -h2 * 0.35), q(p, d + h2 * 0.35, h2 * 0.35)])), { ...textoEnt(t, m2(L).toFixed(conf.decE), h2, g), halign: 1 }];
+  }, suelto2 = function(e) {
+    const { handle, ed, color, ownerBlockRecordSoftId, M, ...r } = e, ci = e.colorIndex === 0 ? 7 : e.colorIndex > 0 && e.colorIndex < 256 ? e.colorIndex : 256;
+    r.colorIndex = ci;
+    if (Dxf.SIMPLES.has(e.type)) return [r];
+    if (/^POLYLINE[23]D$/.test(e.type) && e.vertices && !(e.flag & 80) && !(e.extrusionDirection?.z < -0.5)) {
+      const v2 = e.vertices.filter((q) => !(q.flag & 16)).map((q) => {
+        const [x, y] = M ? Motor.ap(M, q.x, q.y) : [q.x, q.y];
+        return { x, y, z: q.z || 0, bulge: q.bulge || 0 };
+      }), cer = !!(e.flag & 1);
+      if (v2.length < 2) return [];
+      const b = { layer: e.layer, colorIndex: ci, lineType: e.lineType }, z0 = e.type === "POLYLINE2D" ? e.elevation || v2[0].z : v2[0].z;
+      if (e.type === "POLYLINE2D" || v2.every((q) => Math.abs(q.z - z0) < 1e-6)) return [{ ...b, type: "LWPOLYLINE", flag: cer ? 512 : 0, elevation: z0, vertices: v2.map(({ x, y, bulge }) => ({ x, y, bulge })) }];
+      return [{ ...b, type: "POLYLINE3D", flag: 8 | (cer ? 1 : 0), vertices: v2.map(({ x, y, z }) => ({ x, y, z })) }];
+    }
+    const o = [], de = e.type === "HATCH" ? { ...e, solidFill: 1, definitionLines: null } : e;
+    for (const p of dib.haz([de])) {
+      const b = { layer: p.l.nombre, colorIndex: p.c === p.l.color ? 256 : Motor.aciDe(p.c) }, L = (q, cer) => {
+        const n = [];
+        for (let i = 0; i < q.length; i += 2) if (!n.length || Math.hypot(q[i] - n[n.length - 1][0], q[i + 1] - n[n.length - 1][1]) > 1e-9) n.push([q[i], q[i + 1]]);
+        if (n.length > 2 && Math.hypot(n[0][0] - n[n.length - 1][0], n[0][1] - n[n.length - 1][1]) < 1e-9) {
+          n.pop();
+          cer = true;
+        }
+        if (n.length > 1) o.push({ ...b, ...poli(n, cer && n.length > 2) });
+      };
+      if (p.k === "l") L(p.p, p.cer);
+      else if (p.k === "f") p.p.forEach((q) => L(q, true));
+      else if (p.k === "p") e.type !== "DIMENSION" && o.push({ ...b, type: "POINT", position: { x: p.x, y: p.y, z: (e.position || e.insertionPoint || {}).z || 0 } });
+      else if (p.k === "a") {
+        const [cx, cy, ux, uy, vx, vy, a, z] = p.g, R = Math.hypot(ux, uy), S = Math.hypot(vx, vy);
+        if (Math.abs(R - S) > R * 1e-6 || Math.abs(ux * vx + uy * vy) > R * S * 1e-6) {
+          L(Motor.arcoPts(...p.g, Math.max(12, Math.ceil((z - a) / 0.08))));
+          continue;
+        }
+        if (z - a > 2 * Math.PI - 1e-9) {
+          o.push({ ...b, type: "CIRCLE", center: V2([cx, cy]), radius: R });
+          continue;
+        }
+        const g = Math.atan2(uy, ux), izq = ux * vy - uy * vx > 0;
+        o.push({ ...b, type: "ARC", center: V2([cx, cy]), radius: R, startAngle: izq ? g + a : g - z, endAngle: izq ? g + z : g - a });
+      } else if (p.k === "t") {
+        const m2 = p.m, h2 = Math.hypot(m2[2], m2[3]), g = Math.atan2(m2[1], m2[0]), n = p.s.length, ls = p.ls || 1.667, alto = 1 + (n - 1) * ls, y0 = p.va === 3 ? -1 : p.va === 2 ? alto / 2 - 1 : alto - 1 + (p.va === 1 && !p.multi ? 0.28 : 0);
+        p.s.forEach((s, i) => {
+          if (s.trim()) o.push({ ...b, ...textoEnt(Motor.ap(m2, 0, y0 - i * ls), s, h2, g), halign: p.ha || 0 });
+        });
+      }
+    }
+    return o;
+  }, copiaClip2 = function(l, base2) {
+    const n0 = dib.capas.map((c) => [c, c.n]), S = new Set(l), es = l.flatMap(suelto2);
+    n0.forEach(([c, n]) => c.n = n);
+    if (!es.length) {
+      aviso("Esos objetos no se pueden llevar a otro plano");
+      return 0;
+    }
+    const b = dib.hojas[0].prims.reduce((r, p) => S.has(p.e) && p.k !== "r" ? [Math.min(r[0], p.b[0]), Math.min(r[1], p.b[1]), Math.max(r[2], p.b[2]), Math.max(r[3], p.b[3])] : r, [Infinity, Infinity, -Infinity, -Infinity]), capas = {};
+    for (const e of es) if (!capas[e.layer]) {
+      const c = dib.capas.find((c2) => c2.nombre === e.layer);
+      capas[e.layer] = c ? c.nueva ? c.aci : Motor.aciDe(c.color) : 7;
+    }
+    clip = { n: l.length, de: arch?.nombre || "Lote de ejemplo", id: arch?.id, u: UND[und]?.[1] || 1, geo: { ...geoZ }, base: base2 || [b[0], b[1]], b, capas, ents: es, pts: puntos.filter((p) => p.E >= b[0] && p.E <= b[2] && p.N >= b[1] && p.N <= b[3]), con: false };
+    tx("trabajo", "readwrite", (s) => s.put(clip, CLIP)).catch(() => {
+    });
+    marcaH2();
+    return l.length;
+  }, trasCopiar2 = function() {
+    if (!clip) return;
+    dato2(nObj(clip.n) + (clip.n === 1 ? " copiado" : " copiados"), "Ahora abre el otro plano y toca Pegar", [["Listo", ayuda], ["Punto base", () => {
+      if (!grupo.length) {
+        const s = trasCopiar2.g;
+        if (s) grupo = s.filter((e) => ents().includes(e));
+      }
+      Cmd.run("COPYBASE");
+    }], ["Abrir otro", () => {
+      ayuda();
+      abre2("archivos");
+    }], ["Plano nuevo", () => planoNuevo(() => pega2()), 1]]);
+  }, llevar2 = function() {
+    const g = [...grupo];
+    if (!copiaClip2(g, null)) return;
+    trasCopiar2.g = g;
+    grupo = [];
+    barra2();
+    red();
+    trasCopiar2();
+  }, pega2 = function(p) {
+    if (!clip) return aviso("No hay nada copiado");
+    if (!enModelo()) ponHoja2(0);
+    const vacio = !ents().length && !puntos.length, M = matClip(p), notas = [];
+    if (!p && !(geoZ.h === clip.geo.h && geoZ.s === clip.geo.s)) {
+      if (vacio) {
+        geoZ = { ...clip.geo };
+      } else if (geoDe(...Motor.ap(M, clip.b[0], clip.b[1]))) notas.push(`Ojo: lo copiado está en huso ${clip.geo.h}${clip.geo.s ? "S" : "N"} y este plano en ${huso()}.`);
+    }
+    for (const [n, a] of Object.entries(clip.capas)) {
+      const c = dib.capas.find((c2) => c2.nombre === n);
+      c ? c.ve = true : dib.nuevaCapa(n, a);
+    }
+    cambia2();
+    const l = pasaClip(M).map(nueva);
+    let np = 0;
+    if (clip.con) {
+      const ya = new Set(puntos.map((q2) => q2.n + "|" + q2.E.toFixed(3) + "|" + q2.N.toFixed(3))), k = Math.hypot(M[0], M[1]), q = clip.pts.map((q2) => {
+        const [E, N] = Motor.ap(M, q2.E, q2.N);
+        return { ...q2, E, N, Z: q2.Z == null ? null : q2.Z * k };
+      }).filter((q2) => !ya.has(q2.n + "|" + q2.E.toFixed(3) + "|" + q2.N.toFixed(3)));
+      np = q.length;
+      puntos = [...puntos, ...q];
+      nuevosPuntos2();
+    }
+    ponEnts2([...ents(), ...l]);
+    elige2("mano");
+    grupo = [];
+    const [x0, y0] = Motor.ap(M, clip.b[0], clip.b[1]), [x1, y1] = Motor.ap(M, clip.b[2], clip.b[3]);
+    encaja2([x0, y0, x1, y1], 0.12);
+    barra2();
+    redTodo();
+    if (panelAct === "capas") abre2("capas");
+    aviso([`${nObj(clip.n)}${np ? ` y ${np} puntos` : ""} ${p ? "en el punto elegido" : "en sus coordenadas originales"}.`, ...notas].join(" "), notas.length ? 8e3 : 4500);
+  }, pidePega2 = function() {
+    if (!clip) return aviso("No hay nada copiado");
+    if (!enModelo()) ponHoja2(0);
+    elige2("mano");
+    grupo = [];
+    barra2();
+    red();
+    dato2(nObj(clip.n), "De " + clip.de, [["Cancelar", ayuda], ...clip.pts.length ? [[`${clip.pts.length} puntos: ${clip.con ? "sí" : "no"}`, () => {
+      clip.con = !clip.con;
+      pidePega2();
+    }]] : [], ["Con punto", () => Cmd.run("PASTECLIP")], ["Coordenadas originales", () => {
+      ayuda();
+      pega2();
+    }, 1]]);
   }, recorta2 = function(e, x, y) {
     if (e.type === "CIRCLE" || e.type === "ARC") {
       const c = e.center, r = e.radius, T = 2 * Math.PI, an = [], esC = e.type === "CIRCLE", a0 = esC ? 0 : e.startAngle, a1 = esC ? T : a0 + (((e.endAngle - a0) % T + T) % T || T);
@@ -1262,7 +1398,7 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       x.prepend(icono(ic));
       return x;
     };
-    b.replaceChildren(...[h("span", {}, grupo.length === 1 ? NOMT[grupo[0].type] || grupo[0].type : grupo.length + " objetos"), i("Mover", "mano", () => accion2("xmover")), i("Copiar", "copiar", () => accion2("xcopiar")), i("Girar", "girar", () => accion2("xgirar")), i("Escalar", "escalar", () => accion2("xescalar")), i("Paralela", "paralela", () => accion2("xparalela")), rutaDe2(grupo[0]) && grupo.length === 1 && terreno().t.length > 0 && i("Perfil", "perfil", () => {
+    b.replaceChildren(...[h("span", {}, grupo.length === 1 ? NOMT[grupo[0].type] || grupo[0].type : grupo.length + " objetos"), i("Mover", "mano", () => accion2("xmover")), i("Copiar", "copiar", () => accion2("xcopiar")), i("A otro plano", "llevar", llevar2), i("Girar", "girar", () => accion2("xgirar")), i("Escalar", "escalar", () => accion2("xescalar")), i("Paralela", "paralela", () => accion2("xparalela")), rutaDe2(grupo[0]) && grupo.length === 1 && terreno().t.length > 0 && i("Perfil", "perfil", () => {
       eje = rutaDe2(grupo[0]);
       pf.ras = null;
       pf.i = 0;
@@ -1704,7 +1840,7 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     }
     red();
   };
-  var revisaHuso = revisaHuso2, pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, tramo = tramo2, centroDe = centroDe2, nivelDe = nivelDe2, sobreTramo = sobreTramo2, ponEtiquetas = ponEtiquetas2, etiqueta = etiqueta2, ayudaEt = ayudaEt2, estiloEt = estiloEt2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
+  var revisaHuso = revisaHuso2, pintaPlano = pintaPlano2, completo = completo2, pinta = pinta2, encima = encima2, trazo = trazo2, lupa = lupa2, encaja = encaja2, verTodo = verTodo2, marcaH = marcaH2, vuelo = vuelo2, elige = elige2, dato = dato2, busca = busca2, buscaIman = buscaIman2, textoTramo = textoTramo2, vivo = vivo2, anade = anade2, termina = termina2, toque = toque2, cambia = cambia2, pon = pon2, ponHoja = ponHoja2, teclas = teclas2, dialogo = dialogo2, editaPunto = editaPunto2, importa = importa2, cotasDibujo = cotasDibujo2, nuevosPuntos = nuevosPuntos2, abre = abre2, cierra = cierra2, delDibujo = delDibujo2, ponEnts = ponEnts2, arco3 = arco32, cotaEnts = cotaEnts2, suelto = suelto2, copiaClip = copiaClip2, trasCopiar = trasCopiar2, llevar = llevar2, pega = pega2, pidePega = pidePega2, recorta = recorta2, extiende = extiende2, paralela = paralela2, une = une2, tramo = tramo2, centroDe = centroDe2, nivelDe = nivelDe2, sobreTramo = sobreTramo2, ponEtiquetas = ponEtiquetas2, etiqueta = etiqueta2, ayudaEt = ayudaEt2, estiloEt = estiloEt2, asas = asas2, conAsa = conAsa2, Mop = Mop2, accion = accion2, barra = barra2, pinceles = pinceles2, rutaDe = rutaDe2, grafico = grafico2, panelPerfil = panelPerfil2, editaRas = editaRas2, marco = marco2, dibujaPerfil = dibujaPerfil2, dibujaSecciones = dibujaSecciones2, ventana = ventana2, ponCapa = ponCapa2, exacto = exacto2, firma = firma2, coteja = coteja2, propon = propon2, resumen = resumen2, limpio = limpio2;
   const $ = (s) => document.querySelector(s), RM = Math.round, DPR = Math.min(2, devicePixelRatio || 1);
   const h = (t, a = {}, ...c) => {
     const e = document.createElement(t);
@@ -1717,6 +1853,8 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
     reloj: "M12 3a9 9 0 1 0 .01 0M12 7v5l3.5 2",
     atras: "M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3",
     alante: "m15 6 5 5-5 5M20 11H10a5 5 0 0 0 0 10h3",
+    pegar: "M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4",
+    llevar: "M4 8V4h11v11h-4M9 9h11v11H9zM12 14.500h5M15 12l2.500 2.500L15 17",
     etiqueta: "M3 12V4h8l10 10-8 8zM7.500 6.800a1.200 1.200 0 1 0 .01 0",
     punto: "M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11zM12 7.5a2.5 2.5 0 1 0 .01 0",
     curvas: "M2 18c4-9 6-12 10-12s6 3 10 12M6.5 18c2-5 3.500-7 5.500-7s3.500 2 5.500 7M10.500 18c.5-1.500 1-2 1.500-2s1 .5 1.500 2",
@@ -2563,6 +2701,37 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
           red();
         };
       },
+      *COPYCLIP() {
+        const o = yield* elegir();
+        if (!o) return;
+        const n = copiaClip2(o, null);
+        if (n) {
+          trasCopiar2.g = o;
+          di(`${n} objects copied to the clipboard.`);
+          luego = trasCopiar2;
+        }
+      },
+      *COPYBASE() {
+        const r = yield pt("Specify base point:");
+        if (!r) return;
+        const o = yield* elegir();
+        if (!o) return;
+        const n = copiaClip2(o, r.p);
+        if (n) {
+          trasCopiar2.g = o;
+          di(`${n} objects copied. Base point ${xy(r.p)}`);
+          luego = trasCopiar2;
+        }
+      },
+      *PASTECLIP() {
+        if (!clip) return di("The clipboard is empty. Use COPYBASE first.");
+        const r = yield pt("Specify insertion point:", { prev: sombraClip });
+        if (r) luego = () => pega2(r.p);
+      },
+      *PASTEORIG() {
+        if (!clip) return di("The clipboard is empty. Use COPYBASE first.");
+        luego = () => pega2();
+      },
       *LABEL() {
         luego = () => elige2("etiqueta");
       },
@@ -2614,6 +2783,10 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       ["DIMALIGNED", "DAL", "ACOALINEADA", "Cota alineada"],
       ["MOVE", "M", "DESPLAZA D MOVER", "Mover"],
       ["COPY", "CO CP", "COPIA COPIAR", "Copiar"],
+      ["COPYBASE", "CB", "COPIABASE", "Copiar con punto base, para otro plano"],
+      ["COPYCLIP", "", "COPIAPP", "Copiar para otro plano"],
+      ["PASTEORIG", "PG", "PEGAORIG", "Pegar con coordenadas originales"],
+      ["PASTECLIP", "PC", "PEGAPP PEGAR", "Pegar en un punto"],
       ["ROTATE", "RO", "GIRA GI GIRAR", "Girar"],
       ["SCALE", "SC", "ESCALA ES ESCALAR", "Escalar"],
       ["MIRROR", "MI", "SIMETRIA SI", "Simetría"],
@@ -2907,7 +3080,7 @@ Desnivel ${fd(m(r.dz))} m   Pendiente ${r.pend == null ? "–" : r.pend.toFixed(
       const p = op.vivo, b = op.p[0], q = op.ref ? op.ref + "\n" : "";
       b ? dato2(largo(dist(b, p)), `${q}∠ ${cen() ? gon(deRad(dir(b, p))) : deRad(dir(b, p)).toFixed(3) + "°"}   Azimut ${angT(Topo.azimut(P3(b), P3(p)))}`) : dato2("", `${q}E ${fd(p[0])}   N ${fd(p[1])}`);
     }
-    const RAP = ["ET", "L", "PL", "C", "REC", "ID", "DI", "AA", "M", "CO", "O", "TR", "EX", "F", "E", "A", "T", "RO", "MI", "LA", "Z", "U", "?"];
+    const RAP = ["ET", "L", "PL", "C", "REC", "ID", "DI", "AA", "M", "CO", "CB", "PG", "PC", "O", "TR", "EX", "F", "E", "A", "T", "RO", "MI", "LA", "Z", "U", "?"];
     let abierto = false;
     const quita = () => $("#orden").value = "";
     function pinta3() {
@@ -3390,6 +3563,16 @@ ${huso()}   ${Geo.texto(g)}` : "");
       e.preventDefault();
       e.shiftKey ? vuelve(rehace, pila) : vuelve(pila, rehace);
     }
+    if ((e.metaKey || e.ctrlKey) && /^[cv]$/i.test(e.key) && dib && !$("#dlg").open) {
+      if (e.key.toLowerCase() === "v") {
+        e.preventDefault();
+        return pidePega2();
+      }
+      if (grupo.length) {
+        e.preventDefault();
+        return llevar2();
+      }
+    }
     if ((e.key === "Delete" || e.key === "Backspace") && grupo.length) borraGrupo();
     if (!e.metaKey && !e.ctrlKey && !e.altKey && !$("#dlg").open) {
       if ((e.key === "Enter" || e.key === " ") && !(op && !op.x && e.key === "Enter")) {
@@ -3615,7 +3798,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
     destino = fn;
     $("#archivo").click();
   };
-  const planoNuevo = () => dialogo2("Plano nuevo", [["n", "Nombre", "Plano " + (/* @__PURE__ */ new Date()).toLocaleDateString("es")]], "Crear", (r) => {
+  const planoNuevo = (tras) => dialogo2("Plano nuevo", [["n", "Nombre", "Plano " + (/* @__PURE__ */ new Date()).toLocaleDateString("es")]], "Crear", (r) => {
     const nombre = r.n.trim() || "Plano nuevo", id = "nuevo|" + Date.now();
     (async () => {
       await guardaYa();
@@ -3625,7 +3808,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
       tx("lista", "readwrite", (s) => s.put({ id, nombre, solo: 1, fecha: Date.now() }, id)).catch(() => {
       });
       guardaLuego();
-      elige2("linea");
+      typeof tras === "function" ? tras() : elige2("linea");
     })();
   });
   addEventListener("dragover", (e) => e.preventDefault());
@@ -4226,6 +4409,33 @@ ${huso()}   ${Geo.texto(g)}` : "");
     const x = 16 * DPR / v().k, e = 10 ** Math.floor(Math.log10(x));
     return +[1, 2, 5, 10].map((q) => q * e).reduce((a, b) => Math.abs(b - x) < Math.abs(a - x) ? b : a).toPrecision(3);
   };
+  let clip = null;
+  const CLIP = "#portapapeles";
+  const nObj = (n) => n === 1 ? "1 objeto" : n + " objetos";
+  const pasaClip = (M) => {
+    const k = Math.hypot(M[0], M[1]), z = (q) => q && k !== 1 && q.z ? { ...q, z: q.z * k } : q;
+    return clip.ents.map((e) => {
+      if (e.type === "POLYLINE3D") return { ...e, vertices: e.vertices.map((q) => {
+        const [x, y] = Motor.ap(M, q.x, q.y);
+        return { x, y, z: q.z * k };
+      }) };
+      const { ed, ...o } = Dxf.mueve(e, M);
+      if (k !== 1) {
+        if (o.elevation) o.elevation *= k;
+        for (const c of ["startPoint", "endPoint", "center", "position"]) if (o[c]) o[c] = z(o[c]);
+      }
+      return o;
+    });
+  };
+  const matClip = (p) => {
+    const k = clip.u / (UND[und]?.[1] || 1);
+    return p ? [k, 0, 0, k, p[0] - clip.base[0] * k, p[1] - clip.base[1] * k] : [k, 0, 0, k, 0, 0];
+  };
+  const sombraClip = (p) => {
+    if (!p) return [];
+    const M = matClip(p), [a, b, c, d] = clip.b;
+    return clip.ents.length > 300 ? [poli([[a, b], [c, b], [c, d], [a, d]].map((q) => Motor.ap(M, ...q)), true)] : pasaClip(M);
+  };
   const rectaP = (e) => e.type === "LINE" ? { p: [[e.startPoint.x, e.startPoint.y], [e.endPoint.x, e.endPoint.y]], cer: false } : e.type === "LWPOLYLINE" && !e.vertices.some((q) => q.bulge) && !(e.extrusionDirection?.z < -0.5) ? { p: e.vertices.map((q) => [q.x, q.y]), cer: !!(e.flag & 512) } : null;
   const conP = (e, p, cer) => {
     const { type, startPoint, endPoint, vertices, flag, constantWidth, handle, ed, ...r } = e;
@@ -4683,6 +4893,13 @@ ${x}
   ejemplo();
   oro.observe($("#lienzo"));
   document.fonts?.ready.then(redTodo);
+  tx("trabajo", "readonly", (s) => s.get(CLIP)).then((c) => {
+    if (c && !clip) {
+      clip = c;
+      marcaH2();
+    }
+  }).catch(() => {
+  });
   (async () => {
     const fallo = guard("abriendo");
     guard("abriendo", "");

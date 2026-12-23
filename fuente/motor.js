@@ -22,6 +22,8 @@ const Motor = (() => {
   const FRENTE = -1; // blanco o negro según el fondo
   const aci = i => i === 7 || i === 0 ? FRENTE : ACI[i] ?? FRENTE;
 
+  const aciDe = c => { if (c === FRENTE || c === 0xffffff || c == null) return 7; let m = 7, md = Infinity; for (let i = 1; i < 256; i++) { const q = ACI[i], d = ((q >> 16) - (c >> 16 & 255)) ** 2 + ((q >> 8 & 255) - (c >> 8 & 255)) ** 2 + ((q & 255) - (c & 255)) ** 2; if (d < md) { md = d; m = i; } } return m; }; // color más parecido de la paleta
+
   const simbolos = s => String(s ?? '').replace(/%%[dD]/g, '°').replace(/%%[cC]/g, 'Ø').replace(/%%[pP]/g, '±').replace(/%%[uUoOkK]/g, '').replace(/%%%/g, '%').replace(/\\U\+([0-9A-Fa-f]{4})/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
   const limpiaM = s => simbolos(s).replace(/\\\\/g, '\u0001').replace(/\\\{/g, '\u0002').replace(/\\\}/g, '\u0003')
     .replace(/\\S([^;]*);/g, (_, x) => x.replace(/\s*[#^]\s*/, '/')).replace(/\\[fFHhCcQqTtWwAap][^;\\{}]*;/g, '')
@@ -433,6 +435,6 @@ const Motor = (() => {
     }
     return mejor;
   }
-  return { construye, limites, dibuja, dibujaHoja, arcoPts, engancha, toca, color, mul, ap, rot, limpiaM, simbolos };
+  return { construye, limites, dibuja, dibujaHoja, arcoPts, engancha, toca, color, aciDe, mul, ap, rot, limpiaM, simbolos };
 })();
 if (typeof module !== 'undefined') module.exports = Motor;

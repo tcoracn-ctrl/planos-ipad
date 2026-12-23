@@ -139,6 +139,12 @@ const Dxf = (() => {
         const c = l.map(g => sinGrupos(g).map(t => t[0] === 5 ? [5, ids.get(t[1].trim())] : t[0] === 330 && ids.has(t[1].trim()) ? [330, ids.get(t[1].trim())] : t));
         sal.push(...cambia(c, e)); continue;
       }
+      if (e.type === 'POLYLINE3D') { // conserva la cota de cada vértice
+        const cp = [[8, capaR(e.layer) || esc(e.layer)], ...(e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)]] : [])], id = nh(), c = (...n) => r12 ? [] : n.map(x => [100, x]), du = r12 ? [] : [[330, id]];
+        sal.push([[0, 'POLYLINE'], [5, id], ...duenio, ...c('AcDbEntity'), ...cp, ...c('AcDb3dPolyline'), [66, '1'], [10, '0.0'], [20, '0.0'], [30, '0.0'], [70, String(8 | (e.flag & 1))]]);
+        for (const q of e.vertices) { const [x, y] = e.M ? Motor.ap(e.M, q.x, q.y) : [q.x, q.y]; sal.push([[0, 'VERTEX'], [5, nh()], ...du, ...c('AcDbEntity'), ...cp, ...c('AcDbVertex', 'AcDb3dPolylineVertex'), [10, num(x)], [20, num(y)], [30, num(q.z || 0)], [70, '32']]); }
+        sal.push([[0, 'SEQEND'], [5, nh()], ...du, ...c('AcDbEntity'), ...cp]); continue;
+      }
       if (!SIMPLES.has(e.type)) continue;
       const com = [[8, capaR(e.layer) || esc(e.layer)], ...(e.lineType && tls.has(e.lineType.toUpperCase()) ? [[6, tls.get(e.lineType.toUpperCase())]] : []), ...(e.colorIndex !== 256 && e.colorIndex != null ? [[62, String(e.colorIndex)]] : [])];
       if (!r12) sal.push([[0, e.type], [5, nh()], ...duenio, [100, 'AcDbEntity'], ...com, ...geo(e)]);
