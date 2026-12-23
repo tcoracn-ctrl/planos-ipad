@@ -7,3 +7,5 @@ Para instalarla: abre la página en Safari, toca Compartir y luego Añadir a pan
 El código legible está en `fuente/`. Los archivos `.js` de la raíz son los que usa la página.
 
 Licencia GPL-3. Lee los DWG con [LibreDWG](https://github.com/LibreDWG/libredwg), a través de [@mlightcad/libredwg-web](https://www.npmjs.com/package/@mlightcad/libredwg-web), y triangula con [Delaunator](https://github.com/mapbox/delaunator) (ISC).
+
+**Terreno** (carpeta `terreno/`): app hermana para proyectos de QGIS, KMZ, shape y GeoPackage. Código en `fuente/terreno/`; se compila con `LIB=<carpeta con node_modules> sh fuente/terreno/compila.sh`.
