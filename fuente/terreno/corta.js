@@ -38,4 +38,4 @@ export function paralela(l, d) { // d > 0: a la derecha del sentido de la línea
   let S = l.slice(1).map((b, i) => { const a = l[i], k = D(a, b); return k > EPS && { a, u: [(b[0] - a[0]) / k, (b[1] - a[1]) / k], p: [a[0] + (b[1] - a[1]) / k * d, a[1] - (b[0] - a[0]) / k * d], q: [b[0] + (b[1] - a[1]) / k * d, b[1] - (b[0] - a[0]) / k * d] }; }).filter(Boolean);
   for (;;) { if (!S.length) return null; const P = [S[0].p]; for (let i = 1; i < S.length; i++) { const s = S[i - 1], t = S[i], x = s.u[0] * t.u[1] - s.u[1] * t.u[0], v = Math.abs(x) > 1e-7 ? ((t.p[0] - s.p[0]) * t.u[1] - (t.p[1] - s.p[1]) * t.u[0]) / x : null, c = v == null ? null : [s.p[0] + s.u[0] * v, s.p[1] + s.u[1] * v]; P.push(!c || D(c, s.q) > 8 * Math.abs(d) && s.u[0] * t.u[0] + s.u[1] * t.u[1] < 0 ? [(s.q[0] + t.p[0]) / 2, (s.q[1] + t.p[1]) / 2] : c); } P.push(S.at(-1).q);
     const malo = S.findIndex((s, i) => (P[i + 1][0] - P[i][0]) * s.u[0] + (P[i + 1][1] - P[i][1]) * s.u[1] <= 0); if (malo < 0) return P; S = S.filter((_, i) => i !== malo); } }
-export { area };
+export { area, dentro };
