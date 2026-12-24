@@ -3424,7 +3424,7 @@ ${x}
       ["RECTANG", "REC RECTANGLE RECT", "RECTANGULO", "Rectángulo"],
       ["POLYGON", "POL", "POLIGONO", "Polígono regular"],
       ["TEXT", "DT DTEXT T MT MTEXT", "TEXTO TX TEXTOM", "Texto"],
-      ["DIMLINEAR", "DLI", "ACOLINEAL COTA", "Cota horizontal o vertical"],
+      ["DIMLINEAR", "DLI DIM", "ACOLINEAL COTA ACOTAR", "Cota horizontal o vertical"],
       ["DIMALIGNED", "DAL", "ACOALINEADA", "Cota alineada"],
       ["MOVE", "M", "DESPLAZA D MOVER", "Mover"],
       ["COPY", "CO CP", "COPIA COPIAR", "Copiar"],
@@ -3434,15 +3434,15 @@ ${x}
       ["PASTECLIP", "PC", "PEGAPP PEGAR", "Pegar en un punto"],
       ["ROTATE", "RO", "GIRA GI GIRAR", "Girar"],
       ["SCALE", "SC", "ESCALA ES ESCALAR", "Escalar"],
-      ["MIRROR", "MI", "SIMETRIA SI", "Simetría"],
-      ["OFFSET", "O", "DESFASE EQDIST", "Paralela"],
+      ["MIRROR", "MI", "SIMETRIA SI ESPEJO", "Simetría"],
+      ["OFFSET", "O", "DESFASE EQDIST PARALELA", "Paralela"],
       ["TRIM", "TR", "RECORTA RR RECORTAR", "Recortar"],
       ["EXTEND", "EX", "ALARGA AL EXTENDER", "Extender"],
       ["FILLET", "F", "EMPALME MP", "Empalme de dos líneas"],
       ["CHAMFER", "CHA", "CHAFLAN CH", "Chaflán de dos líneas"],
-      ["ERASE", "E DELETE", "BORRA B BORRAR", "Borrar"],
-      ["EXPLODE", "X", "DESCOMP DP DESCOMPONER", "Descomponer polilíneas"],
-      ["JOIN", "J", "UNIR JUNTAR", "Unir"],
+      ["ERASE", "E DELETE", "BORRA B BORRAR ELIMINAR", "Borrar"],
+      ["EXPLODE", "X", "DESCOMP DP DESCOMPONER EXPLOTAR", "Descomponer polilíneas"],
+      ["JOIN", "J PEDIT", "UNIR JUNTAR COMBINAR", "Unir"],
       ["MATCHPROP", "MA", "IGUALARPROP IP", "Copiar capa y color"],
       ["ID", "", "", "Coordenadas de un punto"],
       ["DIST", "DI", "DISTANCIA MEDIR", "Distancia, ángulo y deltas"],
@@ -3452,7 +3452,7 @@ ${x}
       ["ZOOM", "Z", "TODO", "Zoom: E todo, P anterior"],
       ["PAN", "P", "ENCUADRE", "Mover la vista"],
       ["REGEN", "RE", "RG", "Redibujar"],
-      ["LAYER", "LA", "CAPA CA", "Capa actual o lista"],
+      ["LAYER", "LA", "CAPA CA CAPAS", "Capa actual o lista"],
       ["LAYOFF", "", "CAPADES", "Apagar la capa de un objeto"],
       ["LAYISO", "", "CAPAAISLA", "Aislar capas"],
       ["LAYON", "", "CAPAACT", "Encender todas las capas"],
@@ -3478,6 +3478,47 @@ ${x}
     for (const [n, a, b] of LISTA) for (const k of [n, ...a.split(" ")]) if (k) DICC.set(k, n);
     for (const [n, , b] of LISTA) for (const k of b.split(" ")) if (k && !DICC.has(k)) DICC.set(k, n);
     const limpiaN = (s) => s.toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/^['_.\-]+/, "");
+    const claves = LISTA.map((l) => ({ l, k: [l[0], ...l[1].split(" "), ...l[2].split(" ")].filter(Boolean), d: limpiaN(l[3]).split(/[^A-Z0-9]+/) }));
+    function sugiere(t) {
+      t = limpiaN(t);
+      if (!t || /^[@#\d<]/.test(t)) return [];
+      const usado = guard("cmduso") || {}, P = claves.map(({ l, k, d }, i) => {
+        const m2 = k.find((x) => x === t) || k.filter((x) => x.startsWith(t)).sort((a, b) => (a === l[0] ? 0 : 1) - (b === l[0] ? 0 : 1) || a.length - b.length)[0], q = DICC.get(t) === l[0] ? 0 : l[0].startsWith(t) ? 1 : m2 ? 2 : t.length > 2 && (d.some((x) => x.startsWith(t)) || k.some((x) => x.includes(t))) ? 3 : 9;
+        return { l, m: m2, q, i, u: usado[l[0]] || 0 };
+      }).filter((x) => x.q < 9);
+      return P.sort((a, b) => a.q - b.q || b.u - a.u || a.i - b.i).slice(0, 7);
+    }
+    let sug = [], iS = 0;
+    const cierraS = () => {
+      sug = [];
+      iS = 0;
+      $("#cmdS").hidden = true;
+      document.body.classList.remove("consug");
+    };
+    const elegido = (t) => sug.length && sug[iS] && (iS || sug[iS].q < 3) && (iS || limpiaN(t).length > 1 || DICC.has(limpiaN(t))) ? sug[iS].l[0] : null;
+    function verS(mueve) {
+      const t = $("#orden").value;
+      if (g || !dib || /\s/.test(t)) return cierraS();
+      if (mueve) iS = (iS + mueve + sug.length) % sug.length;
+      else {
+        sug = sugiere(t);
+        iS = 0;
+      }
+      if (!sug.length) return cierraS();
+      document.body.classList.add("consug");
+      const z = $("#cmdS");
+      z.hidden = false;
+      z.replaceChildren(...sug.map(({ l, m: m2 }, i) => {
+        const at = l[1].split(" ")[0], b = h("button", { type: "button", className: i === iS ? "si" : "", role: "option", "aria-selected": i === iS, on: () => {
+          quita();
+          cierraS();
+          run(l[0]);
+        } }, h("b", {}, l[0]), h("i", {}, m2 && m2 !== l[0] && m2 !== at ? m2 : at), h("span", {}, l[3]));
+        b.onpointerdown = (e) => e.preventDefault();
+        return b;
+      }));
+      z.children[iS]?.scrollIntoView({ block: "nearest" });
+    }
     const SIN_HOJA = /* @__PURE__ */ new Set(["ZOOM", "PAN", "REGEN", "U", "REDO", "ORTHO", "OSNAP", "UNITS", "UTM", "NEW", "OPEN", "SAVE", "PLOT", "HELP", "POINTS", "LAYER", "LAYON"]);
     function run(n) {
       if (g) cancela(true);
@@ -3486,6 +3527,12 @@ ${x}
       if (prop) prop = null;
       if (sel) cierra2();
       nom2 = ultimo = n;
+      {
+        const u = guard("cmduso") || {};
+        u[n] = (u[n] || 0) + 1;
+        guard("cmduso", u);
+      }
+      cierraS();
       luego = null;
       di("Command: " + n);
       if (n !== "MOVE" && util !== "mano") {
@@ -3542,6 +3589,7 @@ ${x}
       red();
     }
     function prepara() {
+      cierraS();
       const k = req.k;
       op = null;
       $("#vuelo").hidden = true;
@@ -3695,7 +3743,7 @@ ${x}
             return true;
           }
         } else {
-          const i = s.search(/\s/), t = i < 0 ? s : s.slice(0, i), n = DICC.get(limpiaN(t)) || DICC.get(t);
+          const i = s.search(/\s/), t = i < 0 ? s : s.slice(0, i), n = DICC.get(limpiaN(t)) || DICC.get(t) || limpiaN(t).length > 1 && sugiere(t).filter((x) => x.q < 3)[0]?.l[0];
           if (!n) {
             if (primero && /^[@#\d.-]/.test(t)) {
               di("Start a command first, for example L.");
@@ -3727,7 +3775,10 @@ ${x}
     }
     const RAP = ["ET", "L", "PL", "C", "REC", "ID", "DI", "AA", "M", "CO", "CB", "PG", "PC", "O", "TR", "EX", "F", "E", "A", "T", "RO", "MI", "LA", "Z", "U", "?"];
     let abierto = false;
-    const quita = () => $("#orden").value = "";
+    const quita = () => {
+      $("#orden").value = "";
+      cierraS();
+    };
     function pinta3() {
       if ($("#cmd").hidden) return;
       const L = $("#cmdH");
@@ -3776,7 +3827,9 @@ ${x}
       return req?.k === "txt" && !req.solo;
     }, get deshace() {
       return !!req && opciones(req.msg).includes("Undo");
-    }, run, mete, enter, cancela, punto, ajusta, lectura, muestra, pinta: pinta3, di, coord: coord2, LISTA, espejo };
+    }, run, mete, enter, cancela, punto, ajusta, lectura, muestra, pinta: pinta3, di, verS, cierraS, elegido: () => elegido($("#orden").value), get sugiriendo() {
+      return sug.length > 0;
+    }, coord: coord2, LISTA, espejo };
   };
   const Cmd = hazCmd();
   const guardaConf = () => guard("conf", conf), tema = () => document.documentElement.classList.toggle("claro", conf.fondo === "claro");
@@ -5520,8 +5573,9 @@ PETICIÓN: ${t}`;
   }
   $("#fOrden").onsubmit = (e) => {
     e.preventDefault();
-    const i = $("#orden"), t = i.value;
+    const i = $("#orden"), s1 = Cmd.elegido(), t = s1 || i.value;
     i.value = "";
+    Cmd.cierraS();
     if (!dib) return;
     if (ia && !Cmd.activo && t.trim().split(/\s+/).length > 2 && !Cmd.LISTA.some((l) => [l[0], ...l[1].split(" "), ...l[2].split(" ")].includes(t.trim().split(/\s+/)[0].toUpperCase()))) {
       i.blur();
@@ -5531,15 +5585,27 @@ PETICIÓN: ${t}`;
   };
   $("#orden").oninput = (e) => {
     const i = e.target;
+    if (!Cmd.libre && !ia) Cmd.verS();
     if (ia || Cmd.libre || !/\s$/.test(i.value)) return;
     const t = i.value;
     i.value = "";
+    Cmd.cierraS();
     Cmd.mete(t);
   };
   $("#bOrden").onclick = () => Cmd.muestra($("#cmd").hidden);
   $("#orden").onkeydown = (e) => {
+    if (Cmd.sugiriendo && /^Arrow(Up|Down)$/.test(e.key)) {
+      e.preventDefault();
+      return Cmd.verS(e.key === "ArrowUp" ? -1 : 1);
+    }
+    if (Cmd.sugiriendo && e.key === "Tab") {
+      e.preventDefault();
+      e.target.value = Cmd.elegido() || e.target.value;
+      return Cmd.verS();
+    }
     if (e.key === "Escape") {
       e.target.value = "";
+      Cmd.cierraS();
       Cmd.activo ? Cmd.cancela() : e.target.blur();
     }
   };
