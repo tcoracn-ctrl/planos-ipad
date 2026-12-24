@@ -50,8 +50,8 @@ export function leeDbf(u, cpg) {
   const filas = []; for (let r = 0; r < n; r++) { let p = cab + r * an; if (p + an > u.length + 1) break; const borr = u[p] === 42; p++; const o = {}; for (const c of cs) { const s = texto(u.subarray(p, p + c.l), cpg).replace(/\0/g, '').trim(); p += c.l; o[c.n] = s === '' || /^\*+$/.test(s) ? null : c.c === 'N' || c.c === 'F' ? num(s) : c.c === 'L' ? (/[TtYyJj]/.test(s) ? 'Sí' : /[FfNn]/.test(s) ? 'No' : null) : c.c === 'D' ? s.replace(/^(\d{4})(\d\d)(\d\d)$/, '$1-$2-$3') : s; } filas.push(borr ? null : o); }
   return { campos: cs.map(c => ({ n: c.n, t: c.c === 'N' || c.c === 'F' ? (c.d || c.c === 'F' ? 'decimal' : 'entero') : c.c === 'D' ? 'fecha' : 'texto' })), filas };
 }
-const areaA = r => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += (a[0] - r[0][0]) * (b[1] - r[0][1]) - (b[0] - r[0][0]) * (a[1] - r[0][1]); } return s / 2; };
-const dentro = (p, r) => { let s = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) s = !s; return s; };
+export const areaA = r => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += (a[0] - r[0][0]) * (b[1] - r[0][1]) - (b[0] - r[0][0]) * (a[1] - r[0][1]); } return s / 2; };
+export const dentro = (p, r) => { let s = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > p[1] !== r[j][1] > p[1] && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) s = !s; return s; };
 export function leeShp(nombre, { shp, dbf, prj, cpg }, crs0) {
   const D = new DataView(shp.buffer, shp.byteOffset, shp.byteLength); if (shp.length < 100 || D.getInt32(0) !== 9994) throw new Error('No es un shape'); const cod = cpg ? texto(cpg).trim().replace(/^(utf-?8|65001)$/i, 'utf-8').replace(/^(\d{4})$/, 'windows-$1').replace(/^ISO-?8859-?(\d+)$/i, 'iso-8859-$1') : ''; let cc = cod; try { cc && new TextDecoder(cc); } catch { cc = ''; }
   const T = dbf ? leeDbf(dbf, cc) : { campos: [], filas: [] }, fs = []; let p = 100, r = 0;
