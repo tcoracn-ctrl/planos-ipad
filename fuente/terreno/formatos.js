@@ -26,7 +26,7 @@ export function dePrj(t) { // reconoce los .prj habituales; si no, lo interpreta
   const s = t.replace(/\s+/g, ' '), z = s.match(/UTM[_ ]zone[_ ](\d+)([NS])/i); if (z && /WGS[_ ]?(19)?84/i.test(s) && z[2].toUpperCase() === 'S' && (z[1] === '18' || z[1] === '19')) return 'EPSG:327' + z[1]; if (/^GEOGCS/i.test(s.trim()) && /WGS[_ ]?(19)?84/i.test(s)) return 'EPSG:4326'; if (/Mercator_Auxiliary_Sphere|Pseudo-Mercator/i.test(s)) return 'EPSG:3857'; return sistema(null, t.trim());
 }
 const GEO84 = 'GEOGCS["GCS_WGS_1984",DATUM["D_WGS_1984",SPHEROID["WGS_1984",6378137.0,298.257223563]],PRIMEM["Greenwich",0.0],UNIT["Degree",0.0174532925199433]]';
-const PRJ = { 'EPSG:4326': GEO84, ...Object.fromEntries([18, 19].map(z => ['EPSG:327' + z, `PROJCS["WGS_1984_UTM_Zone_${z}S",${GEO84},PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",${z * 6 - 183}.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0]]`])) };
+const PRJ = { 'EPSG:4326': GEO84, ...Object.fromEntries([18, 19].map(z => ['EPSG:327' + z, `PROJCS["WGS_1984_UTM_Zone_${z}S",${GEO84},PROJECTION["Transverse_Mercator"],PARAMETER["False_Easting",500000.0],PARAMETER["False_Northing",10000000.0],PARAMETER["Central_Meridian",${z * 6 - 183}.0],PARAMETER["Scale_Factor",0.9996],PARAMETER["Latitude_Of_Origin",0.0],UNIT["Meter",1.0],AUTHORITY["EPSG","327${z}"]]`])) };
 
 // ---------- Utilidades
 export const baseDe = n => decodeURIComponent(String(n).replace(/%(?![0-9a-f]{2})/gi, '%25')).split(/[\\/]/).pop();
