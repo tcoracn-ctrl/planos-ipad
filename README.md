@@ -9,3 +9,5 @@ El código legible está en `fuente/`. Los archivos `.js` de la raíz son los qu
 Licencia GPL-3. Lee los DWG con [LibreDWG](https://github.com/LibreDWG/libredwg), a través de [@mlightcad/libredwg-web](https://www.npmjs.com/package/@mlightcad/libredwg-web), y triangula con [Delaunator](https://github.com/mapbox/delaunator) (ISC).
 
 **Terreno** (carpeta `terreno/`): app hermana para proyectos de QGIS, KMZ, shape y GeoPackage. Código en `fuente/terreno/`; se compila con `LIB=<carpeta con node_modules> sh fuente/terreno/compila.sh`.
+
+**Modelo** (carpeta `modelo/`): app hermana para modelar en 3D. Dibuja cajas, cilindros, vigas y polilíneas, las levanta con el dedo, abre DXF, muestra lo enterrado con el suelo transparente, saca cantidades y presupuesto por material, y exporta GLB y OBJ. Usa [three.js](https://threejs.org) r128 (MIT). No necesita compilarse.

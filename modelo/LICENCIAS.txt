@@ -1,0 +1,1 @@
+Modelo usa three.js r128 (MIT, © 2010-2021 three.js authors): three.min.js, OrbitControls.js, GLTFExporter.js, OBJExporter.js.
