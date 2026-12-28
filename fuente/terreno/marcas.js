@@ -1,0 +1,11 @@
+// Símbolos de punto: la misma forma para el mapa, la leyenda, los planos y QGIS
+const giraP = (p, g) => { const a = (g || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return p.map(([x, y]) => [x * c + y * s, -x * s + y * c]); };
+const reg = (n, r) => [...Array(n).keys()].map(i => { const a = Math.PI / 2 - i * 2 * Math.PI / n; return [r * Math.cos(a), r * Math.sin(a)]; });
+export const tipoM = m => { m = m || 'circle'; return m === 'cross2' || m === 'x' ? 'cross2' : /^cross|^line/.test(m) ? 'cross' : /square|rect/.test(m) ? 'square' : /diamond/.test(m) ? 'diamond' : /triangle/.test(m) ? 'triangle' : /star/.test(m) ? 'star' : /pentagon/.test(m) ? 'pentagon' : /hexagon/.test(m) ? 'hexagon' : 'circle'; };
+const F = { circle: reg(24, 1), square: [[-.95, .95], [.95, .95], [.95, -.95], [-.95, -.95]], diamond: reg(4, 1.2), triangle: reg(3, 1.2), pentagon: reg(5, 1.12), hexagon: reg(6, 1.12), star: [...Array(10).keys()].map(i => { const a = Math.PI / 2 - i * Math.PI / 5, q = i % 2 ? .5 : 1.2; return [q * Math.cos(a), q * Math.sin(a)]; }) };
+const cruz = (u, x) => x ? [[[-u, -u], [u, u]], [[-u, u], [u, -u]]] : [[[-u, 0], [u, 0]], [[0, -u], [0, u]]];
+export const DEN = .28, CRU = .6; // tamaño de lo que va dentro, respecto de la forma
+// Devuelve la forma en unidades de su radio, con el norte arriba: V polígono, L líneas, D disco del centro
+export const trazosM = s => { const t = tipoM(s.marca), g = s.giro || 0, x = /^cross/.test(t); return { x, V: x ? null : giraP(F[t], g), L: (x ? cruz(t === 'cross2' ? .85 : 1.2, t === 'cross2') : /^cross/.test(s.dentro || '') ? cruz(s.dentro === 'cross2' ? CRU * .75 : CRU, s.dentro === 'cross2') : []).map(l => giraP(l, g)), D: !x && s.dentro === 'punto' ? DEN : 0 }; };
+// Lo que se ofrece para elegir
+export const OFRECE = [['circle', '', 'Círculo'], ['square', '', 'Cuadrado'], ['diamond', '', 'Rombo'], ['triangle', '', 'Triángulo'], ['cross', '', 'Cruz'], ['cross2', '', 'Equis'], ['star', '', 'Estrella'], ['pentagon', '', 'Pentágono'], ['hexagon', '', 'Hexágono'], ['circle', 'punto', 'Círculo con punto'], ['circle', 'cross', 'Círculo con cruz'], ['circle', 'cross2', 'Círculo con equis'], ['square', 'punto', 'Cuadrado con punto'], ['square', 'cross2', 'Cuadrado con equis'], ['triangle', 'punto', 'Triángulo con punto']];
