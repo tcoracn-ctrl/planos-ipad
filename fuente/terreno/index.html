@@ -196,6 +196,14 @@ header .ic[data-panel=ayuda],header .ic[data-panel=prefs]{font-size:0;gap:0}
 @media(max-width:900px){#pieI{left:6px;top:auto;bottom:0}#pieI #coord{display:none}#suma:not(.libre){left:39%}}
 @media(max-width:760px){#izq,#panel{width:min(318px,calc(100% - var(--rw)))}#suma:not(.libre){display:none}}
 @media(prefers-reduced-motion:no-preference){#colores:not([hidden]){animation:sale .12s ease-out}@keyframes sale{from{opacity:0}}}
+.arb .it{padding-left:calc(var(--n,0) * 18px)}.arb .it.act{padding-left:calc(var(--n,0) * 18px + 8px)}.arb .ley{padding-left:calc(var(--n,0) * 18px + 44px)}.arb .it.grp{padding-left:calc(var(--n,0) * 18px + 6px);margin-left:0}.arb .it.grp .fl:first-of-type{min-width:28px}
+.hoja .sub{color:var(--sua);margin:-4px 0 12px}.hoja .it.abre{width:100%;margin:0 0 6px;min-height:50px}.hoja .it.abre small{display:block;color:var(--sua);font-weight:400;font-size:13px}.it.abre.peligro{color:#ff8a80}.it.abre.peligro>svg:first-child{color:#ff8a80}
+.tabs{display:flex;justify-content:space-between;gap:0;overflow-x:auto;margin:4px -4px 12px;border-bottom:1px solid var(--lin);scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:1 1 auto;min-width:0;max-width:none;min-height:42px;padding:0 5px;background:none;border-radius:0;border-bottom:2px solid transparent;color:var(--sua);font-size:14px;font-weight:600}.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ac)}
+.dato{display:grid;grid-template-columns:96px 1fr;gap:10px 12px;margin:6px 0 14px;font-size:15px}.dato dt{color:var(--sua)}.dato dd{margin:0;text-align:start;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.dato small{display:block;color:var(--sua);font-size:13px}
+button.lnk{display:inline;min-height:0;min-width:0;padding:0;background:none;color:var(--ac);font-weight:600;font-size:15px;width:auto}
+.lcam .it{align-items:center}.lcam .nom{font-weight:600}.lcam .nom small{display:block;font-weight:400;color:var(--sua)}.lcam .ali{font-weight:400;color:var(--sua)}.lcam .it>button{flex:none;min-height:38px}
+code.fx{display:block;margin-top:4px;font:13px/1.35 ui-monospace,Menlo,monospace;color:#ffd27a;background:var(--cam);padding:4px 8px;border-radius:6px;overflow-wrap:anywhere;white-space:pre-wrap}
+.nota{color:var(--sua);font-size:14px}.marcas{max-height:46vh;overflow:auto;margin:8px 0}.marcas small{color:var(--sua)}label.falta{color:#ffb74d}.sw.casi{min-height:44px}
 </style>
 <script>
 // Si algo impide arrancar, lo dice en pantalla con el detalle
