@@ -4427,16 +4427,26 @@ ${huso()}   ${Geo.texto(g)}` : "");
           w.terminate();
           URL.revokeObjectURL(u);
         };
+        lotes = [];
         w.onmessage = (e) => {
           if (e.data.paso) return paso(e.data.paso);
+          if (e.data.lote) return void lotes.push(e.data.lote);
           fin();
-          e.data.error ? no(new Error(e.data.error)) : ok(e.data.db);
+          if (e.data.error) no(new Error(e.data.error));
+          else if (e.data.fin) setTimeout(() => {
+            try {
+              ok(Dxf.arma(lotes));
+            } catch (x) {
+              no(x);
+            }
+          }, 60);
+          else ok(e.data.db);
         };
         w.onerror = (e) => {
           fin();
           no(Object.assign(new Error("worker"), { sin: 1 }));
         };
-        w.postMessage({ wasm, datos, dxf, aDxf });
+        w.postMessage({ wasm, datos, dxf, aDxf, partes: 1 });
       });
     } catch (e) {
       if (!e.sin && !/wasm|WebAssembly|CompileError|unsafe/i.test(e.message)) throw e;
@@ -4479,6 +4489,7 @@ ${huso()}   ${Geo.texto(g)}` : "");
     carga("Abriendo " + nombre, 0.05);
     guard("abriendo", nombre);
     try {
+      if (buf.byteLength > (dxf ? 25e6 : 5e6)) vivos.clear();
       podaVivos2(buf.byteLength / (dxf ? 5 : 1));
       const cols = dxf ? Dxf.colores(buf) : null, t0 = performance.now(), copiaB = guarda ? buf.slice(0) : null, db = await lee(buf, dxf);
       if (cols) ponColores2(db, cols);

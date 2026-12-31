@@ -3780,7 +3780,21 @@ ${functionBody}
     }
     function __emval_new_cstring(v) {
       v >>>= 0;
-      return Emval.toHandle(getStringOrSymbol(v));
+      return Emval.toHandle(nombreFijo(v));
+    }
+    // Los nombres de campo se repiten millones de veces: se arma uno solo, y se comprueba que la memoria siga diciendo lo mismo
+    var NOMBRES = /* @__PURE__ */ new Map();
+    function nombreFijo(v) {
+      const c = NOMBRES.get(v);
+      if (c !== void 0) {
+        const n = c.length;
+        let i = 0;
+        while (i < n && HEAPU8[v + i] === c.charCodeAt(i)) i++;
+        if (i === n && HEAPU8[v + n] === 0) return c;
+      }
+      const s = getStringOrSymbol(v);
+      if (typeof s === "string" && s.length < 64 && NOMBRES.size < 5e3 && /^[\x20-\x7e]*$/.test(s)) NOMBRES.set(v, s);
+      return s;
     }
     function __emval_new_object() {
       return Emval.toHandle({});
@@ -4155,6 +4169,7 @@ ${functionBody}
     Module["UTF8ToString"] = UTF8ToString;
     Module["stringToNewUTF8"] = stringToNewUTF8;
     Module["FS"] = FS;
+    Module["reserva"] = (q) => q > wasmMemory.buffer.byteLength && growMemory(q);
     var __Znwm, __ZdlPvm, _free, _malloc, _realloc, _calloc, ___getTypeName, _strndup, __ZdaPv, __ZdaPvm, __ZdlPv, _emscripten_builtin_malloc, __Znam, __ZnamSt11align_val_t, __ZnwmSt11align_val_t, ___libc_calloc, ___libc_free, ___libc_malloc, ___libc_realloc, _emscripten_builtin_calloc, _emscripten_builtin_free, _emscripten_builtin_realloc, _malloc_size, _malloc_usable_size, _reallocf, __emscripten_stack_restore, __emscripten_stack_alloc, _emscripten_stack_get_current, memory, __indirect_function_table, wasmMemory, wasmTable;
     function assignWasmExports(wasmExports2) {
       __Znwm = Module["__Znwm"] = wasmExports2["_Znwm"];
@@ -5440,6 +5455,7 @@ ${functionBody}
       this.invalidMeshCount = 0;
     }
     convert(object_ptr) {
+      if (this.limpia && ++this.hechos % 2500 === 0) this.limpia();
       const libredwg = this.libredwg;
       const entity = libredwg.dwg_object_to_entity(object_ptr);
       const entity_tio = libredwg.dwg_object_to_entity_tio(object_ptr);
@@ -7815,11 +7831,12 @@ ${functionBody}
       const layer = this.getLayerName(entity);
       const handle = libredwg.dwg_object_entity_get_handle_object(entity);
       const ownerhandle = libredwg.dwg_object_entity_get_ownerhandle_object(entity);
-      const ownerDictionaryHardId = libredwg.dwg_object_entity_get_xdicobjhandle_object(entity);
+      const ownerDictionaryHardId = this.pocos ? null : libredwg.dwg_object_entity_get_xdicobjhandle_object(entity);
       const lineType = this.getLtypeName(entity);
       const lineweight = libredwg.dwg_object_entity_get_line_weight(entity);
       const lineTypeScale = libredwg.dwg_object_entity_get_ltype_scale(entity);
       const isVisible = !libredwg.dwg_object_entity_get_invisible(entity);
+      if (this.pocos) return { handle: idToString(handle.value), ownerBlockRecordSoftId: idToString(ownerhandle.absolute_ref), layer, color: rgbColor, colorIndex, lineType, lineTypeScale, isVisible };
       const xdata = libredwg.dwg_object_entity_get_xdata(entity);
       return {
         handle: idToString(handle.value),
@@ -7950,6 +7967,7 @@ ${functionBody}
       this.entityConverter.setClasses(db.classes);
       const num_objects = libredwg.dwg_get_num_objects(data);
       for (let i = 0; i < num_objects; i++) {
+        if (i % 3e4 === 2e4) this.entityConverter.limpia?.();
         const obj = libredwg.dwg_get_object(data, i);
         if (obj) {
           const tio = this.safeObjectTio(obj);
@@ -7975,11 +7993,13 @@ ${functionBody}
         }
       }
       for (let i = 0; i < num_objects; i++) {
+        if (i % 3e4 === 2e4) this.entityConverter.limpia?.();
         const obj = libredwg.dwg_get_object(data, i);
         if (obj) {
           const tio = this.safeObjectTio(obj);
           if (tio) {
             const fixedtype = libredwg.dwg_object_get_fixedtype(obj);
+            if (this.pendientes && fixedtype !== Dwg_Object_Type.DWG_TYPE_BLOCK_HEADER && fixedtype !== Dwg_Object_Type.DWG_TYPE_LAYOUT) continue;
             switch (fixedtype) {
               case Dwg_Object_Type.DWG_TYPE_APPID:
                 db.tables.APPID.entries.push(this.convertAppId(tio));
@@ -8139,7 +8159,7 @@ ${functionBody}
         standardFlag: flag
       };
     }
-    convertBlockRecord(item, obj) {
+    convertBlockRecord(item, obj, ahora) {
       const libredwg = this.libredwg;
       const commonAttrs = this.getCommonTableEntryAttrs(item, obj);
       const block = libredwg.dwg_entity_block_header_get_block(item);
@@ -8157,8 +8177,13 @@ ${functionBody}
       const layout = libredwg.dwg_ref_get_id(layout_ptr) ?? "";
       let bmpPreview;
       const bmpPreviewBinaryData = libredwg.dwg_entity_block_header_get_preview(item);
-      if (bmpPreviewBinaryData && bmpPreviewBinaryData.length > 0) {
+      if (!this.pendientes && bmpPreviewBinaryData && bmpPreviewBinaryData.length > 0) {
         bmpPreview = uint8ArrayToHexString(bmpPreviewBinaryData);
+      }
+      if (this.pendientes && !ahora && !isModelSpace(commonAttrs.name) && !isPaperSpace(commonAttrs.name)) {
+        const b = { ...commonAttrs, basePoint, layout, entities: [] };
+        this.pendientes.set(b, () => this.convertBlockRecord(item, obj, true).entities);
+        return b;
       }
       let entities = this.convertEntities(obj, commonAttrs.handle);
       if (!entities || entities.length == 0) {
@@ -8292,27 +8317,33 @@ ${functionBody}
       }
       const libredwg = this.libredwg;
       const numObjects = libredwg.dwg_get_num_objects(data);
-      const indexByEntityPtr = /* @__PURE__ */ new Map();
+      // Los objetos están seguidos en memoria: su número sale de la dirección, sin guardar un mapa de cientos de miles
+      const p0 = Number(libredwg.dwg_get_object(data, 0)), paso = numObjects > 1 ? Number(libredwg.dwg_get_object(data, 1)) - p0 : 1;
+      const esEnt = new Uint8Array(numObjects);
+      const indexByEntityPtr = { get: (p) => { const k = (Number(p) - p0) / paso; return Number.isInteger(k) && k >= 0 && k < numObjects && esEnt[k] ? k : void 0; } };
       const entityIndices = [];
       const blockHeaderPtrs = [];
       const blockObjByTio = /* @__PURE__ */ new Map();
       for (let i = 0; i < numObjects; i++) {
+        if (i % 3e4 === 2e4) this.entityConverter.limpia?.();
         const obj = libredwg.dwg_get_object(data, i);
         if (!obj) continue;
         if (libredwg.dwg_object_get_supertype(obj) === Dwg_Object_Supertype.DWG_SUPERTYPE_ENTITY) {
           entityIndices.push(i);
-          indexByEntityPtr.set(obj, i);
+          esEnt[i] = 1;
         } else if (libredwg.dwg_object_get_fixedtype(obj) === Dwg_Object_Type.DWG_TYPE_BLOCK_HEADER) {
           blockHeaderPtrs.push(obj);
           const tio = libredwg.dwg_object_to_object_tio(obj);
           if (tio) blockObjByTio.set(tio, obj);
         }
       }
-      const claimed = /* @__PURE__ */ new Set();
+      const toma = new Uint8Array(numObjects), claimed = { has: (k) => toma[k] === 1, add: (k) => { toma[k] = 1; } };
+      let vueltas = 0;
       for (const blockHeader of blockHeaderPtrs) {
         let current = libredwg.get_first_owned_entity(blockHeader);
         let steps = 0;
         while (current && steps++ <= entityIndices.length) {
+          if (++vueltas % 3e4 === 0) this.entityConverter.limpia?.();
           const index = indexByEntityPtr.get(current);
           if (index === void 0 || claimed.has(index)) break;
           claimed.add(index);
@@ -12131,7 +12162,15 @@ ${functionBody}
   var LibreDwg = _LibreDwg;
 
   // entry.js
-  self.leerPlano = async ({ wasm, datos, dxf, aDxf }, paso) => {
+  // Safari deja acumular cientos de MB de basura mientras convierte. Pedir memoria vacía, que no llega a ocuparse, lo hace limpiar antes
+  const SAFARI = typeof navigator !== "undefined" && /AppleWebKit/.test(navigator.userAgent) && !/Chrome|Chromium/.test(navigator.userAgent);
+  const barre = () => { try { for (let i = 0; i < 8; i++) new ArrayBuffer(134217728); } catch {} };
+  // Quita lo que ninguna app usa y los valores de siempre: la mitad del peso de cada objeto
+  const SOBRA = ["columnType", "columnFlowReversed", "columnAutoHeight", "columnWidth", "columnGutter", "columnHeightCount", "columnHeights", "backgroundFill", "backgroundFillColor", "backgroundFillTransparency", "fillBoxScale", "drawingDirection", "lineSpacingStyle", "extentsHeight", "extentsWidth", "rectHeight", "thickness"];
+  const flaca = (e) => { const o = {}; for (const k in e) { const v = e[k]; if (v === void 0 || k === "ownerBlockRecordSoftId" || SOBRA.includes(k) || (k === "extrusionDirection" && v && v.z === 1 && !v.x && !v.y)) continue; o[k] = v; } return o; };
+  const POR_USAR = (e) => [e.name, e.blockRecordHandle, e.blockContent?.blockContentId];
+  const RARO = (k, v) => typeof v === "number" && !isFinite(v) ? { $n: String(v) } : typeof v === "bigint" ? String(v) : ArrayBuffer.isView(v) ? Array.from(v) : v;
+  self.leerPlano = async ({ wasm, datos, dxf, aDxf }, paso, trozo) => {
     const mod = await libredwg_web_default({ wasmBinary: wasm, locateFile: (f) => f });
     if (aDxf) {
       paso("Convirtiendo a DXF");
@@ -12142,22 +12181,39 @@ ${functionBody}
     }
     const lib = LibreDwg.createByWasmInstance(mod);
     paso("Leyendo el dibujo");
-    const d = lib.dwg_read_data(datos, dxf ? 1 : 0);
+    // Reservar de una vez evita que la memoria se copie entera cada vez que crece
+    try { mod.reserva(Math.min(700e6, datos.byteLength * (dxf ? 8 : 32))); } catch {}
+    const d = lib.dwg_read_data(datos, dxf ? 1 : 0); datos = null;
     if (!d) throw new Error("El archivo no se pudo leer");
     paso("Preparando objetos");
-    const db = lib.convert(d);
-    return {
-      capas: db.tables.LAYER.entries,
-      bloques: db.tables.BLOCK_RECORD.entries,
-      tipos: db.tables.LTYPE.entries,
-      hojas: db.objects.LAYOUT || [],
-      entidades: db.entities,
-      cab: { INSUNITS: db.header.INSUNITS, LTSCALE: db.header.LTSCALE, DIMSCALE: db.header.DIMSCALE }
-    };
+    lib.prepareStringDecoder(d); const conv = new LibreDwgConverter(lib), pend = conv.pendientes = new Map(), db = (conv.entityConverter.pocos = true, SAFARI && (conv.entityConverter.limpia = barre, conv.entityConverter.hechos = 0), conv.convert(d)), B = db.tables.BLOCK_RECORD.entries;
+    const N = new Map(), usados = [], cab = { INSUNITS: db.header.INSUNITS, LTSCALE: db.header.LTSCALE, DIMSCALE: db.header.DIMSCALE };
+    for (const b of B) { N.set(b.name.toUpperCase(), b); N.set(b.handle, b); }
+    const conDuenio = new Set(B.filter((b) => b.entities.length).map((b) => b.handle));
+    const base = { capas: db.tables.LAYER.entries, tipos: db.tables.LTYPE.entries, hojas: db.objects.LAYOUT || [], cab, entidades: db.entities.filter((e) => !conDuenio.has(e.ownerBlockRecordSoftId) && e.type !== "ATTRIB"), bloques: B.map((b) => ({ handle: b.handle, name: b.name, basePoint: b.basePoint, layout: b.layout, entities: [] })) };
+    db.entities.length = 0;
+    const mira = (l) => { for (const e of l) for (const n of POR_USAR(e)) if (n) { const b = N.get(n) || N.get(String(n).toUpperCase()); if (b && pend.has(b) && !b.va) { b.va = true; usados.push(b); } } };
+    const lote = trozo || ((i, es) => { const l = base.bloques[i].entities; for (const e of es) l.push(e); });
+    if (trozo) trozo(-1, base);
+    B.forEach((b, i) => b.i = i);
+    for (const b of B) if (b.entities.length) { const es = b.entities; b.entities = null; mira(es); for (let k = 0; k < es.length; k += 4000) { lote(b.i, es.slice(k, k + 4000).map(flaca)); es.fill(null, k, k + 4000); } }
+    mira(base.entidades);
+    while (usados.length) { const b = usados.pop(), es = pend.get(b)(); pend.delete(b); mira(es); for (let k = 0; k < es.length; k += 4000) lote(b.i, es.slice(k, k + 4000).map(flaca)); }
+    return base;
   };
   if (typeof WorkerGlobalScope !== "undefined") self.onmessage = async (ev) => {
     try {
-      self.postMessage({ db: await self.leerPlano(ev.data, (p) => self.postMessage({ paso: p })) });
+      const aviso = (p) => self.postMessage({ paso: p });
+      if (ev.data.aDxf || !ev.data.partes) return self.postMessage({ db: await self.leerPlano(ev.data, aviso) });
+      // Los objetos salen como texto compacto y por partes: la página los arma cuando este lector ya soltó su memoria
+      const T = new TextEncoder(); let j = [], n = 0;
+      const suelta = () => { if (!j.length) return; const u = T.encode("[" + j.join(",") + "]"); j = []; n = 0; self.postMessage({ lote: u.buffer }, [u.buffer]); };
+      const dat = ev.data; ev = null;
+      await self.leerPlano(dat, aviso, (i, x) => {
+        let t; try { t = JSON.stringify(x); if (/[:[,]null/.test(t)) t = null; } catch { t = null; } if (t == null) t = JSON.stringify(x, RARO);
+        j.push("[" + i + "," + t + "]"); n += t.length; if (n > 2e6) suelta();
+      });
+      suelta(); self.postMessage({ fin: 1 });
     } catch (e) {
       self.postMessage({ error: String(e && e.message || e) });
     }

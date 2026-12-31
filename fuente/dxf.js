@@ -176,6 +176,12 @@ const Dxf = (() => {
     const o = []; for (let i = 0; i < T.length; i++) { const x = T[i]; o.push(x); if (x[0] === 0 && x[1].trim() === 'SECTION') sec = T[i + 1]?.[1].trim(); if (x[0] === 0 && (sec === 'ENTITIES' || sec === 'BLOCKS') && !/^(SECTION|ENDSEC|EOF)$/.test(x[1].trim())) { let j = i + 1, hay = false; while (j < T.length && T[j][0] !== 0) { if (T[j][0] === 5) { hay = true; break; } j++; } if (!hay) { o.push([5, (++max).toString(16).toUpperCase()]); faltan++; } } }
     return faltan ? o.map(x => String(x[0]).padStart(3) + '\r\n' + x[1]).join('\r\n') + '\r\n' : null;
   }
-  return { mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee, colores };
+  // Arma el dibujo con las partes que manda el lector, soltando cada una apenas se usa
+  function arma(lotes) {
+    let db = null; const T = new TextDecoder(), rev = (k, v) => v && typeof v === 'object' && typeof v.$n === 'string' ? Number(v.$n) : v;
+    for (let q = 0; q < lotes.length; q++) { const t = T.decode(lotes[q]); lotes[q] = null; for (const [i, x] of t.includes('"$n"') ? JSON.parse(t, rev) : JSON.parse(t)) if (i < 0) db = x; else { const l = db.bloques[i].entities; if (l.length) for (const e of x) l.push(e); else db.bloques[i].entities = x; } }
+    return db;
+  }
+  return { arma, mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee, colores };
 })();
 if (typeof module !== 'undefined') module.exports = Dxf;

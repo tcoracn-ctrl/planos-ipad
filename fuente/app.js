@@ -357,8 +357,8 @@ async function lee(datos, dxf, aDxf) {
   try {
     return await new Promise((ok, no) => {
       const u = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })), w = new Worker(u), fin = () => { w.terminate(); URL.revokeObjectURL(u); };
-      w.onmessage = e => { if (e.data.paso) return paso(e.data.paso); fin(); e.data.error ? no(new Error(e.data.error)) : ok(e.data.db); };
-      w.onerror = e => { fin(); no(Object.assign(new Error('worker'), { sin: 1 })); }; w.postMessage({ wasm, datos, dxf, aDxf });
+      lotes = []; w.onmessage = e => { if (e.data.paso) return paso(e.data.paso); if (e.data.lote) return void lotes.push(e.data.lote); fin(); if (e.data.error) no(new Error(e.data.error)); else if (e.data.fin) setTimeout(() => { try { ok(Dxf.arma(lotes)); } catch (x) { no(x); } }, 60); else ok(e.data.db); };
+      w.onerror = e => { fin(); no(Object.assign(new Error('worker'), { sin: 1 })); }; w.postMessage({ wasm, datos, dxf, aDxf, partes: 1 });
     });
   } catch (e) {
     if (!e.sin && !/wasm|WebAssembly|CompileError|unsafe/i.test(e.message)) throw e;
@@ -397,6 +397,7 @@ async function abreBytes(nombre, buf, id, guarda = true) {
   }
   await guardaYa(); if (dxf) { id ||= nombre + '|' + buf.byteLength; buf = conIds(buf); } carga('Abriendo ' + nombre, .05); guard('abriendo', nombre);
   try {
+    if (buf.byteLength > (dxf ? 25e6 : 5e6)) vivos.clear(); // un plano pesado necesita toda la memoria: los demás se vuelven a abrir al tocar su pestaña
     podaVivos(buf.byteLength / (dxf ? 5 : 1)); const cols = dxf ? Dxf.colores(buf) : null, t0 = performance.now(), copiaB = guarda ? buf.slice(0) : null, db = await lee(buf, dxf); if (cols) ponColores(db, cols); if (!db.capas.length && !db.entidades.length) throw new Error('El archivo no contiene un dibujo legible'); carga('Dibujando', .95); await new Promise(r => setTimeout(r, 30));
     id ||= nombre + '|' + buf.byteLength; let t = null; try { t = await tx('trabajo', 'readonly', s => s.get(id)); } catch {}
     pon(db, { id, nombre, dxf, tam: buf.byteLength, buf: copiaB && copiaB.byteLength < 3e6 ? copiaB : null }, t);

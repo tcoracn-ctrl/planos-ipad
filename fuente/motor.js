@@ -85,11 +85,24 @@ const Motor = (() => {
     }
     const z = q[q.length - 1]; p.push(z.x, z.y); return p;
   }
+  // Los bordes de un achurado a veces vienen sueltos y revueltos: se unen por sus puntas, y cada vuelta cerrada queda aparte
+  function encadena(T) {
+    const n = T.length; if (!n) return []; let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; for (const t of T) for (let i = 0; i < t.length; i += 2) { x0 = Math.min(x0, t[i]); x1 = Math.max(x1, t[i]); y0 = Math.min(y0, t[i+1]); y1 = Math.max(y1, t[i+1]); }
+    const tol = 1e-3 + Math.hypot(x1 - x0, y1 - y0) * 1e-5, lejos = (a, i, b, k) => Math.hypot(a[i] - b[k], a[i+1] - b[k+1]), fin = t => t.length - 2;
+    if (n > 4000 || T.every((t, i) => !i || lejos(T[i-1], fin(T[i-1]), t, 0) <= tol * 20)) return [T.flat()];
+    const us = new Uint8Array(n), out = [];
+    for (let i = 0; i < n; i++) { if (us[i]) continue; us[i] = 1; let c = [...T[i]];
+      for (let lado = 0; lado < 2; lado++) { for (;;) { if (c.length > 4 && lejos(c, fin(c), c, 0) <= tol) break; let m = -1, md = tol, inv = false; for (let k = 0; k < n; k++) { if (us[k]) continue; const a = lejos(c, fin(c), T[k], 0), z = lejos(c, fin(c), T[k], fin(T[k])); if (a <= md) { md = a; m = k; inv = false; } if (z < md) { md = z; m = k; inv = true; } } if (m < 0) break; us[m] = 1; const t = inv ? alReves(T[m]) : T[m]; for (let q = 2; q < t.length; q++) c.push(t[q]); } if (c.length > 4 && lejos(c, fin(c), c, 0) <= tol) break; if (!lado) c = alReves(c); }
+      out.push(c); }
+    const cer = out.filter(c => c.length > 5 && lejos(c, fin(c), c, 0) <= tol); return cer.length ? cer : out.filter(c => c.length > 5); // si hay vueltas cerradas, los trozos sueltos no se rellenan
+  }
+  const alReves = p => { const o = new Array(p.length); for (let i = 0; i < p.length; i += 2) { o[i] = p[p.length - 2 - i]; o[i+1] = p[p.length - 1 - i]; } return o; };
   function contornos(e) {
-    return (e.boundaryPaths || []).map(b => {
-      if (b.vertices) return conPanza(b.vertices, true);
-      const p = [];
+    return (e.boundaryPaths || []).flatMap(b => {
+      if (b.vertices) return [conPanza(b.vertices, true)];
+      const T = [];
       for (const s of b.edges || []) {
+        const p = []; T.push(p);
         if (s.type === 1) p.push(s.start.x, s.start.y, s.end.x, s.end.y);
         else if (s.type === 4) p.push(...curva(s));
         else {
@@ -99,7 +112,7 @@ const Motor = (() => {
           p.push(...arcoPts(s.center.x, s.center.y, u[0], u[1], -u[1]*r, u[0]*r, a*sg, z*sg, Math.max(6, Math.ceil((z - a) / .1))));
         }
       }
-      return p;
+      return encadena(T.filter(t => t.length > 3));
     }).filter(p => p.length > 5);
   }
   function rayado(cs, defs) { // líneas de un patrón recortadas al contorno; null si serían demasiadas
@@ -253,6 +266,7 @@ const Motor = (() => {
         case 'ACAD_TABLE': return bloque(porId.get(e.blockRecordHandle) || bloques.get((e.name || '').toUpperCase()), mul(W, rot(e.startPoint.x, e.startPoint.y, Math.atan2(e.directionVector?.y || 0, e.directionVector?.x || 1))), st, prof, R);
         case 'INSERT': {
           const b = bloques.get((e.name || '').toUpperCase()), P = e.insertionPoint;
+          if (db.comoPunto?.has((e.name || '').toUpperCase())) { const q = ap(m, P.x, P.y); return pon({ k: 'p', x: q[0], y: q[1] }, st, R); }
           const nc = Math.min(200, e.columnCount || 1), nr = Math.min(200, e.rowCount || 1);
           for (let i = 0; i < nc; i++) for (let j = 0; j < nr; j++) bloque(b, mul(mul(m, mul(rot(P.x, P.y, e.rotation || 0), [1, 0, 0, 1, i * (e.columnSpacing || 0), j * (e.rowSpacing || 0)])), [e.xScale || 1, 0, 0, e.yScale || 1, 0, 0]), st, prof, R);
           for (const a of e.attribs || []) if (!(a.flags & 1) && a.text) { const t = typeof a.text === 'object' ? a.text : a; texto(t, m, estilo(a, st), R); }

@@ -476,6 +476,21 @@ const Dxf = (() => {
     }
     return faltan ? o.map((x) => String(x[0]).padStart(3) + "\r\n" + x[1]).join("\r\n") + "\r\n" : null;
   }
-  return { mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee, colores };
+  function arma(lotes) {
+    let db = null;
+    const T = new TextDecoder(), rev = (k, v) => v && typeof v === "object" && typeof v.$n === "string" ? Number(v.$n) : v;
+    for (let q = 0; q < lotes.length; q++) {
+      const t = T.decode(lotes[q]);
+      lotes[q] = null;
+      for (const [i, x] of t.includes('"$n"') ? JSON.parse(t, rev) : JSON.parse(t)) if (i < 0) db = x;
+      else {
+        const l = db.bloques[i].entities;
+        if (l.length) for (const e of x) l.push(e);
+        else db.bloques[i].entities = x;
+      }
+    }
+    return db;
+  }
+  return { arma, mueve, exporta, conIds, SIMPLES, MOVIBLE, transforma, lee, colores };
 })();
 if (typeof module !== "undefined") module.exports = Dxf;
